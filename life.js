@@ -402,28 +402,29 @@ function showDayScreen(d) {
 
 // ---------------- Oda oda evler ----------------
 function buildHouses(dec) {
+  const dec2 = (m, l) => l.forEach(([k, x, y]) => hProp(m, k, x, y));
   const iw = (m, x0, y0, x1, y1) => fill(m, x0, y0, x1, y1, TT.WALL), gap = (m, x, y) => tset(m, x, y, TT.F);
-  const bed = (m, x, y, k = 'bed') => { addProp(m, k, x, y); addAct(m, x, y - 1, x + (k === 'bed2' ? 1 : 0), y, 'bed'); };
-  const kitchen = (m, n) => { addProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); addProp(m, 'fridge', 3, 2); addProp(m, 'kcounter', 4, 2); addProp(m, 'sink', 5, 2); for (let i = 0; i < n; i++) addProp(m, 'kcounter', 6 + i, 2); };
+  const bed = (m, x, y, k = 'bed') => { hProp(m, k, x, y); addAct(m, x, y - 1, x + (k === 'bed2' ? 1 : 0), y, 'bed'); };
+  const kitchen = (m, n) => { hProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); hProp(m, 'fridge', 3, 2); hProp(m, 'kcounter', 4, 2); hProp(m, 'sink', 5, 2); for (let i = 0; i < n; i++) hProp(m, 'kcounter', 6 + i, 2); };
   // --- Küçük ev: mutfak, oturma odası, yatak odası, banyo ---
   let m = room('in_house', 16, 12, { name: 'Evin', wallCol: '#e8c99a', wallSt: 'stripe', floorSt: 'plank', exit: 7, to: 'farm', out: [27, 10], seed: 11, wins: [3, 12], house: 1,
     fz: [[1, 2, 5, 5, 'tile'], [11, 8, 14, 10, 'tile']], rugs: [[11, 4, 13, 6, '#7a5ab0']], zw: [[11, 8, 14, 10, '#cfe6ee']] });
   iw(m, 10, 2, 10, 10); gap(m, 10, 5); gap(m, 10, 9); iw(m, 11, 7, 14, 7);
-  kitchen(m, 0); addProp(m, 'fireplace', 6, 2);
-  bed(m, 13, 3); addProp(m, 'dresser', 11, 2); addProp(m, 'nightstand', 14, 2); addProp(m, 'flamp', 14, 6);
-  addProp(m, 'tub', 11, 8); addProp(m, 'sink', 13, 8); addProp(m, 'toilet', 14, 8);
-  dec(m, [['firewood', 8, 2], ['basket', 9, 2], ['coatrack', 1, 10], ['boots', 5, 10], ['catbed', 1, 7]]);
+  kitchen(m, 0); hProp(m, 'fireplace', 6, 2);
+  bed(m, 13, 3); hProp(m, 'dresser', 11, 2); hProp(m, 'nightstand', 14, 2); hProp(m, 'flamp', 14, 6);
+  hProp(m, 'tub', 11, 8); hProp(m, 'sink', 13, 8); hProp(m, 'toilet', 14, 8);
+  dec2(m, [['firewood', 8, 2], ['basket', 9, 2], ['coatrack', 1, 10], ['boots', 5, 10], ['catbed', 1, 7]]);
   m.wd = [['w_pans', 2], ['w_frame', 8], ['w_cal', 9]]; m.iwd = [['w_towel', 12, 7], ['w_mirror', 13, 7]]; m.wake = [12.5, 3.6];
   // --- Büyütülmüş ev ---
   m = room('in_house1', 22, 14, { name: 'Evin', wallCol: '#f0d4a8', wallSt: 'flower', floorSt: 'herring', exit: 10, to: 'farm', out: [27, 10], seed: 21, wins: [3, 9, 16], house: 1,
     fz: [[1, 2, 7, 6, 'tile'], [14, 9, 20, 12, 'tile']], rugs: [[2, 9, 5, 10, '#a0522d'], [16, 4, 19, 6, '#5a7ab0']], zw: [[14, 9, 20, 12, '#cfe6ee'], [1, 8, 7, 12, '#e8d0b0']] });
   iw(m, 1, 7, 7, 7); gap(m, 6, 7); iw(m, 13, 2, 13, 12); gap(m, 13, 5); gap(m, 13, 10); iw(m, 14, 8, 20, 8);
   kitchen(m, 1);
-  addProp(m, 'flamp', 1, 8); addProp(m, 'fireplace', 2, 8); addProp(m, 'bookshelf', 4, 8); addProp(m, 'sofa', 2, 12);
-  addProp(m, 'piano', 9, 2); addProp(m, 'plant', 12, 2);
-  addProp(m, 'dresser', 14, 2); bed(m, 18, 3); addProp(m, 'nightstand', 19, 2); addProp(m, 'flamp', 20, 2);
-  addProp(m, 'tub', 14, 9); addProp(m, 'sink', 17, 9); addProp(m, 'washer', 19, 9); addProp(m, 'toilet', 20, 9);
-  dec(m, [['pot', 7, 2], ['coatrack', 12, 12], ['boots', 8, 12], ['catbed', 7, 11], ['books', 20, 7]]);
+  hProp(m, 'flamp', 1, 8); hProp(m, 'fireplace', 2, 8); hProp(m, 'bookshelf', 4, 8); hProp(m, 'sofa', 2, 12);
+  hProp(m, 'piano', 9, 2); hProp(m, 'plant', 12, 2);
+  hProp(m, 'dresser', 14, 2); bed(m, 18, 3); hProp(m, 'nightstand', 19, 2); hProp(m, 'flamp', 20, 2);
+  hProp(m, 'tub', 14, 9); hProp(m, 'sink', 17, 9); hProp(m, 'washer', 19, 9); hProp(m, 'toilet', 20, 9);
+  dec2(m, [['pot', 7, 2], ['coatrack', 12, 12], ['boots', 8, 12], ['catbed', 7, 11], ['books', 20, 7]]);
   m.wd = [['w_pans', 2], ['w_shelf', 5], ['w_clock', 11], ['w_cal', 15], ['w_frame', 19]]; m.iwd = [['w_towel', 15, 8], ['w_mirror', 17, 8], ['w_frame', 2, 7], ['w_land', 5, 7]]; m.wake = [17.5, 3.6];
   // --- İki katlı büyüklükte aile evi ---
   m = room('in_house2', 28, 16, { name: 'Evin', wallCol: '#e6d8f0', wallSt: 'diamond', floorSt: 'herring', exit: 13, to: 'farm', out: [27, 10], seed: 22, wins: [3, 11, 19, 25], house: 1,
@@ -431,12 +432,12 @@ function buildHouses(dec) {
     zw: [[1, 9, 8, 14, '#e8d0b0'], [18, 9, 21, 14, '#cfe6ee'], [23, 9, 26, 14, '#d8ecc8']] });
   iw(m, 1, 8, 8, 8); gap(m, 7, 8); iw(m, 17, 2, 17, 14); gap(m, 17, 5); gap(m, 17, 12); iw(m, 18, 8, 26, 8); gap(m, 24, 8); iw(m, 22, 9, 22, 14);
   kitchen(m, 2);
-  addProp(m, 'flamp', 1, 9); addProp(m, 'fireplace', 2, 9); addProp(m, 'bookshelf', 4, 9); addProp(m, 'sofa', 3, 14); addProp(m, 'plant', 8, 14);
-  addProp(m, 'piano', 10, 2); addProp(m, 'bookshelf', 13, 2); addProp(m, 'plant', 16, 2);
-  addProp(m, 'dresser', 18, 2); addProp(m, 'nightstand', 21, 2); bed(m, 22, 3, 'bed2'); addProp(m, 'nightstand', 24, 2); addProp(m, 'flamp', 26, 2);
-  addProp(m, 'tub', 18, 9); addProp(m, 'sink', 20, 9); addProp(m, 'toilet', 21, 9); addProp(m, 'washer', 21, 14);
-  addProp(m, 'desk', 23, 11); addProp(m, 'bed', 26, 10);
-  dec(m, [['pot', 8, 2], ['globe', 9, 2], ['coatrack', 16, 14], ['boots', 10, 14], ['toybox', 23, 14], ['easel', 26, 14], ['books', 25, 9], ['catbed', 1, 14]]);
+  hProp(m, 'flamp', 1, 9); hProp(m, 'fireplace', 2, 9); hProp(m, 'bookshelf', 4, 9); hProp(m, 'sofa', 3, 14); hProp(m, 'plant', 8, 14);
+  hProp(m, 'piano', 10, 2); hProp(m, 'bookshelf', 13, 2); hProp(m, 'plant', 16, 2);
+  hProp(m, 'dresser', 18, 2); hProp(m, 'nightstand', 21, 2); bed(m, 22, 3, 'bed2'); hProp(m, 'nightstand', 24, 2); hProp(m, 'flamp', 26, 2);
+  hProp(m, 'tub', 18, 9); hProp(m, 'sink', 20, 9); hProp(m, 'toilet', 21, 9); hProp(m, 'washer', 21, 14);
+  hProp(m, 'desk', 23, 11); hProp(m, 'bed', 26, 10);
+  dec2(m, [['pot', 8, 2], ['globe', 9, 2], ['coatrack', 16, 14], ['boots', 10, 14], ['toybox', 23, 14], ['easel', 26, 14], ['books', 25, 9], ['catbed', 1, 14]]);
   m.wd = [['w_pans', 2], ['w_shelf', 6], ['w_clock', 9], ['w_frame', 15], ['w_land', 21], ['w_cal', 23]];
   m.iwd = [['w_frame', 2, 8], ['w_land', 5, 8], ['w_towel', 19, 8], ['w_mirror', 20, 8], ['w_diploma', 25, 8]]; m.wake = [21.5, 3.6];
   return m;

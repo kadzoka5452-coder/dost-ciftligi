@@ -297,3 +297,8 @@ body.land #toast { top: 14%; font-size: 14px; }
 #rotTip .rotIc { font-size: 64px; animation: rot 1.8s ease-in-out infinite; } #rotTip b { font-size: 22px; } #rotTip span { max-width: 300px; opacity: .85; }
 #rotTip button { margin-top: 10px; padding: 10px 18px; font-weight: 800; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; }
 @keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+
+/* düzenleme çubuğu */
+#editBar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 60px); z-index: 26; display: flex; gap: 6px; align-items: center; padding: 6px 10px; color: #fff3d1; font-weight: 700; font-size: 13px; max-width: 92vw; text-shadow: 1px 1px 0 #5b2f12; }
+#editBar button { padding: 6px 10px; font-weight: 800; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; font-size: 13px; white-space: nowrap; }
+body.land #editBar { top: calc(env(safe-area-inset-top) + 50px); font-size: 12px; }

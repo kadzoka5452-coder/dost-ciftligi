@@ -78,7 +78,7 @@ function openInn() {
 function refreshEditBtn() {
   const show = running && MAPS[me.map] && MAPS[me.map].house;
   if (!show) editMode = false;
-  $('editBtn').classList.toggle('hidden', !show); $('editBtn').textContent = editMode ? '✅ Bitti' : '🛋️ Düzenle';
+  $('editBtn').classList.toggle('hidden', !show); $('editBtn').textContent = editMode ? '✅ Bitti' : '🛋️ Düzenle'; if (typeof updateEditBar === 'function') updateEditBar();
 }
 
 // ---------- Yemek pişirme ----------
@@ -453,7 +453,7 @@ function initUI() {
   $('cookClose').onclick = () => $('cookModal').classList.add('hidden');
   $('liftClose').onclick = () => $('liftModal').classList.add('hidden');
   setInterval(() => { if (running) drawMini(); }, 250);
-  $('editBtn').onclick = () => { editMode = !editMode; refreshEditBtn(); toast(editMode ? '🛋️ Düzenleme açık: mobilyaya bakıp tuşa basınca çantana alırsın' : 'Düzenleme kapandı'); };
+  $('editBtn').onclick = () => { editMode = !editMode; refreshEditBtn(); toast(editMode ? '🛋️ Düzenleme açık: bir eşyaya dokun, sonra yeni yerine dokun' : 'Düzenleme kapandı'); };
   $('faintDoc').onclick = () => act({ k: 'doctor' });
   $('smithClose').onclick = () => $('smithModal').classList.add('hidden');
   $('innClose').onclick = () => $('innModal').classList.add('hidden');

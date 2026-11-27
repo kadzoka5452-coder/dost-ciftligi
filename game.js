@@ -205,7 +205,7 @@ function refillMine() {
 }
 function initHouse() {
   W.houseLvl = W.houseLvl || 0; W.rugs = W.rugs || {};
-  if (!W.houseInit) { W.houseInit = 1; W.objs.in_house = { '2,7': { k: 'f_table', fw: 2 }, '6,10': { k: 'f_plant', fw: 1 }, '14,5': { k: 'f_wardrobe', fw: 1 }, '4,7': { k: 'f_chair', fw: 1 } }; W.rugs.in_house = { '3,8': { k: 'f_rug' } }; } fixHouseObjs();
+  if (!W.houseInit) { W.houseInit = 1; W.objs.in_house = { '2,7': { k: 'f_table', fw: 2 }, '6,10': { k: 'f_plant', fw: 1 }, '14,5': { k: 'f_wardrobe', fw: 1 }, '4,7': { k: 'f_chair', fw: 1 } }; W.rugs.in_house = { '3,8': { k: 'f_rug' } }; } seedHouseFurn(houseMap()); fixHouseObjs();
 }
 function refillTrees(mapId, target, area) {
   const m = MAPS[mapId], o = O(mapId);
@@ -369,6 +369,7 @@ function performAction(pid, a) {
     case 'hunt': case 'sell': huntAction(pid, a, r); break;
     case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
     case 'donate': ccAction(pid, a, r); break;
+    case 'fmove': fmoveAction(m, objs, a, r); break;
     case 'mineEnter': {
       const n = a.n | 0; if (n < 1 || n > MINE_MAX) break;
       W.mineDay = W.mineDay || {}; if (W.mineDay[n] !== W.day) genMineFloor(n);
@@ -431,6 +432,7 @@ function moveFurniture(from, to) {
   const free = [];
   for (let y = 2; y < m.h - 1; y++) for (let x = 1; x < m.w - 2; x++) if (tget(m, x, y) === TT.F && !mapSolid(m, x, y) && !mapSolid(m, x + 1, y) && !m.warps[K(x, y)] && !m.acts[K(x, y)]) free.push([x, y]);
   for (const [k, o] of Object.entries(src)) {
+    if (o.d) continue;
     const [x, y] = k.split(',').map(Number), F2 = FURN[o.k] || {};
     const ok = (F2.wall && y === 1 && x < m.w - 1) || (tget(m, x, y) === TT.F && !mapSolid(m, x, y) && (o.fw !== 2 || !mapSolid(m, x + 1, y)));
     if (ok && !dst[k]) dst[k] = o; else { const f = free.find(([fx, fy]) => !dst[K(fx, fy)] && !dst[K(fx + 1, fy)] && !dst[K(fx - 1, fy)]); if (f) dst[K(f[0], f[1])] = o; }
@@ -469,7 +471,7 @@ function hostNewDay() {
   const fr = O('forest'); for (const o of Object.values(fr)) if (o.k === 'stump' && --o.d <= 0) { o.k = 'tree'; o.hp = 3; delete o.d; }
   let built = null;
   if (W.build) { W.build.left--; if (W.build.left <= 0) {
-    if (W.build.b === 'house') { const from = houseMap(); W.houseLvl = W.build.lvl; moveFurniture(from, houseMap()); built = HOUSE_UPG[W.build.lvl].n; }
+    if (W.build.b === 'house') { const from = houseMap(); W.houseLvl = W.build.lvl; seedHouseFurn(houseMap()); moveFurniture(from, houseMap()); built = HOUSE_UPG[W.build.lvl].n; }
     else { W.built = W.built || {}; W.built[W.build.b] = true; built = PLOTS[W.build.b].n; }
     W.build = null; } }
   npcNewDay();

@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -656,7 +656,7 @@ function render(dt) {
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
   ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
-  drawWalkMark(g, now);
+  drawWalkMark(g, now); drawEditOverlay(g, m, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {
     const X0 = 24 * T - 6, X1 = 32 * T + 6, Y0 = 4 * T - 20, Y1 = 10 * T, u = HOUSE_UPG[W.build.lvl];
     g.fillStyle = OUTC; for (let x = X0; x <= X1; x += 22) g.fillRect(x - 1, Y0, 4, Y1 - Y0);
@@ -703,7 +703,7 @@ function render(dt) {
     lg.fillStyle = m.cave ? `rgba(8,6,4,${dark})` : `rgba(12,18,60,${dark})`; lg.fillRect(0, 0, cv.width, cv.height);
     lg.globalCompositeOperation = 'destination-out';
     const lights = [...m.lights];
-    for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp') { const [x, y] = key.split(',').map(Number); lights.push([x * T + 8, y * T, 50]); }
+    for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp' || (FURN[o.k] && FURN[o.k].light)) { const [x, y] = key.split(',').map(Number); lights.push([x * T + 8, y * T, 50]); }
     for (const p of plist) if (!p.sleep) lights.push([(p === me ? p.x : p.rx) * T, (p === me ? p.y : p.ry) * T - 8, (m.cave ? 44 : 22) * (p === me && gearStats().glow ? 1.8 : 1)]);
     for (const q of (W.proj && W.proj[m.id]) || []) if (q.k === 'fire') lights.push([q.x * T, q.y * T, 26]);
     for (const [wx, wy, r] of lights) {

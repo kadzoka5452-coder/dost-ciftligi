@@ -80,6 +80,6 @@ function buildIcons3() {
   for (const k of ['f_rug', 'f_rug2', 'f_rug3']) {
     const col = FURN[k].rug; F[k] = mk(32, 32, g => { sR(g, 1, 1, 30, 30, shade(col, -40)); sR(g, 3, 3, 26, 26, col); sR(g, 6, 6, 20, 20, shade(col, 30)); sR(g, 8, 8, 16, 16, col); sP(g, [16, 10, 22, 16, 16, 22, 10, 16], shade(col, 50)); }, null);
   }
-  for (const k of Object.keys(FURN)) { const s = F[k]; ICON[k] = mk(16, 16, g => { const sc = Math.min(1, 15 / s.width, 15 / s.height); g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, s.width, s.height, Math.round(8 - s.width * sc / 2), Math.round(8 - s.height * sc / 2), Math.round(s.width * sc), Math.round(s.height * sc)); }, null); }
+  for (const k of Object.keys(FURN)) { const s = F[k]; if (!s) continue; ICON[k] = mk(16, 16, g => { const sc = Math.min(1, 15 / s.width, 15 / s.height); g.imageSmoothingEnabled = false; g.drawImage(s, 0, 0, s.width, s.height, Math.round(8 - s.width * sc / 2), Math.round(8 - s.height * sc / 2), Math.round(s.width * sc), Math.round(s.height * sc)); }, null); }
   PSPR.chair = F.f_chair;
 }
