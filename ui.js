@@ -154,25 +154,39 @@ function drawMini() {
   for (const mk2 of markers()) if (mk2.p.map === m.id) { g.fillStyle = '#000'; g.beginPath(); g.arc(ox + mk2.p.x * k, oy + mk2.p.y * k, 4, 0, 7); g.fill(); g.fillStyle = mk2.c; g.beginPath(); g.arc(ox + mk2.p.x * k, oy + mk2.p.y * k, 3, 0, 7); g.fill(); }
   g.fillStyle = '#000a'; g.fillRect(0, H2 - 14, W2, 14); g.fillStyle = '#fff'; g.font = '11px ' + PFONT; g.textAlign = 'center'; g.fillText(m.name, W2 / 2, H2 - 3);
 }
+const WM_IMG = new Image(); let WM_CV = null; WM_IMG.src = 'worldmap.webp';
+// resimdeki hazır "Çiftçi" işaretini çim ve yolla kapat (gerçek oyuncu noktası üstüne çizilir)
+function wmClean() {
+  if (WM_CV || !WM_IMG.naturalWidth) return WM_CV; const c = document.createElement('canvas'); c.width = 1433; c.height = 1098; const h = c.getContext('2d'); h.drawImage(WM_IMG, 0, 0, 1433, 1098);
+  const I = WM_IMG, Y = 858, blk = (sx, sy, w, hh, dx, dy) => h.drawImage(I, sx, sy, w, hh, dx, dy, w, hh);
+  blk(250, 862, 46, 82, 296, Y); blk(250, 866, 46, 22, 296, Y + 82); blk(247, 862, 49, 78, 367, Y); blk(247, 862, 49, 26, 367, Y + 78);
+  blk(341, 975, 26, 40, 341, Y); blk(341, 975, 26, 40, 341, Y + 40); blk(341, 980, 26, 24, 341, Y + 80); return WM_CV = c;
+}
+const WM_IN = { farm: 1, town: 1, forest: 1, deepforest: 1 }; // resimde çizili bölgeler
 function openWorldMap() {
   $('worldMap').classList.remove('hidden'); addTravelButtons();
-  const c = $('wmCanvas'), g = c.getContext('2d');
-  joinWorld(); let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9; for (const [id, [x0, y0]] of Object.entries(WORLD)) { const m = MAPS[id]; minX = Math.min(minX, x0); minY = Math.min(minY, y0); maxX = Math.max(maxX, x0 + m.w); maxY = Math.max(maxY, y0 + m.h); } minX -= 2; minY -= 2; maxX += 2; maxY += 2; const S = 6;
-  c.width = (maxX - minX) * S; c.height = (maxY - minY) * S;
-  g.fillStyle = '#1d3a1c'; g.fillRect(0, 0, c.width, c.height);
-  const P = (wx, wy) => [(wx - minX) * S, (wy - minY) * S];
+  const c = $('wmCanvas'), g = c.getContext('2d'); joinWorld();
+  if (!WM_IMG.complete || !WM_IMG.naturalWidth) { WM_IMG.onload = () => { if (!$('worldMap').classList.contains('hidden')) openWorldMap(); }; }
+  const IW = 1433, IH = 1098, SX = 12.02, SY = 10, OX = 27, OY = 645; // resim ↔ dünya karoları
+  const P = (wx, wy) => [OX + wx * SX, OY + wy * SY];
+  let maxY = IH; for (const [id, [x0, y0]] of Object.entries(WORLD)) if (!WM_IN[id]) maxY = Math.max(maxY, P(0, y0 + MAPS[id].h + 2)[1]);
+  c.width = IW; c.height = Math.ceil(maxY);
+  g.fillStyle = '#1d4a1f'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
+  if (WM_IMG.naturalWidth) for (let y = IH - 20; y < c.height; y += 180) for (let x = 0; x < IW; x += 130) g.drawImage(WM_IMG, 4, 430, 130, 180, x, y, 130, 180); // alt kısım orman dokusu
   for (const [id, [x0, y0]] of Object.entries(WORLD)) {
-    const m = MAPS[id], [px0, py0] = P(x0, y0); g.imageSmoothingEnabled = true; g.drawImage(thumb(m), px0, py0, m.w * S, m.h * S);
-    g.font = 'bold 26px ' + PFONT; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#3b1d08'; g.strokeText(m.name, px0 + m.w * S / 2, py0 + 34); g.fillStyle = '#fff3d1'; g.fillText(m.name, px0 + m.w * S / 2, py0 + 34);
+    if (WM_IN[id] && WM_IMG.naturalWidth) continue; const m = MAPS[id], [px0, py0] = P(x0, y0);
+    g.drawImage(thumb(m), px0, py0, m.w * SX, m.h * SY);
+    g.font = 'bold 34px ' + PFONT; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#3b1d08'; const ly = Math.max(py0 + 44, IH + 44); g.strokeText(m.name, px0 + m.w * SX / 2, ly); g.fillStyle = '#fff3d1'; g.fillText(m.name, px0 + m.w * SX / 2, ly);
   }
+  if (WM_IMG.naturalWidth) g.drawImage(wmClean(), 0, 0, IW, IH);
   g.font = '28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle';
-  for (const [to, d] of Object.entries(doors())) { const ic = DOOR_ICON[to]; if (!ic) continue; const [x, y] = P(WORLD[d.map][0] + d.x + .5, WORLD[d.map][1] + d.y - 1); g.fillText(ic, x, y); }
-  for (const [id, s] of Object.entries(W.npcs || {})) { const wp = worldPos(s.map, s.rx ?? s.x, s.ry ?? s.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]); g.fillStyle = '#000'; g.fillRect(x - 5, y - 5, 10, 10); g.fillStyle = '#fff'; g.fillRect(x - 4, y - 4, 8, 8); }
+  for (const [to, d] of Object.entries(doors())) { const ic = DOOR_ICON[to]; if (!ic || (WM_IN[d.map] && WM_IMG.naturalWidth)) continue; const [x, y] = P(WORLD[d.map][0] + d.x + .5, WORLD[d.map][1] + d.y - 1); g.fillText(ic, x, y); }
+  for (const [id, s] of Object.entries(W.npcs || {})) { const wp = worldPos(s.map, s.rx ?? s.x, s.ry ?? s.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]); g.fillStyle = '#000'; g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = '#fff'; g.fillRect(x - 6, y - 6, 12, 12); }
   const info = [];
   for (const mk2 of markers()) {
     const wp = worldPos(mk2.p.map, mk2.p.x, mk2.p.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]);
-    g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill(); g.fillStyle = mk2.c; g.beginPath(); g.arc(x, y, 12, 0, 7); g.fill();
-    g.font = 'bold 22px ' + PFONT; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(mk2.p.name, x, y - 28); g.fillStyle = mk2.c; g.fillText(mk2.p.name, x, y - 28);
+    g.fillStyle = '#000'; g.beginPath(); g.arc(x, y, 26, 0, 7); g.fill(); g.fillStyle = mk2.c; g.beginPath(); g.arc(x, y, 20, 0, 7); g.fill();
+    g.font = 'bold 36px ' + PFONT; g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeText(mk2.p.name, x, y - 46); g.fillStyle = mk2.c; g.fillText(mk2.p.name, x, y - 46);
     info.push(`<span style="color:${mk2.c}">●</span> <b>${mk2.p.name}</b>: ${MAPS[mk2.p.map] ? MAPS[mk2.p.map].name : ''}`);
   }
   $('wmInfo').innerHTML = info.join(' &nbsp; ') + ' &nbsp; <span style="color:#fff">■</span> köylüler';
