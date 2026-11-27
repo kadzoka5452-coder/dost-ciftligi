@@ -389,3 +389,6 @@ body.land #placeBtn, body.land #placeBar { top: calc(env(safe-area-inset-top) + 
 #arcCv { width: min(86vw, 62vh, 420px); aspect-ratio: 1; image-rendering: pixelated; border: 6px solid #3a2a6a; border-radius: 6px; background: #000; touch-action: none; }
 .arcCard { background: #2a1a4a !important; color: #fff; } .arcCard h2 { color: #ffe08a; } .arcCard .hint { color: #ddd; }
 .arcCard { width: min(480px, 100%); }
+
+#bossBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 7; width: min(70vw, 420px); text-align: center; color: #fff; font-weight: 800; text-shadow: 1px 1px 0 #000; pointer-events: none; }
+#bossBar div { height: 12px; background: #2a0a0a; border: 2px solid #000; border-radius: 4px; overflow: hidden; margin-top: 3px; } #bossBar i { display: block; height: 100%; background: linear-gradient(#ff5a3a, #b01a1a); transition: width .2s; }

@@ -27,7 +27,7 @@ const skillLv = s => { const x = SK.xp[s] || 0; let l = 0; while (l < 10 && x >=
 const hasProf = p => Object.values(SK.prof).includes(p);
 const TOOL_SKILL = { hoe: 'farm', can: 'farm', scythe: 'farm', pick: 'mine', axe: 'forage', rod: 'fish' };
 function energyMul() { const s = TOOL_SKILL[selId()]; if (!s) return 1; let m = 1 - .04 * skillLv(s); if (s === 'forage' && hasProf('for10a')) m *= .5; return m; }
-const mineLuck = () => .02 * skillLv('mine') + (hasProf('mine5a') ? .25 : 0) + (hasProf('mine10b') ? .15 : 0);
+const mineLuck = () => (buffs.luckUntil > Date.now() ? .2 : 0) + .02 * skillLv('mine') + (hasProf('mine5a') ? .25 : 0) + (hasProf('mine10b') ? .15 : 0);
 const fishBarMul = () => 1 + .03 * skillLv('fish') + (hasProf('fish5b') ? .2 : 0);
 const fishDiffMul = () => hasProf('fish10b') ? .75 : 1;
 const combatAtk = () => .03 * skillLv('combat') + (hasProf('cmb5a') ? .15 : 0);

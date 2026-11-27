@@ -279,3 +279,11 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - Oyuncular birbirine eşya verebilir (ifade menüsü → Eşya ver).
 - Görev kartı gizlenebilir, menüden açılır.
 - Gizli sürprizler: çeşmeye dilek, gizli kodlar ve daha fazlası...
+
+## Derinlik güncellemesi (v42)
+- Kalp sahneleri: 20 köylüyle 4 ve 8 kalpte, bekarlarla 10 kalpte özel sahneler ve hediyeler.
+- Kümes ve ahır içi: hayvanlar akşam/kötü havada içeri girer, yemlik, hayvan mutluluğu (sevgi + yem → bol ürün).
+- 32 balık (mevsim, saat, hava, yer), 4 efsanevi balık, takvimde "şu an çıkan balıklar".
+- Madenin 40. katında Dev Taş Yengeci (taş yağmuru, saldırı), zafer sahnesi ve Kral Kıskacı.
+- Açık havada haritalar birbirine bağlı görünür, geçişler kararmadan olur. Kıyı köpüğü, çiçekli zemin, 4 gizemli keşif noktası.
+- Doğal, yumuşak ayak sesleri.

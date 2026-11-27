@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -506,14 +506,13 @@ function render(dt) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = m.indoor ? '#0e0a08' : '#2c5a28'; g.fillRect(0, 0, cv.width, cv.height);
   const vw = cv.width / Z, vh = cv.height / Z, mapW = m.w * T, mapH = m.h * T;
   let tx = me.x * T - vw / 2, ty = me.y * T - vh / 2;
-  tx = vw >= mapW ? (mapW - vw) / 2 : Math.max(0, Math.min(mapW - vw, tx));
-  ty = vh >= mapH ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, ty));
+  [tx, ty] = camClamp(m, tx, ty, vw, vh);
   if (camX === null || Math.abs(camX - tx) > 160 || Math.abs(camY - ty) > 160) { camX = tx; camY = ty; }
   const k = Math.min(1, dt * 10); camX += (tx - camX) * k; camY += (ty - camY) * k;
   let shx = 0, shy = 0; if (camShake > .05) { shx = (Math.random() - .5) * camShake; shy = (Math.random() - .5) * camShake; camShake *= Math.exp(-dt * 14); } else camShake = 0;
   const cx = Math.round((camX + shx) * Z) / Z, cy = Math.round((camY + shy) * Z) / Z;
   g.setTransform(Z, 0, 0, Z, -cx * Z, -cy * Z); g.imageSmoothingEnabled = false;
-  g.drawImage(m.base, 0, 0);
+  drawNeighbors(g, m, cx, cy, vw, vh); g.drawImage(m.base, 0, 0);
   const x0 = Math.floor(cx / T) - 3, y0 = Math.floor(cy / T) - 2, x1 = x0 + vw / T + 6, y1 = y0 + vh / T + 6;
   const vis = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
   // su
@@ -591,8 +590,8 @@ function render(dt) {
     g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 2, 4, 1.5, 0, 0, 7); g.fill();
     g.drawImage(ICON[d.item], X - 8, Y - 14 + Math.round(Math.sin(now / 250 + d.id) * 1.5));
   } });
-  if (m.id === 'farm') {
-    for (const a of W.animals) {
+  {
+    for (const a of W.animals) { if (animalMap(a) !== m.id) continue;
       const ax = a.rx ?? a.x, ay = a.ry ?? a.y, set = SPR[a.k + (a.dir === 2 ? 'R' : '')] || SPR.chicken, sw = set[0].width, sh = set[0].height;
       const fr = Math.floor(now / (sw > 18 ? 300 : 180) + a.id) % 2, pet = ANIMALS[a.k] && ANIMALS[a.k].home === 'pet';
       ents.push({ y: ay, f: () => {
@@ -624,6 +623,7 @@ function render(dt) {
     ents.push({ y: qy + .6, f: () => {
       const X = qx * T, Y = qy * T; g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 9, 3, 1.2, 0, 0, 7); g.fill();
       if (q.k === 'fire') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(X, Y, 0, X, Y, 10); gr.addColorStop(0, 'rgba(255,150,40,.6)'); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(X - 10, Y - 10, 20, 20); g.restore(); g.drawImage(SPR.fireball, X - 5, Y - 5); if (Math.random() < .5) particles.push({ x: X, y: Y, vx: (Math.random() - .5) * 20, vy: -10, l: .3, c: '#ffb347', s: 1 }); }
+      else if (q.k === 'rock') { g.fillStyle = OUTC; g.beginPath(); g.arc(X, Y, 3.6, 0, 7); g.fill(); g.fillStyle = '#8f979a'; g.beginPath(); g.arc(X, Y, 2.6, 0, 7); g.fill(); g.fillStyle = '#b8bec0'; g.fillRect(X - 1.5, Y - 1.5, 1.5, 1); }
       else { g.save(); g.translate(X, Y); g.rotate(Math.atan2(q.vy, q.vx)); g.drawImage(SPR.arrow, -6, -2.5); g.restore(); }
     } });
   }
@@ -656,7 +656,7 @@ function render(dt) {
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
   ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
-  drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now); drawPlacement(g, m, now);
+  drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now); drawPlacement(g, m, now); drawShore(g, m, now); drawRanch(g, m, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {
     const X0 = 24 * T - 6, X1 = 32 * T + 6, Y0 = 4 * T - 20, Y1 = 10 * T, u = HOUSE_UPG[W.build.lvl];
     g.fillStyle = OUTC; for (let x = X0; x <= X1; x += 22) g.fillRect(x - 1, Y0, 4, Y1 - Y0);

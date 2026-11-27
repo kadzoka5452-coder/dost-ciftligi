@@ -80,7 +80,7 @@ function buildMaps() {
   // dec: zemin süsü, wd: duvar süsü [tür, x], fz: zemin bölgeleri [x0,y0,x1,y1,desen]
   const dec = (m, list) => { for (const [k, x, y] of list) addProp(m, k, x, y); };
   let m = buildHouses(dec);
-  m = buildInn();
+  m = buildInn(); buildRanchMaps();
   m = room('in_shop', 14, 10, { name: 'Dükkan', wallCol: '#cfe3c4', wallSt: 'plank', floorSt: 'tile', exit: 7, to: 'town', out: [35, 11], seed: 12, rugs: [[4, 6, 10, 8, '#3f7a5a']], wins: [] });
   addProp(m, 'counter', 2, 5, { fw: 7 }); addAct(m, 2, 5, 8, 5, 'shop'); addProp(m, 'shelf', 1, 2); addProp(m, 'shelf', 4, 2); addProp(m, 'shelf', 7, 2); addProp(m, 'bed', 12, 3); addProp(m, 'plant', 12, 7); addProp(m, 'barrel', 1, 8); addProp(m, 'crate', 2, 8);
   dec(m, [['sacks', 9, 2], ['basket', 10, 2], ['books', 11, 2], ['crates', 1, 4], ['vase', 11, 7], ['broom', 12, 8]]); m.wd = [['w_clock', 10], ['w_cal', 11]];
@@ -213,6 +213,7 @@ function buildMaps() {
   for (const [x, y] of [[6, 2], [14, 2], [23, 2], [3, 11], [26, 11]]) addProp(m, 'torch', x, y);
   m.area = { x0: 3, y0: 4, x1: 26, y1: 17 };
 
+  placePois();
   for (const mm of Object.values(MAPS)) finalizeMap(mm);
 }
 

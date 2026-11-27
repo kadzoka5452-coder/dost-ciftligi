@@ -373,6 +373,7 @@ function npcAction(pid, a, r) {
     else {
       text = romanceTalk(a.npc, pname, talkLine(a.npc, pname, h, again));
       if (isBday(a.npc)) text = '🎂 Bugün benim doğum günüm! ' + text;
+      heartCheck(pname, a.npc, fr[a.npc] || 0, r);
       if (a.npc === 'ahmet' && W.build) text = `${W.build.b === 'house' ? 'Evinin tadilatı' : PLOTS[W.build.b].n + ' inşaatı'} sürüyor! ${W.build.left} gün sonra bitecek. Her sabah çalışmaya geliyorum.`;
     }
   } else {

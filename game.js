@@ -171,7 +171,7 @@ function vibrate(ms) { try { if (SETTINGS.vibe && navigator.vibrate) navigator.v
 // ---------- Dünya ----------
 let W = null, dirty = false;
 const O = map => W.objs[map] || (W.objs[map] = {});
-function plotSolid(x, y) { if (!W) return false; for (const [k, p] of Object.entries(PLOTS)) if ((W.built && W.built[k] || (W.build && W.build.b === k && W.build.placed !== false)) && inPlot(p, x, y)) return true; return false; }
+function plotSolid(x, y) { if (!W) return false; for (const [k, p] of Object.entries(PLOTS)) if ((W.built && W.built[k] || (W.build && W.build.b === k && W.build.placed !== false)) && inPlot(p, x, y) && !isDoor(k, x, y)) return true; return false; }
 function nearPlot(x, y) { return Object.values(PLOTS).some(p => x >= p.x - 1 && x <= p.x + p.w && y >= p.y - p.h && y <= p.y + 1); }
 function newWorld() {
   const w = { v: 2, day: 1, time: 360, money: 500, bin: 0, soil: {}, objs: { farm: {}, mine: {}, forest: {} }, animals: [], drops: [], nid: 1, code: randCode(), built: {}, build: null, silo: 0 };
@@ -236,7 +236,7 @@ function refillForest(mapId = 'forest') {
   }
 }
 const cropReady = c => c.g >= CROPS[c.t].days;
-function roamOf(k) { const r = MAPS.farm.roam; return r[(ANIMALS[k] || ANIMALS.chicken).home] || r.coop; }
+function roamOf(k, a) { if (a && a.in) { const R = RANCH[(ANIMALS[k] || ANIMALS.chicken).home]; if (R) return R.roam; } const r = MAPS.farm.roam; return r[(ANIMALS[k] || ANIMALS.chicken).home] || r.coop; }
 function spawnAnimal(kind) { const p = roamOf(kind); W.animals.push({ id: W.nid++, k: kind, x: ri(p.x0, p.x1) + .5, y: ri(p.y0, p.y1) + .5, fed: 0, c: 0, dir: 1, wait: 1 }); }
 function playerById(pid) { return pid === 'host' ? me : others[pid]; }
 
@@ -362,7 +362,7 @@ function performAction(pid, a) {
       r.msg = `🔨 ${p.n} siparişi alındı! Çiftliğine git ve "📍 Yer seç" düğmesiyle binanın yerini belirle. Usta ${p.days} gün içinde bitirecek.`; r.ok = true; break;
     }
     case 'feed': { const an = W.animals.find(q => q.id === a.id); if (an && ANIMALS[an.k] && ANIMALS[an.k].home === 'pet') { an.h = Date.now() + 1500; r.msg = 'Evcil hayvanlar saman yemez, sadece sevgi ister ❤️'; r.ok = true; } else if (an && !an.fed) { an.fed = 1; an.h = Date.now() + 1500; add('hay', -1); r.msg = 'Afiyet olsun! Yarın ürün verecek'; r.ok = true; } else if (an) r.msg = 'Bugün zaten doydu'; break; }
-    case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'; r.ok = true; } break; }
+    case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; petBonus(an); const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'; r.ok = true; } break; }
     case 'talk': case 'gift': npcAction(pid, a, r); break;
     case 'hunt': case 'sell': huntAction(pid, a, r); break;
     case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
@@ -371,6 +371,9 @@ function performAction(pid, a) {
     case 'fflip': if (m.house) fflipAction(m, objs, a, r); break;
     case 'placeBuild': placeBuildAction(a, r); break;
     case 'casino': casinoAction(a, r); break;
+    case 'trough': troughAction(a, r); break;
+    case 'legend': legendAction(pid, a, r); break;
+    case 'poi': poiAction(pid, a, r); break;
     case 'arcHi': arcHiAction(pid, a, r); break;
     case 'pcouple': case 'breakup': romanceAction(pid, a, r); break;
     case 'festPrize': case 'festFriend': case 'buyFest': festAction(pid, a, r); break;
@@ -468,8 +471,7 @@ function hostNewDay() {
     if (A.home === 'pet') { an.fed = 0; continue; }
     if (!an.fed && W.built && W.built.silo && W.silo > 0) { W.silo--; an.fed = 1; }
     if (!an.fed && unlocked('hayvan')) an.fed = 1;
-    if (an.fed && (an.c = (an.c || 0) + 1) >= A.every) { an.c = 0; W.drops.push({ id: W.nid++, map: 'farm', x: an.x + (Math.random() - .5) * .6, y: an.y + .4, item: A.prod, n: 1 }); }
-    an.fed = 0;
+    ranchDay(an, A);
   }
   refillForest();
   const fr = O('forest'); for (const o of Object.values(fr)) if (o.k === 'stump' && --o.d <= 0) { o.k = 'tree'; o.hp = 3; delete o.d; }
@@ -575,7 +577,7 @@ function onHostData(c, d) {
     const o = others[c.peer]; if (o) { if (o.map !== d.p.map) { o.rx = d.p.x; o.ry = d.p.y; } Object.assign(o, d.p, { id: c.peer }); }
   } else if (d.t === 'act') {
     const r = performAction(c.peer, d.a);
-    c.send({ t: 'res', rid: d.rid, give: r.give, msg: r.msg, dlg: r.dlg });
+    c.send({ t: 'res', rid: d.rid, give: r.give, msg: r.msg, dlg: r.dlg, hev: r.hev, statue: r.statue });
     flushWorld();
   } else if (d.t === 'ixr') { ixRoute(d);
   } else if (d.t === 'chat') {
@@ -608,7 +610,7 @@ function onGuestData(d) {
       const o = others[p.id]; if (o) { if (o.map !== p.map) { o.rx = p.x; o.ry = p.y; } Object.assign(o, p); } else others[p.id] = { ...p, rx: p.x, ry: p.y };
     }
     for (const id in others) if (!seen[id]) delete others[id];
-    for (const [id, x, y, dir, h] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { a.x = x; a.y = y; a.dir = dir; a.h = h; } }
+    for (const [id, x, y, dir, h, inn, mood] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; } }
     if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
     for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
@@ -630,7 +632,7 @@ function act(a) {
 }
 function applyRes(r) {
   try { skillGain(r.give, r.k || (r.rid && ACTK[r.rid])); } catch (e) { }
-  addInv(r.give); if (r.msg) toast(r.msg); if (r.dlg) showDialog(r.dlg);
+  addInv(r.give); if (r.msg) toast(r.msg); if (r.dlg && !r.hev) showDialog(r.dlg); if (r.hev) setTimeout(() => { if (dynScene(r.hev)) playStory(r.hev); }, 150); poiRes(r);
   if (r.up) { const s = inv.find(q => q && q.id === r.up.tool); if (s) { s.lv = r.up.lv; buildHotbar(); saveInv(); if (!$('smithModal').classList.contains('hidden')) openSmith(); } }
   if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 8.5, y: 7.6, dir: 1 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} 💰)` : ''}`); }
 }
@@ -662,6 +664,7 @@ function genMineFloor(n) {
     const [x, y] = take(), loot = [[n >= 20 ? 'gold' : 'iron', ri(3, 6)], ['gem', ri(1, 2 + (n >> 4))], [n >= 30 ? 'elmas' : 'copper', n >= 30 ? 1 : ri(5, 9)]];
     objs[K(x, y)] = { k: 'mchest', loot: loot.concat(rollChestLoot(n, true)), gold: n * 40 };
     if (n < MINE_MAX) { const [lx, ly] = take(); objs[K(lx, ly)] = { k: 'ladder' }; }
+    spawnBoss(n, mons, m);
     if (n % 5 !== 0) {}
   } else {
     if (Math.random() < .3) { const [cx2, cy2] = take(); objs[K(cx2, cy2)] = { k: 'mchest', loot: rollChestLoot(n, false), gold: n * 10 }; }
@@ -681,7 +684,7 @@ function hitMonster(m, list, j, dmg, crit, kx, ky) {
   if (MONS[mo.k].fly || walkableFor(m, Math.floor(nx), Math.floor(ny))) { mo.x = nx; mo.y = ny; }
   if (mo.st === 'wind' && Math.random() < .5) { mo.st = 'rec'; mo.t = .4; }
   if (mo.hp <= 0) {
-    list.splice(j, 1); huntKill(mo.k); const n = m.mine || 1;
+    list.splice(j, 1); huntKill(mo.k); if (MONS[mo.k].boss) bossKilled(m, mo); const n = m.mine || 1;
     W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
     if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
     if (Math.random() < .04) { const [[id, c]] = rollChestLoot(n, false); W.drops.push({ id: W.nid++, map: m.id, x: mo.x - .3, y: mo.y, item: id, n: c }); }
@@ -705,7 +708,7 @@ function monsterUpdate(dt) {
     }
     if (!here.length) continue;
     for (const mo of list) {
-      const M = MONS[mo.k]; mo.cd = Math.max(0, (mo.cd || 0) - dt); mo.tc = Math.max(0, (mo.tc || 0) - dt); mo.st = mo.st || 'idle';
+      const M = MONS[mo.k]; if (M.boss) { bossThink(mo, m, list, pl, here, dt); continue; } mo.cd = Math.max(0, (mo.cd || 0) - dt); mo.tc = Math.max(0, (mo.tc || 0) - dt); mo.st = mo.st || 'idle';
       let tgt = null, bd = 9; for (const pp of here) { const d = Math.hypot(pp.x - mo.x, pp.y - mo.y); if (d < bd) { bd = d; tgt = pp; } }
       const move = (vx, vy) => { const nx = mo.x + vx * dt, ny = mo.y + vy * dt; if (M.fly || walkableFor(m, Math.floor(nx), Math.floor(mo.y))) mo.x = nx; else mo.vx = 0; if (M.fly || walkableFor(m, Math.floor(mo.x), Math.floor(ny))) mo.y = ny; else mo.vy = 0; };
       const toT = (spd) => { const dx = tgt.x - mo.x, dy = tgt.y - .2 - mo.y, d = Math.hypot(dx, dy) || 1; return [dx / d * spd, dy / d * spd]; };
@@ -776,7 +779,7 @@ $('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); doAction(
 
 // ---------- Etkileşim ----------
 function front() { const ct = ctrlTarget(); if (ct) return ct; const d = DIRS[me.dir]; return { x: Math.floor(me.x) + d[0], y: Math.floor(me.y) + d[1] }; }
-function animalAt(f) { if (me.map !== 'farm') return null; return W.animals.find(a => Math.abs((a.rx ?? a.x) - (f.x + .5)) < .85 && Math.abs((a.ry ?? a.y) - (f.y + .5)) < .85); }
+function animalAt(f) { return W.animals.find(a => animalMap(a) === me.map && Math.abs((a.rx ?? a.x) - (f.x + .5)) < .85 && Math.abs((a.ry ?? a.y) - (f.y + .5)) < .85); }
 function useEnergy(n) { if (me.faint) return false; energy -= n * energyMul(); if (energy <= 0) { energy = 0; faint(); } else if (energy < 15) toast('Çok yorgunsun 😩 Bir şey ye ya da uyu'); return true; }
 function shopOpen() { const s = W.npcs.fatma; return s.map === 'in_shop' && W.time >= 540 && W.time < 1020; }
 function builderOpen() { const s = W.npcs.ahmet; return s.map === 'in_workshop' && W.time >= 540 && W.time < 1020; }
@@ -816,6 +819,8 @@ function ctxAction() {
   if (ak === 'arcade') return { e: '🕹️', fn: openArcade };
   if (ak === 'blackjack') return { e: '🃏', fn: openBlackjack };
   if (ak === 'wish') return { e: '🪙', fn: fountainWish };
+  if (ak === 'trough') return troughCtx(m);
+  { const pc = poiCtx(ak); if (pc) return pc; }
   if (ak === 'elevator') return { e: '🛗', fn: openElevator };
   if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
   if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
@@ -877,10 +882,7 @@ function doAction() {
 function fishTap() {
   if (fish.st === 'cast') return;
   if (fish.st === 'wait') { toast('Çok erken çektin!'); fish = null; return; }
-  const lv = fish.lv || 0, tab = (FISH[MAPS[me.map].fish] || FISH.river).map(([f, w], i) => [f, i >= 3 ? w * (1 + lv * .6) : w]);
-  if (isWet()) tab.forEach(t => { if (tab.indexOf(t) >= 3) t[1] *= 1.6; });
-  let tot = tab.reduce((a, f) => a + f[1], 0), r = Math.random() * tot, id = tab[0][0];
-  for (const [f, w] of tab) { if ((r -= w) < 0) { id = f; break; } }
+  const id = pickFish(fish.lv || 0);
   startFishGame(id);
 }
 
@@ -906,6 +908,7 @@ function checkWarp() {
   if (!w) return;
   if (w.to === 'mine' && !hasTool('sword')) { addInv({ sword: 1 }); toast('🗡️ Madenin girişinde paslı bir kılıç buldun! Aşağısı tehlikeli olabilir.'); }
   let to = w.to, tx = w.tx, ty = w.ty; if (to === 'in_house') { to = houseMap(); [tx, ty] = MAPS[to].arrive; }
+  if (seamlessWarp(m, to, tx, ty, w)) return;
   if (MAPS[to].indoor || m.indoor) sfx('door');
   startFade(() => { Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir }); camX = null; fish = null; particles.length = 0; editMode = false; showMapName(); refreshEditBtn(); });
 }
@@ -960,7 +963,7 @@ function hostUpdate(dt) {
   npcUpdate(dt);
   monsterUpdate(dt);
   for (const a of W.animals) {
-    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) { const pen = roamOf(a.k); a.tx = ri(pen.x0, pen.x1) + .5; a.ty = ri(pen.y0, pen.y1) + .5; } continue; }
+    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) { const pen = roamOf(a.k, a); a.tx = ri(pen.x0, pen.x1) + .5; a.ty = ri(pen.y0, pen.y1) + .5; } continue; }
     const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = ((ANIMALS[a.k] || ANIMALS.chicken).sp) * dt;
     if (d < sp || !(d > 0)) { a.wait = 1 + Math.random() * 4; continue; }
     a.x += dx / d * sp; a.y += dy / d * sp; a.dir = dx < 0 ? 1 : 2;
@@ -971,7 +974,7 @@ function hostUpdate(dt) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money,
       ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl }),
-      an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0]),
+      an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
       mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),
       pr: Object.entries(W.proj || {}).flatMap(([map, l]) => l.map(q => [map, q.id, q.k, q.x, q.y, q.vx, q.vy])) });
@@ -982,7 +985,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------

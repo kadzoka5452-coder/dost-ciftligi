@@ -54,7 +54,7 @@ function lifeItems() {
     lahmacun: { n: 'Lahmacun', e: '🍕', food: 65, price: 95, d: 'İncecik, bol yeşillikli. +65 enerji.' },
     iksir: { n: 'Can İksiri', e: '🧪', food: 5, heal: 60, price: 150, d: 'Savaşçı Bahattin\'in iksiri. +60 can.' },
   });
-  extendCrops(); lifeItems2(); storyItems(); romanceItems();
+  extendCrops(); lifeItems2(); storyItems(); fishDbItems(); bossItems(); poiItems(); romanceItems();
   INN_LIST.push('kahve', 'bira', 'ayran', 'salep', 'limonata', 'tost', 'lahmacun');
   for (const [k, w] of Object.entries(WEAPONS)) { if (!IT[k]) continue; if (!IT[k].price && HUNT_PRICE[k]) IT[k].price = HUNT_PRICE[k]; if (!IT[k].sell) IT[k].sell = Math.round((IT[k].price || w.dmg * 120) / 4); }
   for (const k of Object.keys(ARMOR)) if (IT[k] && !IT[k].price && HUNT_PRICE[k]) { IT[k].price = HUNT_PRICE[k]; IT[k].sell = Math.round(HUNT_PRICE[k] / 4); }
@@ -341,7 +341,7 @@ function endFishGame(ok, silent) {
   const G = fishGame; fishGame = null; fishPtr = false; const c = $('fishCv'); if (c) c.classList.add('hidden'); if (!G) return;
   if (ok && fish) {
     const id = G.id, n = G.perfect && Math.random() < .5 ? 2 : 1;
-    fishJump(fish.x + .5, fish.y + .5, id); splash(fish.x + .5, fish.y + .5, 12); sfx('catch'); addInv({ [id]: n }); vibrate(30); fishXP(id, G.perfect); fishContestCatch();
+    fishJump(fish.x + .5, fish.y + .5, id); splash(fish.x + .5, fish.y + .5, 12); sfx('catch'); addInv({ [id]: n }); vibrate(30); fishXP(id, G.perfect); fishContestCatch(); fishCaughtHook(id);
     toast(G.perfect ? `✨ MÜKEMMEL! ${IT[id].n}${n > 1 ? ' ×2' : ''}` : `🎣 ${IT[id].n} yakaladın!`);
   } else if (!silent) { toast('🐟💨 Balık kaçtı!'); sfx('plop'); }
   fish = null;
@@ -355,7 +355,7 @@ function wakeEnergy(d) {
 }
 function shipCat(id) {
   if (ARTISAN.has(id)) return 6;
-  const fishes = new Set([...FISH.river, ...FISH.lake].map(f => f[0]));
+  const fishes = new Set([...FISH.river, ...FISH.lake].map(f => f[0]).concat(FISHDB.map(f => f[0])));
   if (fishes.has(id)) return 2;
   if (CROPS[id]) return 0;
   if (Object.values(ANIMALS).some(a => a.prod === id) || ['egg', 'milk', 'gmilk', 'duckegg', 'wool', 'cheese'].includes(id)) return 1;
@@ -605,7 +605,7 @@ function lifeTick(dt) {
   // sarhoşluk
   if (drunk() && (buffs.hic -= dt) <= 0) { buffs.hic = 4 + Math.random() * 4; me.say = { text: 'Hık! 🥴', until: Date.now() + 1100 }; }
   if (me.map === 'in_hall' && !localStorage.getItem('dc_cc_tip')) { localStorage.setItem('dc_cc_tip', '1'); toast('📜 Duvardaki Köy Defteri panosuna bak: kasabayı birlikte canlandırın!'); }
-  applyPlotPos(); updatePlaceBar(); innEvenings(); eggTick(); questMenuButtons(); storyTick(); romanceTick(); pfrTick(); festTick(); festMorningToast(); fishContestTick(); storyClientTick();
+  applyPlotPos(); updatePlaceBar(); ranchTick(); drawBossBar(); innEvenings(); eggTick(); questMenuButtons(); storyTick(); romanceTick(); pfrTick(); festTick(); festMorningToast(); fishContestTick(); storyClientTick();
   // av görevleri
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }

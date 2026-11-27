@@ -148,7 +148,7 @@ function openCalendar() {
     h += `<div class="calDay${cur && d === today ? ' today' : ''}${cur && d < today ? ' past' : ''}${f ? ' fest' : ''}"><b>${d}</b>${f ? `<span class="calE">${f.e}</span>` : ''}${bd.map(id => `<img src="${portraitURL(id)}" title="${NPCS[id].n}">`).join('')}</div>`;
     if (f) ev.push(`<div>${f.e} <b>${d}. gün:</b> ${f.n} — ${f.desc}</div>`); for (const id of bd) ev.push(`<div>🎂 <b>${d}. gün:</b> Doğum günü: ${NPCS[id].n} (sevdiği: ${IT[NPCS[id].loves[0]] ? IT[NPCS[id].loves[0]].n : '?'})</div>`);
   }
-  $('calGrid').innerHTML = h; $('calList').innerHTML = ev.join('');
+  $('calGrid').innerHTML = h; $('calList').innerHTML = ev.join('') + (cur ? `<hr><div>🎣 <b>Şu an çıkan balıklar</b> (saat ve havaya göre değişir):<br>${fishGuideHTML()}</div>` : '');
   M.classList.remove('hidden');
 }
 
