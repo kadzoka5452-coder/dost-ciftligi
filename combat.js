@@ -61,9 +61,10 @@ function attackWith(idx, target) {
   setTimeout(() => sfx(w.type === 'dagger' ? 'swish' : 'whoosh'), 80);
   act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow, crit, range: w.type === 'dagger' ? 1.35 : combo === 2 ? 2 : 1.75, arc: combo === 2 ? -.6 : w.type === 'dagger' ? .35 : .1, kb: w.type === 'dagger' ? .35 : combo === 2 ? 1.2 : .7 });
 }
+function hasLOS(x0, y0, x1, y1) { const m = MAPS[me.map], d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / .2); for (let i = 1; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; if (mapSolid(m, Math.floor(x), Math.floor(y))) return false; const o = O(m.id)[K(Math.floor(x), Math.floor(y))]; if (o && (o.k === 'rock' || o.k === 'ore')) return false; } return true; }
 function nearestMonster(range, any) {
   const l = (W.mons && W.mons[me.map]) || []; let best = null, bd = range;
-  for (const mo of l) { const d = Math.hypot((mo.rx ?? mo.x) - me.x, (mo.ry ?? mo.y) - me.y + .3); if (d < bd) { bd = d; best = mo; } }
+  for (const mo of l) { const mx = mo.rx ?? mo.x, my = mo.ry ?? mo.y, d = Math.hypot(mx - me.x, my - me.y + .3); if (d < bd && hasLOS(me.x, me.y - .45, mx, my - .35)) { bd = d; best = mo; } }
   return best;
 }
 function combatTick(dt) {

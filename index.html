@@ -7,10 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#2d5a27">
 <link rel="manifest" href="manifest.json">
-<title>Dost Çiftliği</title>
+<title>Yeşiltepe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=43">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -57,14 +57,15 @@
 <div id="title">
   <canvas id="titleCv"></canvas>
   <div class="tWrap">
-    <div class="tLogo"><span class="tSun">🌻</span><h1 class="tName">Dost Çiftliği</h1><div class="tSub">Arkadaşınla birlikte bir çiftlik hayatı</div></div>
+    <div class="tLogo"><span class="tSun">🌿</span><h1 class="tName">Yeşiltepe</h1><div class="tSub">Dedenin çiftliğini canlandır · Arkadaşınla birlikte oyna</div></div>
     <div class="tBtns">
-      <button id="tPlay" class="tBtn play">▶️ Oyna</button>
-      <button id="tSettings" class="tBtn">⚙️ Ayarlar</button>
-      <button id="tCredits" class="tBtn">👤 Yapımcı</button>
+      <button id="tPlay" class="tBtn play">▶️ Oyna <small id="tSave"></small></button>
+      <button id="tJoin" class="tBtn">🤝 Arkadaşına Katıl</button>
+      <div class="tRow"><button id="tSettings" class="tBtn sm">⚙️ Ayarlar</button><button id="tCredits" class="tBtn sm">👤 Yapımcı</button></div>
     </div>
   </div>
-  <div class="tVer">v1.1</div>
+  <div class="tNews" id="tNews"><b>📰 Yenilikler</b><ul><li>💗 Köylülerle kalp sahneleri</li><li>🐔 Kümes ve ahırın içi</li><li>🎣 32 balık · 4 efsanevi</li><li>🦀 40. katta Dev Taş Yengeci</li><li>🍺 Handa satranç, atari, blackjack</li></ul></div>
+  <div class="tVer">v2.0 · KadirGameStudio</div>
 </div>
 
 <!-- Ayarlar -->
@@ -79,8 +80,8 @@
 <!-- Yapımcı -->
 <div id="credits" class="modal hidden">
   <div class="card center credCard">
-    <div class="credLogo">🌻</div>
-    <h2 class="credT">Dost Çiftliği</h2>
+    <div class="credLogo">🌿</div>
+    <h2 class="credT">Yeşiltepe</h2>
     <p class="credRole">Yapımcı</p>
     <p class="credName">KadirGameStudio</p>
     <p class="credRole">Teşekkürler</p>
@@ -93,7 +94,7 @@
 <div id="menu" class="modal hidden">
   <div class="card">
     <button class="small backBtn" id="menuBack">← Başlangıç ekranı</button>
-    <h1>🌻 Dost Çiftliği</h1>
+    <h1>🌿 Yeşiltepe</h1>
     <p class="sub">Arkadaşınla birlikte çiftlik kur, ek, biç, balık tut!</p>
     <div class="who">
       <canvas id="menuPrev" width="48" height="72"></canvas>
@@ -250,36 +251,36 @@
 <div id="rotTip" class="hidden"><div class="rotIc">📱</div><b>Telefonu yan çevir</b><span>Yatay tutunca harita daha geniş görünür, kontroller daha rahat olur.</span><button id="rotOk" onclick="localStorage.setItem('dc_rot','1');orientCheck()">Böyle devam et</button></div>
 <div id="dayScreen" class="modal hidden"><div class="card center" id="dayText"></div></div>
 
-<script src="sprites.js?v=42"></script>
-<script src="animals.js?v=42"></script>
-<script src="items.js?v=42"></script>
-<script src="decor.js?v=42"></script>
-<script src="crops.js?v=42"></script>
-<script src="content.js?v=42"></script>
-<script src="props.js?v=42"></script>
-<script src="maps.js?v=42"></script>
-<script src="render.js?v=42"></script>
-<script src="npc.js?v=42"></script>
-<script src="title.js?v=42"></script>
-<script src="sound.js?v=42"></script>
-<script src="music.js?v=42"></script>
-<script src="combat.js?v=42"></script>
-<script src="ui.js?v=42"></script>
-<script src="life.js?v=42"></script>
-<script src="life2.js?v=42"></script>
-<script src="furni.js?v=42"></script>
-<script src="story.js?v=42"></script>
-<script src="social.js?v=42"></script>
-<script src="romance.js?v=42"></script>
-<script src="skills.js?v=42"></script>
-<script src="festival.js?v=42"></script>
-<script src="placement.js?v=42"></script>
-<script src="inn.js?v=42"></script>
-<script src="heart.js?v=42"></script>
-<script src="ranch.js?v=42"></script>
-<script src="fishdb.js?v=42"></script>
-<script src="world.js?v=42"></script>
-<script src="controls.js?v=42"></script>
-<script src="game.js?v=42"></script>
+<script src="sprites.js?v=43"></script>
+<script src="animals.js?v=43"></script>
+<script src="items.js?v=43"></script>
+<script src="decor.js?v=43"></script>
+<script src="crops.js?v=43"></script>
+<script src="content.js?v=43"></script>
+<script src="props.js?v=43"></script>
+<script src="maps.js?v=43"></script>
+<script src="render.js?v=43"></script>
+<script src="npc.js?v=43"></script>
+<script src="title.js?v=43"></script>
+<script src="sound.js?v=43"></script>
+<script src="music.js?v=43"></script>
+<script src="combat.js?v=43"></script>
+<script src="ui.js?v=43"></script>
+<script src="life.js?v=43"></script>
+<script src="life2.js?v=43"></script>
+<script src="furni.js?v=43"></script>
+<script src="story.js?v=43"></script>
+<script src="social.js?v=43"></script>
+<script src="romance.js?v=43"></script>
+<script src="skills.js?v=43"></script>
+<script src="festival.js?v=43"></script>
+<script src="placement.js?v=43"></script>
+<script src="inn.js?v=43"></script>
+<script src="heart.js?v=43"></script>
+<script src="ranch.js?v=43"></script>
+<script src="fishdb.js?v=43"></script>
+<script src="world.js?v=43"></script>
+<script src="controls.js?v=43"></script>
+<script src="game.js?v=43"></script>
 </body>
 </html>

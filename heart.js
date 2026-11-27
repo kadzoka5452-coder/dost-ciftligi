@@ -39,7 +39,7 @@ const HE = {
     8: ['mine', [['Savaşçı Bahattin', 'Al, bu benim eski miğferim. Artık senin.'], ['Savaşçı Bahattin', '40. kattaki dev yengeç... Onu yenersen, gözümün hesabını sen sormuş olursun.']], ['a_h2', 1]] },
   kaan: { 4: ['inn2', [['', 'Kaan sahnede yeni bir şarkı deniyor.'], ['Gitarist Kaan', 'Şehirde hep başkalarının şarkılarını çalardım.'], ['Gitarist Kaan', 'Burada ilk kez kendi şarkımı yazıyorum. Dinlemek ister misin?']]],
     8: ['lake', [['', 'Kaan göl kenarında sana gitar çalıyor.'], ['Gitarist Kaan', 'Bu şarkının henüz adı yok...'], ['Gitarist Kaan', '...ama senden ilham aldım.']]],
-    10: ['night', [['Gitarist Kaan', 'Şarkının adını buldum: "Dost Köyü\'nde Bir Akşam".'], ['Gitarist Kaan', 'Sana ithaf ediyorum. Her notası senin için. ❤️']], ['kahve', 5]] },
+    10: ['night', [['Gitarist Kaan', 'Şarkının adını buldum: "Yeşiltepe\'de Bir Akşam".'], ['Gitarist Kaan', 'Sana ithaf ediyorum. Her notası senin için. ❤️']], ['kahve', 5]] },
   deniz: { 4: ['farm', [['', 'Deniz hayvanlarını muayene ediyor.'], ['Veteriner Deniz', 'Hayvanların çok mutlu! Onlara gerçekten iyi bakıyorsun.'], ['Veteriner Deniz', 'Bunu her çiftçiye söylemem, bilesin.']]],
     8: ['forest', [['', 'Deniz iyileştirdiği tilki yavrusunu ormana salıyor.'], ['Veteriner Deniz', 'Gitme vakti, küçüğüm...'], ['Veteriner Deniz', 'Benimle burada olduğun için teşekkürler. Yalnız yapamazdım.']]],
     10: ['town2', [['Veteriner Deniz', '"Hayvanlarla konuşabilirim" dediğimde gülmemiştin.'], ['Veteriner Deniz', 'O gün senden hoşlandım. Hâlâ hoşlanıyorum. ❤️']], ['milk', 3]] },

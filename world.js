@@ -17,14 +17,16 @@ function neighborsOf(m) {
   }
   return m._nb = out;
 }
+const SEAMLESS = false;
 function camClamp(m, tx, ty, vw, vh) {
-  const mapW = m.w * T, mapH = m.h * T, nb = neighborsOf(m), has = s => nb.some(n => n.side === s);
+  const mapW = m.w * T, mapH = m.h * T, nb = SEAMLESS ? neighborsOf(m) : [], has = s => nb.some(n => n.side === s);
   const minX = has('w') ? -vw * .5 : 0, maxX = has('e') ? mapW - vw * .5 : mapW - vw, minY = has('n') ? -vh * .5 : 0, maxY = has('s') ? mapH - vh * .5 : mapH - vh;
   tx = vw >= mapW && !nb.length ? (mapW - vw) / 2 : Math.max(minX, Math.min(maxX, tx));
   ty = vh >= mapH && !nb.length ? (mapH - vh) / 2 : Math.max(minY, Math.min(maxY, ty));
   return [tx, ty];
 }
 function drawNeighbors(g, m, cx, cy, vw, vh) {
+  if (!SEAMLESS) return;
   for (const n of neighborsOf(m)) {
     const N = MAPS[n.id]; if (!N || !N.base) continue;
     const X0 = n.ox * T, Y0 = n.oy * T;
@@ -40,6 +42,7 @@ function drawNeighbors(g, m, cx, cy, vw, vh) {
   }
 }
 function seamlessWarp(m, to, tx, ty, w) {
+  if (!SEAMLESS) return false;
   if (m.indoor || !MAPS[to] || MAPS[to].indoor) return false;
   const n = neighborsOf(m).find(q => q.id === to); if (!n) return false;
   Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir });

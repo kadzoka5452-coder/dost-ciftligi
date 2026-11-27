@@ -126,6 +126,8 @@ function titleFrame(t) {
 function initTitle() {
   document.getElementById('tPlay').onclick = () => { hideTitle(); document.getElementById('menu').classList.remove('hidden'); refreshMenu(); };
   document.getElementById('tSettings').onclick = openSettings;
+  document.getElementById('tJoin').onclick = () => { hideTitle(); document.getElementById('menu').classList.remove('hidden'); refreshMenu(); setTimeout(() => { const c = document.getElementById('codeIn'); if (c) { c.focus(); c.scrollIntoView({ block: 'center' }); } }, 100); };
+  try { const sv = JSON.parse(localStorage.getItem('dc_world_v2') || 'null'); const el = document.getElementById('tSave'); if (sv && sv.day && el) el.textContent = `· ${['İlkbahar', 'Yaz', 'Sonbahar', 'Kış'][Math.floor((sv.day - 1) / 28) % 4]} ${(sv.day - 1) % 28 + 1}`; } catch (e) { }
   document.getElementById('tCredits').onclick = () => document.getElementById('credits').classList.remove('hidden');
   document.getElementById('setClose').onclick = () => document.getElementById('settings').classList.add('hidden');
   document.getElementById('credClose').onclick = () => document.getElementById('credits').classList.add('hidden');

@@ -392,3 +392,13 @@ body.land #placeBtn, body.land #placeBar { top: calc(env(safe-area-inset-top) + 
 
 #bossBar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 76px); z-index: 7; width: min(70vw, 420px); text-align: center; color: #fff; font-weight: 800; text-shadow: 1px 1px 0 #000; pointer-events: none; }
 #bossBar div { height: 12px; background: #2a0a0a; border: 2px solid #000; border-radius: 4px; overflow: hidden; margin-top: 3px; } #bossBar i { display: block; height: 100%; background: linear-gradient(#ff5a3a, #b01a1a); transition: width .2s; }
+
+/* yeni başlangıç ekranı */
+.tName { color: #d8f5a8; text-shadow: 0 4px 0 #4a8a2a, 0 8px 0 #1f4a17, 0 12px 14px #0007; -webkit-text-stroke: 2px #1f4a17; }
+.tSun { display: inline-block; animation: tLeaf 3s ease-in-out infinite; } @keyframes tLeaf { 50% { transform: rotate(-12deg) scale(1.08); } }
+.tBtn small { font-size: .55em; opacity: .85; display: block; margin-top: 2px; }
+.tRow { display: flex; gap: 10px; } .tRow .tBtn { flex: 1; } .tBtn.sm { font-size: clamp(15px, 3vw, 19px); padding: 9px 8px; }
+.tNews { position: absolute; right: calc(env(safe-area-inset-right) + 14px); bottom: calc(env(safe-area-inset-bottom) + 34px); background: #f6d9a0ee; border: 3px solid #5b2f12; border-radius: 6px; padding: 8px 12px; font-size: 13px; color: #3b1d08; box-shadow: 0 4px 0 #0006; animation: tDrop 1s .9s both; max-width: 46vw; }
+.tNews ul { margin: 4px 0 0; padding-left: 16px; } .tNews li { margin: 2px 0; }
+.tVer { font-weight: 700; }
+@media (max-height: 520px), (max-width: 620px) { .tNews { display: none; } }

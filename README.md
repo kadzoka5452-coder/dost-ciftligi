@@ -1,4 +1,4 @@
-# 🌻 Dost Çiftliği
+# 🌻 Yeşiltepe
 
 **Oyna:** https://kadzoka5452-coder.github.io/dost-ciftligi/
 

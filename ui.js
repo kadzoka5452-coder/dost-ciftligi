@@ -108,6 +108,12 @@ function openElevator() {
 }
 // ---------- Harita ----------
 const WORLD = { forest: [0, 0], deepforest: [64, -10], farm: [-3, 48], town: [53, 48], lake: [11, 92] };
+// haritaları kenar geçişlerine göre yan yana dizerek tek parça dünya haritası
+function joinWorld() {
+  if (joinWorld.done) return; joinWorld.done = 1; const pos = { farm: [0, 0] }, q = ['farm'];
+  while (q.length) { const id = q.shift(); for (const n of neighborsOf(MAPS[id])) { if (pos[n.id] || !(n.id in WORLD)) continue; pos[n.id] = [pos[id][0] + n.ox, pos[id][1] + n.oy]; q.push(n.id); } }
+  for (const id of Object.keys(WORLD)) if (pos[id]) WORLD[id] = pos[id];
+}
 const DOOR_ICON = { in_house: '🏠', in_shop: '🛒', in_hall: '🏛️', in_blue: '💙', in_purple: '⚒️', in_cabin: '🎣', in_workshop: '🔨', in_green: '🩺', in_fcabin: '🌲', in_inn: '🍲', mine: '⛏️' };
 let DOORS = null;
 function doors() {
@@ -151,13 +157,12 @@ function drawMini() {
 function openWorldMap() {
   $('worldMap').classList.remove('hidden'); addTravelButtons();
   const c = $('wmCanvas'), g = c.getContext('2d');
-  const minX = -4, minY = -11, maxX = 117, maxY = 129, S = 6;
+  joinWorld(); let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9; for (const [id, [x0, y0]] of Object.entries(WORLD)) { const m = MAPS[id]; minX = Math.min(minX, x0); minY = Math.min(minY, y0); maxX = Math.max(maxX, x0 + m.w); maxY = Math.max(maxY, y0 + m.h); } minX -= 2; minY -= 2; maxX += 2; maxY += 2; const S = 6;
   c.width = (maxX - minX) * S; c.height = (maxY - minY) * S;
   g.fillStyle = '#1d3a1c'; g.fillRect(0, 0, c.width, c.height);
   const P = (wx, wy) => [(wx - minX) * S, (wy - minY) * S];
   for (const [id, [x0, y0]] of Object.entries(WORLD)) {
     const m = MAPS[id], [px0, py0] = P(x0, y0); g.imageSmoothingEnabled = true; g.drawImage(thumb(m), px0, py0, m.w * S, m.h * S);
-    g.strokeStyle = '#00000080'; g.lineWidth = 3; g.strokeRect(px0, py0, m.w * S, m.h * S);
     g.font = 'bold 26px ' + PFONT; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = '#3b1d08'; g.strokeText(m.name, px0 + m.w * S / 2, py0 + 34); g.fillStyle = '#fff3d1'; g.fillText(m.name, px0 + m.w * S / 2, py0 + 34);
   }
   g.font = '28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle';
@@ -435,7 +440,7 @@ function initUI() {
   $('wakeBtn').onclick = () => { me.sleep = false; $('sleepBox').classList.add('hidden'); };
   $('quitBtn').onclick = () => quitToMenu();
   $('shareBtn').onclick = async () => {
-    const text = `Dost Çiftliği'ne gel! Oda kodu: ${roomCode()}\n${location.href.split('?')[0]}?oda=${roomCode()}`;
+    const text = `Yeşiltepe'ye gel! Oda kodu: ${roomCode()}\n${location.href.split('?')[0]}?oda=${roomCode()}`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Kopyalandı!'); } } catch (e) { }
   };
   $('tabInv').onclick = () => showInvTab('inv'); $('tabCraft').onclick = () => showInvTab('craft'); $('tabGear').onclick = () => showInvTab('gear'); $('tabFr').onclick = () => showInvTab('fr'); $('tabSkill').onclick = () => showInvTab('skill');

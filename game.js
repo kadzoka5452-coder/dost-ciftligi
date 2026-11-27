@@ -1,6 +1,6 @@
 'use strict';
 /* =========================================================
-   Dost Çiftliği — iki kişilik çevrimiçi çiftlik oyunu
+   Yeşiltepe — iki kişilik çevrimiçi çiftlik oyunu
    Ev sahibi (host) dünyanın asıl kopyasını tutar; misafir
    eylemlerini host'a gönderir, host sonucu herkese yayar.
    ========================================================= */
