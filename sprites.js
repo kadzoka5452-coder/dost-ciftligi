@@ -145,7 +145,7 @@ function buildWorld() {
     def: g => { sL(g, 8, 21, 8, 10, 1.5, lf); sE(g, 4.5, 13, 3.5, 1.6, lfL); sE(g, 11.5, 12, 3.5, 1.6, lfL); sE(g, 4.5, 17, 3, 1.4, lf); sE(g, 11.5, 16.5, 3, 1.4, lf); sE(g, 8, 10, 2, 1.5, lfL); },
   };
   SPR.crop = {};
-  for (const t of Object.keys(CROPS)) {
+  for (const t of Object.keys(CROPS)) { if (CROP_META[t]) continue;
     SPR.crop[t] = [
       mk(16, 24, base[0], null),
       mk(16, 24, base[1], '#1f3d17'),

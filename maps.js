@@ -87,7 +87,7 @@ function buildMaps() {
   dec(m, [['crates', 1, 2], ['pot', 10, 2], ['sacks', 13, 2], ['firewood', 14, 2], ['vase', 8, 2], ['candles', 1, 6]]); m.wd = [['w_frame', 7], ['w_wreath', 9], ['w_clock', 14]];
   m = room('in_shop', 14, 10, { name: 'Dükkan', wallCol: '#cfe3c4', wallSt: 'plank', floorSt: 'tile', exit: 7, to: 'town', out: [35, 11], seed: 12, rugs: [[4, 6, 10, 8, '#3f7a5a']], wins: [] });
   addProp(m, 'counter', 2, 5, { fw: 7 }); addAct(m, 2, 5, 8, 5, 'shop'); addProp(m, 'shelf', 1, 2); addProp(m, 'shelf', 4, 2); addProp(m, 'shelf', 7, 2); addProp(m, 'bed', 12, 3); addProp(m, 'plant', 12, 7); addProp(m, 'barrel', 1, 8); addProp(m, 'crate', 2, 8);
-  dec(m, [['sacks', 9, 2], ['basket', 10, 2], ['books', 11, 2], ['crates', 1, 4], ['vase', 11, 7], ['broom', 12, 8]]); addProp(m, 'ccboard', 10, 8); addAct(m, 10, 8, 11, 8, 'board'); m.wd = [['w_clock', 10], ['w_cal', 11]];
+  dec(m, [['sacks', 9, 2], ['basket', 10, 2], ['books', 11, 2], ['crates', 1, 4], ['vase', 11, 7], ['broom', 12, 8]]); m.wd = [['w_clock', 10], ['w_cal', 11]];
   m = room('in_hall', 12, 9, { name: 'Muhtarlık', wallCol: '#d9cbe8', wallSt: 'diamond', floorSt: 'herring', exit: 6, to: 'town', out: [24, 11], seed: 13, rugs: [[3, 5, 8, 7, '#3d5a8a']], wins: [5] });
   addProp(m, 'desk', 4, 4); addProp(m, 'ccboard', 5, 2); addAct(m, 5, 2, 6, 2, 'bundles'); addProp(m, 'bookshelf', 1, 2); addProp(m, 'bookshelf', 8, 2); addProp(m, 'bed', 10, 6); addProp(m, 'plant', 1, 6);
   dec(m, [['globe', 3, 2], ['vase', 7, 2], ['coatrack', 10, 2], ['candles', 10, 3], ['trunk', 1, 4], ['books', 10, 7]]); m.wd = [['w_map', 3], ['w_clock', 7], ['w_frame', 10]];
@@ -136,7 +136,7 @@ function buildMaps() {
   placeBuilding(m, 'workshop', 6, 19, 'in_workshop', 6, 7);
   fill(m, 12, 10, 13, 10, TT.D); placeBuilding(m, 'inn', 9, 9, 'in_inn', 9, 9);
   placeBuilding(m, 'townhall', 21, 10, 'in_hall', 6, 7);
-  placeBuilding(m, 'shop', 32, 10, 'in_shop', 7, 8);
+  placeBuilding(m, 'shop', 32, 10, 'in_shop', 7, 8); addProp(m, 'ccboard', 37, 11); addAct(m, 37, 11, 38, 11, 'board');
   placeBuilding(m, 'house_blue', 45, 17, 'in_blue', 8, 8);
   placeBuilding(m, 'house_purple', 42, 34, 'in_purple', 7, 7);
   fill(m, 11, 34, 12, 37, TT.D); fill(m, 11, 36, 30, 37, TT.D);
@@ -213,7 +213,7 @@ function buildMaps() {
   { const R = mulberry(404); for (let i = 0; i < 26; i++) { const x = 2 + Math.floor(R() * 26), y = R() < .5 ? 3 : 19; if (Math.abs(x - 14.5) > 2) tset(m, x, y, TT.RW); } }
   fill(m, 14, 19, 15, 21, TT.R);
   addWarp(m, 14, 21, 15, 21, 'town', 53, 7, 0);
-  addProp(m, 'lift', 18, 18); addAct(m, 18, 18, 19, 18, 'elevator'); m.down = [14, 5];
+  fill(m, 20, 18, 23, 19, TT.R); addProp(m, 'lift', 21, 17); addAct(m, 21, 17, 22, 17, 'elevator'); m.down = [14, 5];
   for (const [x, y] of [[6, 2], [14, 2], [23, 2], [3, 11], [26, 11]]) addProp(m, 'torch', x, y);
   m.area = { x0: 3, y0: 4, x1: 26, y1: 17 };
 

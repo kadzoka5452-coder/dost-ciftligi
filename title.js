@@ -100,7 +100,7 @@ function titleFrame(t) {
     for (const [dx, k, v] of [[-.47, 'pine', 0], [-.08, 'oak', 1], [.02, 'pine', 2], [.38, 'oak', 2], [.44, 'pine', 1], [.49, 'oak', 0]]) { const sp = PSPR[k][v % PSPR[k].length]; draw(sp, cx + dx * W2 - sp.width * S / 2 + (k === 'oak' ? sw : 0), groundY + 6 * S); }
     const hs = PSPR.bld_farmhouse, hx = W2 * .2 - hs.width * S / 2; draw(hs, hx, groundY + 12 * S);
     // duman
-    for (let i = 0; i < 4; i++) { const tt = (tAnim + i * .9) % 3.6; g.fillStyle = `rgba(240,240,240,${.5 * (1 - tt / 3.6)})`; g.beginPath(); g.arc(hx + hs.width * S - 22 * S + Math.sin(tt * 2 + i) * 3 * S, groundY + 12 * S - hs.height * S + 6 * S - tt * 9 * S, (2 + tt * 1.3) * S, 0, 7); g.fill(); }
+    for (let i = 0; i < 4; i++) { const tt = ((tAnim + i * .9) % 3.6 + 3.6) % 3.6; g.fillStyle = `rgba(240,240,240,${.5 * (1 - tt / 3.6)})`; g.beginPath(); g.arc(hx + hs.width * S - 22 * S + Math.sin(tt * 2 + i) * 3 * S, groundY + 12 * S - hs.height * S + 6 * S - tt * 9 * S, (2 + tt * 1.3) * S, 0, 7); g.fill(); }
     // ürünler
     for (let i = 0; i < 6; i++) { const cs = SPR.crop[['carrot', 'pumpkin', 'straw', 'corn', 'carrot', 'potato'][i]][4]; draw(cs, W2 * .6 + i * 15 * S, groundY + 30 * S); }
     // tavuklar

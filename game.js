@@ -154,7 +154,7 @@ const FISH = {
 FISH.river.push(['f_turna', 12], ['f_yayin', 6], ['f_somon', 8]);
 FISH.lake.push(['f_istavrit', 18], ['f_cipura', 14], ['f_lufer', 10], ['f_kalkan', 5], ['f_mersin', 1.5]);
 RECIPES.push({ id: 'ok', out: 10, need: { wood: 2, stone: 1 } });
-lifeRecipes(); SHOP_LIST.push('buket', 'yuzuk');
+lifeRecipes(); SHOP_LIST.push('buket', 'yuzuk', ...cropSeeds());
 
 // ---------- Yardımcılar ----------
 const $ = id => document.getElementById(id);
@@ -643,7 +643,7 @@ function mineLadder(m, x, y, force) {
   if (!m.mine || m.mine >= MINE_MAX) return; const objs = O(m.id);
   if (Object.values(objs).some(o => o.k === 'ladder')) return;
   const rocks = Object.values(objs).filter(o => o.k === 'rock' || o.k === 'ore').length;
-  if (force || rocks <= 3 || Math.random() < .09) { objs[K(x, y)] = { k: 'ladder' }; dirty = true; }
+  if (force || rocks <= 2 || Math.random() < .03) { objs[K(x, y)] = { k: 'ladder' }; dirty = true; }
 }
 function genMineFloor(n) {
   const m = buildMineFloor(n), id = m.id, objs = W.objs[id] = {}; W.mons = W.mons || {}; const mons = W.mons[id] = [];
@@ -683,7 +683,7 @@ function hitMonster(m, list, j, dmg, crit, kx, ky) {
     W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
     if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
     if (Math.random() < .04) { const [[id, c]] = rollChestLoot(n, false); W.drops.push({ id: W.nid++, map: m.id, x: mo.x - .3, y: mo.y, item: id, n: c }); }
-    if (Math.random() < .2) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
+    if (Math.random() < .06) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
   }
   dirty = true;
 }

@@ -49,7 +49,7 @@ function buildIcons3() {
   ICON.wood = mk(16, 16, g => { for (const [y, l] of [[9, 0], [4, 2]]) { sR(g, 1 + l, y, 11, 5, wood); sR(g, 1 + l, y, 11, 1, woodL); sR(g, 1 + l, y + 4, 11, 1, woodD); sE(g, 12 + l, y + 2.5, 2.4, 2.6, '#e8bb82'); sE(g, 12 + l, y + 2.5, 1.1, 1.3, '#b98446'); } });
   ICON.hay = mk(16, 16, g => { for (let x = 3; x < 14; x += 1.5) sL(g, 8, 13, x, 2, 1, x % 3 < 1.5 ? '#e8c860' : '#d4ae40'); sE(g, 8, 13, 4, 2, '#d4ae40'); sR(g, 4, 8, 8, 2, '#8a5a2e'); });
   // tohum paketleri
-  for (const t of Object.keys(CROPS)) ICON['s_' + t] = mk(16, 16, g => {
+  for (const t of Object.keys(CROPS).filter(t => !CROP_META[t])) ICON['s_' + t] = mk(16, 16, g => {
     sR(g, 2, 2, 12, 13, '#f2e2bc'); sR(g, 2, 2, 12, 3, '#c9a873'); sR(g, 2, 5, 12, 1, '#a8885a'); sR(g, 3, 13, 10, 1, '#d8c49a');
     g.imageSmoothingEnabled = false; g.drawImage(ICON[t], 0, 0, 16, 16, 4, 5, 9, 9);
   });

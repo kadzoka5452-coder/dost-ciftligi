@@ -266,3 +266,8 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - 5 beceri (Çiftçilik, Madencilik, Balıkçılık, Savaş, Toplayıcılık), 10 seviye, seviye başına bonus, 5 ve 10. seviyede meslek seçimi. Çantada "⭐ Beceri" sekmesi.
 - Takvim (saate dokun): festivaller ve 19 köylünün doğum günü. Doğum gününde hediye 8 kat değerli.
 - Festivaller: Çiçek Bayramı (İlkbahar 13, dans), Balık Yarışması (Yaz 11), Hasat Panayırı (Sonbahar 16, ürün sergisi), Kandil Gecesi (Kış 25, gizli dost). Meydan süslenir, köylüler toplanır, özel tezgah.
+
+## Ekinler ve yemekler (v37)
+- Her mevsim 30 ekin (kış dahil, toplam 119): sebzeler, meyveler, meyve ağaçları, çiçekler, tahıllar, otlar. Her birinin kendine özgü büyüme çizimleri var.
+- 24 yeni yemek: menemen, cacık, imam bayıldı, dolma, sarma, mücver, pilav, köy ekmeği, Rize çayı, gül reçeli...
+- İlan panosu dükkanın önünde, madende merdivenler daha seyrek, asansörün önü açık, balık tutma orta zorlukta.

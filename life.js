@@ -54,7 +54,7 @@ function lifeItems() {
     lahmacun: { n: 'Lahmacun', e: '🍕', food: 65, price: 95, d: 'İncecik, bol yeşillikli. +65 enerji.' },
     iksir: { n: 'Can İksiri', e: '🧪', food: 5, heal: 60, price: 150, d: 'Savaşçı Bahattin\'in iksiri. +60 can.' },
   });
-  lifeItems2(); storyItems(); romanceItems();
+  extendCrops(); lifeItems2(); storyItems(); romanceItems();
   INN_LIST.push('kahve', 'bira', 'ayran', 'salep', 'limonata', 'tost', 'lahmacun');
   for (const [k, w] of Object.entries(WEAPONS)) { if (!IT[k]) continue; if (!IT[k].price && HUNT_PRICE[k]) IT[k].price = HUNT_PRICE[k]; if (!IT[k].sell) IT[k].sell = Math.round((IT[k].price || w.dmg * 120) / 4); }
   for (const k of Object.keys(ARMOR)) if (IT[k] && !IT[k].price && HUNT_PRICE[k]) { IT[k].price = HUNT_PRICE[k]; IT[k].sell = Math.round(HUNT_PRICE[k] / 4); }
@@ -294,7 +294,7 @@ addEventListener('pointerup', () => { fishPtr = false; }, true);
 addEventListener('pointercancel', () => { fishPtr = false; }, true);
 function startFishGame(id) {
   const sell = (IT[id] && IT[id].sell) || 50, lv = (fish && fish.lv) || 0;
-  fishGame = { id, diff: Math.min(1, .2 + sell / 450) * fishDiffMul(), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.3 + lv * .04) * (unlocked('balik') ? 1.3 : 1) * fishBarMul(), prog: .4, perfect: true, t: 0 };
+  fishGame = { id, diff: Math.min(1, .2 + sell / 450) * fishDiffMul(), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.25 + lv * .04) * (unlocked('balik') ? 1.3 : 1) * fishBarMul(), prog: .4, perfect: true, t: 0 };
   fish.st = 'game'; fishPtr = false; vibrate(50);
   let c = $('fishCv'); if (!c) { c = document.createElement('canvas'); c.id = 'fishCv'; c.width = 60; c.height = 170; document.body.appendChild(c); }
   c.classList.remove('hidden');
@@ -308,15 +308,15 @@ function fishGameTick(dt) {
   if (G.by < 0) { G.by = 0; G.bv = -G.bv * .35; } if (G.by > 1 - G.bh) { G.by = 1 - G.bh; G.bv = -G.bv * .3; }
   const d = G.diff; G.tt -= dt;
   if (G.tt <= 0) {
-    G.tt = (G.beh === 'dart' ? .6 : G.beh === 'smooth' ? 1.5 : 1) * (1.5 - d * .6) + Math.random() * .6;
+    G.tt = (G.beh === 'dart' ? .5 : G.beh === 'smooth' ? 1.3 : .85) * (1.45 - d * .7) + Math.random() * .55;
     let r = Math.random(); if (G.beh === 'sinker') r *= r; if (G.beh === 'floater') r = 1 - r * r;
     G.tgt = G.beh === 'dart' && Math.random() < .5 ? (G.fy > .5 ? Math.random() * .3 : .7 + Math.random() * .3) : r;
   }
-  G.fv += ((G.tgt - G.fy) * (1.2 + d * 4.5) - G.fv * 2.4) * dt; G.fy += G.fv * dt;
-  if (G.beh !== 'smooth') G.fy += (Math.random() - .5) * d * .01;
+  G.fv += ((G.tgt - G.fy) * (1.5 + d * 6) - G.fv * 2.3) * dt; G.fy += G.fv * dt;
+  if (G.beh !== 'smooth') G.fy += (Math.random() - .5) * d * .015;
   if (G.fy < 0) { G.fy = 0; G.fv = 0; } if (G.fy > 1) { G.fy = 1; G.fv = 0; }
-  const inZ = G.fy >= G.by - .06 && G.fy <= G.by + G.bh + .06;
-  if (inZ) G.prog += (.3 - d * .06) * dt; else { G.prog -= (.09 + d * .07) * dt; G.perfect = false; }
+  const inZ = G.fy >= G.by - .05 && G.fy <= G.by + G.bh + .05;
+  if (inZ) G.prog += (.27 - d * .06) * dt; else { G.prog -= (.12 + d * .1) * dt; G.perfect = false; }
   if (inZ && Math.floor(G.t * 9) !== G._rk) { G._rk = Math.floor(G.t * 9); sfx('reel', .6); }
   if (G.prog >= 1) endFishGame(true); else if (G.prog <= 0) endFishGame(false); else drawFishGame(inZ);
 }
