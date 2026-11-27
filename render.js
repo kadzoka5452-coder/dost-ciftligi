@@ -543,10 +543,11 @@ function render(dt) {
       ents.push({ y: y + .7, f: () => { g.drawImage(SPR.crop[s.c.t][st], X, Y - 8); if (st === 4 && Math.floor(now / 350 + x + y) % 6 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y - 6, 1, 3); g.fillRect(X + 11, Y - 5, 3, 1); } } });
     }
   }
+  drawWindowView(g, m, now);
   // pencereden giren ışık
   if (m.indoor && !m.cave && W.time > 420 && W.time < 1110) {
     const a = .13 * Math.sin((W.time - 420) / 690 * Math.PI);
-    g.fillStyle = `rgba(255,236,170,${a})`;
+    g.fillStyle = shaftColor(a);
     for (const wx of m.wins) { const X = wx * T; g.beginPath(); g.moveTo(X + 1, 2 * T); g.lineTo(X + 2 * T - 1, 2 * T); g.lineTo(X + 2 * T + 12, 5 * T); g.lineTo(X + 12, 5 * T); g.closePath(); g.fill(); }
   }
   // halılar

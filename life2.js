@@ -219,3 +219,50 @@ function addTravelButtons() {
   if (!box) { box = document.createElement('div'); box.id = 'wmTravel'; $('wmClose').parentNode.insertBefore(box, $('wmClose')); }
   box.innerHTML = '<b>🚃 Maden Vagonu</b>'; for (const [map, n, x, y] of TRAVEL) { const b = document.createElement('button'); b.textContent = n; b.disabled = me.map === map; b.onclick = () => travelTo(map, x, y); box.appendChild(b); }
 }
+
+// ---------------- Pencereden görünen dışarısı (saate, mevsime, havaya göre) ----------------
+const SKY_KEYS = [[300, '#0b1030', '#1a2450', .22], [360, '#3a3a7a', '#f0906a', .45], [420, '#f6a96a', '#fcd9a0', .75], [480, '#7fc4ef', '#c8ecfb', 1], [1020, '#7fc4ef', '#c8ecfb', 1], [1100, '#e8805a', '#f8c070', .8], [1160, '#7a4a8a', '#e0806a', .55], [1230, '#1d2050', '#3a3a70', .3], [1290, '#0b1030', '#1a2450', .22]];
+const hx2 = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const mixC = (a, b, t) => { const A = hx2(a), B = hx2(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+function skyAt(t) {
+  if (t <= SKY_KEYS[0][0]) return SKY_KEYS[0].slice(1); const L = SKY_KEYS[SKY_KEYS.length - 1]; if (t >= L[0]) return L.slice(1);
+  for (let i = 0; i < SKY_KEYS.length - 1; i++) { const a = SKY_KEYS[i], b = SKY_KEYS[i + 1]; if (t >= a[0] && t <= b[0]) { const q = (t - a[0]) / (b[0] - a[0]); return [mixC(a[1], b[1], q), mixC(a[2], b[2], q), a[3] + (b[3] - a[3]) * q]; } }
+  return L.slice(1);
+}
+let winFlash = 0;
+function drawWindowView(g, m, now) {
+  if (!m.indoor || m.cave || !m.wins || !m.wins.length) return;
+  const t = W.time, sz = seasonOf(W.day), wt = W.weather || 'sun';
+  let [top, bot, light] = skyAt(t);
+  if (wt === 'rain' || wt === 'storm') { const k = wt === 'storm' ? .72 : .55; top = mixC(top, '#5a6676', k); bot = mixC(bot, '#7a8696', k); light *= .7; }
+  else if (wt === 'snow') { top = mixC(top, '#b8c2cc', .45); bot = mixC(bot, '#dde4ea', .45); }
+  if (wt === 'storm' && now > winFlash + 2500 && Math.random() < .004) winFlash = now;
+  const flash = now - winFlash < 90;
+  const night = '#0b1030', dim = c => mixC(c, night, Math.max(0, 1 - light) * .8);
+  const ground = dim(['#7fbe6a', '#5aa84a', '#c8823a', '#e8eef2'][sz]), hill = dim(['#5a9a4a', '#3f8a3a', '#a8622a', '#ccd6de'][sz]);
+  const leaf = dim(['#4a9a3a', '#3a8a32', '#d0602a', '#f2f6f8'][sz]), trunk = dim('#6e4a2a');
+  const isNight = light < .4, dayQ = (t - 420) / 660;
+  for (const wx of m.wins) {
+    const X = wx * T, Y = 3, gx = X + 1, gy = Y + 2, gw = 2 * T - 2, gh = 16, seed = wx * 7;
+    g.save(); g.beginPath(); g.rect(gx, gy, gw, gh); g.clip();
+    const gr = g.createLinearGradient(0, gy, 0, gy + gh); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(gx, gy, gw, gh);
+    if (isNight) { for (let i = 0; i < 7; i++) { const sx = gx + ((seed * 13 + i * 11) % gw), sy = gy + ((seed * 5 + i * 7) % 8); g.fillStyle = `rgba(255,255,255,${.4 + .5 * Math.abs(Math.sin(now / 600 + i + seed))})`; g.fillRect(sx, sy, 1, 1); } g.fillStyle = '#f2f0d8'; g.beginPath(); g.arc(gx + gw * .7, gy + 4, 2.4, 0, 7); g.fill(); g.fillStyle = top; g.beginPath(); g.arc(gx + gw * .7 + 1.2, gy + 3.4, 2, 0, 7); g.fill(); }
+    else if (dayQ > -.1 && dayQ < 1.1 && wt !== 'rain' && wt !== 'storm') { const sx = gx + dayQ * gw, sy = gy + 9 - Math.sin(Math.max(0, Math.min(1, dayQ)) * Math.PI) * 6; g.fillStyle = light > .9 ? '#fff6c0' : '#ffb070'; g.beginPath(); g.arc(sx, sy, 2.2, 0, 7); g.fill(); g.fillStyle = 'rgba(255,240,180,.25)'; g.beginPath(); g.arc(sx, sy, 4, 0, 7); g.fill(); }
+    if (light > .5 && (wt === 'sun' || wt === 'snow')) { g.fillStyle = 'rgba(255,255,255,.75)'; const cx = gx + ((now / 900 + seed * 3) % (gw + 12)) - 6; g.fillRect(cx, gy + 3, 6, 2); g.fillRect(cx + 1, gy + 2, 3, 1); }
+    g.fillStyle = hill; g.beginPath(); g.moveTo(gx, gy + 11); g.quadraticCurveTo(gx + gw * .35, gy + 6, gx + gw * .7, gy + 10); g.lineTo(gx + gw, gy + 9); g.lineTo(gx + gw, gy + gh); g.lineTo(gx, gy + gh); g.fill();
+    g.fillStyle = ground; g.fillRect(gx, gy + 12, gw, gh - 12);
+    const tx = gx + 5 + (seed % 14); g.fillStyle = trunk; g.fillRect(tx, gy + 8, 1, 5); g.fillStyle = leaf; g.beginPath(); g.arc(tx + .5, gy + 7, 2.6, 0, 7); g.fill();
+    if (sz === 0 && !isNight) { g.fillStyle = '#ffb0c8'; g.fillRect(tx - 1, gy + 6, 1, 1); g.fillRect(tx + 1, gy + 8, 1, 1); }
+    if (isNight && (seed % 3 === 0)) { g.fillStyle = Math.floor(now / 900 + seed) % 7 ? '#ffd27a' : '#ffe8a8'; g.fillRect(gx + gw - 8, gy + 11, 2, 2); }
+    if (wt === 'rain' || wt === 'storm') { g.fillStyle = 'rgba(200,220,240,.75)'; for (let i = 0; i < 8; i++) { const rx = gx + ((now / 6 + i * 37 + seed * 5) % (gw + 4)) - 2, ry = gy + ((now / 3 + i * 53) % (gh + 4)) - 3; g.fillRect(rx, ry, 1, 3); } }
+    if (wt === 'snow') { g.fillStyle = '#ffffff'; for (let i = 0; i < 8; i++) { const fx = gx + ((i * 29 + seed * 3 + Math.sin(now / 700 + i) * 3) % gw), fy = gy + ((now / 40 + i * 47) % gh); g.fillRect(fx, fy, 1, 1); } }
+    if (flash) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(gx, gy, gw, gh); }
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(gx + 2, gy + 1, 4, 2); g.fillRect(gx + 18, gy + 1, 3, 1);
+    g.restore();
+    g.fillStyle = '#5a3a22'; g.fillRect(X + 15, gy, 2, gh); g.fillRect(gx, Y + 9, gw, 2);
+    for (let i = 0; i < 4; i++) { g.fillStyle = ['#ff6b8b', '#ffd84a', '#b48cff', '#ff9f43'][i]; g.fillRect(X + 2 + i * 7, Y + 18, 3, 3); }
+  }
+  // geceleri pencereden içeri vuran ay ışığı
+  if (isNight && wt !== 'rain' && wt !== 'storm') { g.fillStyle = 'rgba(150,170,255,.06)'; for (const wx of m.wins) { const X = wx * T; g.beginPath(); g.moveTo(X + 1, 2 * T); g.lineTo(X + 2 * T - 1, 2 * T); g.lineTo(X + 2 * T - 8, 5 * T); g.lineTo(X - 6, 5 * T); g.closePath(); g.fill(); } }
+}
+function shaftColor(a) { const t = W.time, wt = W.weather || 'sun', k = wt === 'rain' || wt === 'storm' ? .35 : wt === 'snow' ? .8 : 1; return t < 540 || t > 960 ? `rgba(255,180,110,${a * k})` : `rgba(255,236,170,${a * k})`; }
