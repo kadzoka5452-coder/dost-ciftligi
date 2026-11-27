@@ -640,7 +640,6 @@ function render(dt) {
       if (s.say && s.say.until > Date.now()) bubble(g, s.say.text, X, Y - 36);
       const w = W.wish && W.wish[id];
       if (npcAsleep(id)) { g.font = '7px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('z Z', X + 6, Y - 38 + Math.sin(now / 400) * 2); }
-      else if (w && !w.done) g.drawImage(SPR.bang, X - 4, Y - 48 + Math.round(Math.sin(now / 250) * 1.5));
     } });
   }
   if (m.id === 'forest' || m.id === 'deepforest') critters(m, g, dt, ents, now);
