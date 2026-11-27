@@ -260,13 +260,13 @@ function performAction(pid, a) {
       break;
     case 'mine':
       if (o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble')) {
-        o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
+        o.mx = o.mx || o.hp || 1; o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
         if (o.hp <= 0) { delete objs[key]; add('stone', o.k === 'pebble' ? 1 : ri(1, 3)); if (o.k === 'ore') add(o.o, o.o === 'gem' || o.o === 'elmas' ? 1 : ri(1, 2)); else if (o.k === 'rock' && Math.random() < .05) add('gem', 1); if (m.mine) mineLadder(m, a.x, a.y, false); }
       } else if (o && o.k.startsWith('p_')) pickUpPlaced(); else if (s && !s.c) { delete W.soil[key]; r.ok = true; }
       break;
     case 'chop':
       if (o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig')) {
-        o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
+        o.mx = o.mx || o.hp || 1; o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
         if (o.hp <= 0) { if (o.k === 'tree') { objs[key] = { k: 'stump', hp: 2, d: 1 }; add('wood', ri(4, 6)); } else { delete objs[key]; add('wood', o.k === 'stump' ? 2 : 1); } }
       } else if (o && o.k.startsWith('p_')) pickUpPlaced();
       break;
@@ -513,7 +513,7 @@ function addInv(give) {
     if (!IT[id] || !n) continue; ch = true;
     if (n > 0) {
       const left = invAdd(id, n);
-      if (n - left > 0) toast(`+${n - left} ${IT[id].e} ${IT[id].n}`);
+      if (n - left > 0) { toast(`+${n - left} ${IT[id].e} ${IT[id].n}`); sfx('pickup'); }
       if (left > 0) { toast('🎒 Envanter dolu! Fazlası yere bırakıldı'); act({ k: 'drop', item: id, n: left }); }
     } else invRemove(id, -n);
   }
@@ -590,9 +590,10 @@ function onGuestData(d) {
   else if (d.t === 'hurt') hurtMe(d.dmg, d.x, d.y);
 }
 function cleanupNet() { try { peer && peer.destroy(); } catch (e) { } peer = null; conns = []; hostConn = null; others = {}; if (!running) role = 'none'; }
-const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: selId(), tlv: inv[selIdx] && inv[selIdx].lv || 0, sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint });
+const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: selId(), tlv: inv[selIdx] && inv[selIdx].lv || 0, sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null });
 function act(a) {
   a.map = me.map;
+  if (a.k === 'ship' || a.k === 'buy' || a.k === 'build' || a.k === 'upgrade') sfx('coin'); else if (a.k === 'harvest' || a.k === 'forage') sfx('harvest');
   if (role === 'host') { applyRes(performAction('host', a)); refreshChest(); }
   else if (hostConn && hostConn.open) { rid++; hostConn.send({ t: 'act', rid, a }); }
 }
@@ -604,7 +605,7 @@ function applyRes(r) {
 function doRevive(by) { if (!me.faint) return; me.faint = false; energy = Math.max(energy, 30); me.hp = Math.max(me.hp, 40); $('faintBox').classList.add('hidden'); toast(`🤝 ${by} seni ayağa kaldırdı!`); }
 function hurtMe(dmg, fx0, fy0) {
   if (me.faint || (me.inv && Date.now() < me.inv)) return;
-  me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 1000; vibrate(60);
+  me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 1000; vibrate(60); sfx('hurt'); shake(2);
   if (fx0 !== undefined) { const dx = me.x - fx0, dy = me.y - fy0, d = Math.hypot(dx, dy) || 1, nx = me.x + dx / d * .5, ny = me.y + dy / d * .5; if (!collides(nx, me.y)) me.x = nx; if (!collides(me.x, ny)) me.y = ny; }
   if (me.hp <= 0) { faint(); toast('😵 Canın bitti, bayıldın!'); }
 }
@@ -716,9 +717,10 @@ function toolTiles(f, lv) {
   if (lv >= 3) { const cx = f.x + dx, cy = f.y + dy, t = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) t.push([cx + i, cy + j]); return t; }
   const n = lv === 1 ? 3 : 5, t = []; for (let i = 0; i < n; i++) t.push([f.x + dx * i, f.y + dy * i]); return t;
 }
+function swing(cb) { me.sw = TOOL_DUR; setTimeout(cb, 170); }
 function eat(id) {
   const it = IT[id]; if (energy >= ENERGYMAX && me.hp >= HPMAX) return toast('Karnın tok 😊');
-  energy = Math.min(ENERGYMAX, energy + it.food); me.hp = Math.min(HPMAX, me.hp + Math.round(it.food / 2)); invRemove(id, 1); buildHotbar(); saveInv(); toast(`😋 ${it.n} yedin (+${it.food} enerji)`);
+  energy = Math.min(ENERGYMAX, energy + it.food); me.hp = Math.min(HPMAX, me.hp + Math.round(it.food / 2)); invRemove(id, 1); sfx('eat'); buildHotbar(); saveInv(); toast(`😋 ${it.n} yedin (+${it.food} enerji)`);
 }
 function ctxAction() {
   if (me.faint) return { e: '😵', fn: () => { } };
@@ -759,19 +761,19 @@ function ctxAction() {
   if (id === 'fert') return { e: '🟤', fn: () => { if (!s) toast('Gübreyi sürülmüş toprağa ser'); else act({ k: 'fert', x: f.x, y: f.y }); } };
   if (it.food) return { e: '🍽️', fn: () => eat(id) };
   switch (id) {
-    case 'hoe': return { e: '🪏', fn: () => { const tiles = toolTiles(f, lv); if (useEnergy(1 + tiles.length)) { me.sw = .3; tiles.forEach(([x, y]) => fx('till', x, y)); act({ k: 'till', x: f.x, y: f.y, tiles }); } } };
+    case 'hoe': return { e: '🪏', fn: () => { const tiles = toolTiles(f, lv); if (useEnergy(1 + tiles.length)) { swing(() => { tiles.forEach(([x, y]) => fx('till', x, y)); sfx('hoe'); shake(1); }); act({ k: 'till', x: f.x, y: f.y, tiles }); } } };
     case 'can':
-      if (tt === TT.W) return { e: '💧', fn: () => { can = canMax(); toast(`Kova doldu 💧 (${can})`); buildHotbar(); } };
+      if (tt === TT.W) return { e: '💧', fn: () => { sfx('water'); can = canMax(); toast(`Kova doldu 💧 (${can})`); buildHotbar(); } };
       return { e: '💧', fn: () => {
         const tiles = toolTiles(f, lv).filter(([x, y]) => m.id === 'farm' && W.soil[K(x, y)]);
         if (!tiles.length) return toast('Sadece sürülmüş toprak sulanır'); if (can <= 0) return toast('Kova boş! Sudan doldur');
-        const use = tiles.slice(0, can); if (useEnergy(1 + Math.floor(use.length / 2))) { can -= use.length; me.sw = .3; use.forEach(([x, y]) => fx('water', x, y)); act({ k: 'water', x: f.x, y: f.y, tiles: use }); buildHotbar(); }
+        const use = tiles.slice(0, can); if (useEnergy(1 + Math.floor(use.length / 2))) { can -= use.length; swing(() => { use.forEach(([x, y]) => pour(x, y)); sfx('water'); }); act({ k: 'water', x: f.x, y: f.y, tiles: use }); buildHotbar(); }
       } };
-    case 'scythe': return { e: '✂️', fn: () => { const tiles = lv >= 1 ? toolTiles(f, 3) : [[f.x, f.y]]; if (useEnergy(1)) { me.sw = .3; tiles.forEach(([x, y]) => fx('cut', x, y)); act({ k: 'cut', x: f.x, y: f.y, tiles }); } } };
-    case 'pick': return { e: '⛏️', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { me.sw = .3; fx('mine', f.x, f.y); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv }); } } };
-    case 'axe': return { e: '🪓', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { me.sw = .3; fx('chop', f.x, f.y); act({ k: 'chop', x: f.x, y: f.y, pow: 1 + lv }); } } };
-    case 'sword': return { e: '🗡️', fn: () => { me.sw = .3; act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow: SWORD_DMG[lv] }); } };
-    case 'rod': return { e: '🎣', fn: () => { if (tt !== TT.W) return toast('Suya bakarak oltayı at 🎣'); if (useEnergy(Math.max(2, 4 - lv))) fish = { st: 'wait', t: 1.5 + Math.random() * 3.5, x: f.x, y: f.y, lv }; } };
+    case 'scythe': return { e: '✂️', fn: () => { const tiles = lv >= 1 ? toolTiles(f, 3) : [[f.x, f.y]]; if (useEnergy(1)) { swing(() => { tiles.forEach(([x, y]) => fx('cut', x, y)); sfx('swish'); }); act({ k: 'cut', x: f.x, y: f.y, tiles }); } } };
+    case 'pick': return { e: '⛏️', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { const hitRock = o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble'); swing(() => { if (hitRock) { fx('mine', f.x, f.y); sparks(f.x, f.y, o.k === 'ore'); sfx('pick'); shake(1.6); } else { fx('till', f.x, f.y); sfx('hoe'); } }); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv }); } } };
+    case 'axe': return { e: '🪓', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { const hitWood = o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig'); swing(() => { if (hitWood) { fx('chop', f.x, f.y); sfx('chop'); shake(1.6); } else sfx('whoosh'); }); act({ k: 'chop', x: f.x, y: f.y, pow: 1 + lv }); } } };
+    case 'sword': return { e: '🗡️', fn: () => { const [dx0, dy0] = DIRS[me.dir], near = ((W.mons && W.mons[me.map]) || []).some(mo => Math.hypot(mo.x - me.x, mo.y - me.y + .3) < 1.7); swing(() => { sfx('whoosh'); if (near) { sfx('squish'); shake(1); } }); act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow: SWORD_DMG[lv] }); } };
+    case 'rod': return { e: '🎣', fn: () => { if (tt !== TT.W) return toast('Suya bakarak oltayı at 🎣'); if (useEnergy(Math.max(2, 4 - lv))) { const [dx0, dy0] = DIRS[me.dir], d = 2 + lv * .5; let bx = f.x, by = f.y; for (let i = 2; i <= d; i++) { const tx = Math.floor(me.x) + dx0 * i, ty = Math.floor(me.y) + dy0 * i; if (tget(m, tx, ty) === TT.W) { bx = tx; by = ty; } else break; } fish = { st: 'cast', t: .45, wait: 1.5 + Math.random() * 3.5, x: bx, y: by, lv, t0: performance.now() }; me.sw = TOOL_DUR; sfx('cast'); } } };
   }
   return { e: '✋', fn: () => toast(it.sell ? `${it.n}: çiftlikteki 📦 kutuya koyarak sat` : it.n) };
 }
@@ -785,12 +787,13 @@ function doAction() {
   sel = selId(); ctxAction().fn();
 }
 function fishTap() {
+  if (fish.st === 'cast') return;
   if (fish.st === 'wait') { toast('Çok erken çektin!'); fish = null; return; }
   const lv = fish.lv || 0, tab = (FISH[MAPS[me.map].fish] || FISH.river).map(([f, w], i) => [f, i >= 3 ? w * (1 + lv * .6) : w]);
   if (isWet()) tab.forEach(t => { if (tab.indexOf(t) >= 3) t[1] *= 1.6; });
   let tot = tab.reduce((a, f) => a + f[1], 0), r = Math.random() * tot, id = tab[0][0];
   for (const [f, w] of tab) { if ((r -= w) < 0) { id = f; break; } }
-  fish = null; addInv({ [id]: 1 }); vibrate(30);
+  fishJump(fish.x + .5, fish.y + .5, id); splash(fish.x + .5, fish.y + .5, 12); sfx('catch'); fish = null; addInv({ [id]: 1 }); vibrate(30);
 }
 
 // ---------- Güncelleme ----------
@@ -815,6 +818,7 @@ function checkWarp() {
   if (!w) return;
   if (w.to === 'mine' && !hasTool('sword')) { addInv({ sword: 1 }); toast('🗡️ Madenin girişinde paslı bir kılıç buldun! Aşağısı tehlikeli olabilir.'); }
   let to = w.to, tx = w.tx, ty = w.ty; if (to === 'in_house') { to = houseMap(); [tx, ty] = MAPS[to].arrive; }
+  if (MAPS[to].indoor || m.indoor) sfx('door');
   startFade(() => { Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir }); camX = null; fish = null; particles.length = 0; editMode = false; showMapName(); refreshEditBtn(); });
 }
 const pickPending = {};
@@ -841,13 +845,15 @@ function update(dt) {
     if (!collides(nx, me.y)) me.x = nx;
     if (!collides(me.x, ny)) me.y = ny;
     me.anim += dt * 8;
+    { const fr = Math.floor(me.anim); if (fr !== me._st && fr % 2 === 1) { me._st = fr; sfx('step_' + surfaceAt(me.map, me.x, me.y), .7); } }
     checkWarp();
   }
   // yerdeki eşyaları topla
   for (const d of W.drops) if ((d.map || 'farm') === me.map && !pickPending[d.id] && Math.abs(me.x - d.x) < .6 && Math.abs(me.y - d.y) < .6 && canFit(d.item, d.n || 1)) { pickPending[d.id] = 1; act({ k: 'pickup', id: d.id }); }
-  if (fish) { fish.t -= dt; if (fish.t <= 0) { if (fish.st === 'wait') { fish.st = 'bite'; fish.t = .85 + (fish.lv || 0) * .3; vibrate(80); } else { toast('Balık kaçtı! 🐟💨'); fish = null; } } }
+  if (fish) { fish.t -= dt; if (fish.t <= 0) { if (fish.st === 'cast') { fish.st = 'wait'; fish.t = fish.wait; sfx('plop'); splash(fish.x + .5, fish.y + .5, 8); } else if (fish.st === 'wait') { fish.st = 'bite'; fish.t = .85 + (fish.lv || 0) * .3; vibrate(80); sfx('bite'); splash(fish.x + .5, fish.y + .5, 5); } else { toast('Balık kaçtı! 🐟💨'); fish = null; } } }
   const k = Math.min(1, dt * 12), lerp = o => { o.rx = (o.rx ?? o.x) + (o.x - (o.rx ?? o.x)) * k; o.ry = (o.ry ?? o.y) + (o.y - (o.ry ?? o.y)) * k; };
-  for (const o of Object.values(others)) { lerp(o); if (o.moving) o.anim = (o.anim || 0) + dt * 8; }
+  for (const o of Object.values(others)) { lerp(o); if (o.moving) { o.anim = (o.anim || 0) + dt * 8; const fr = Math.floor(o.anim); if (fr !== o._st && fr % 2 === 1) { o._st = fr; sfx('step_' + surfaceAt(o.map, o.x, o.y), .5, o.x, o.y, o.map); } } }
+  ambientTick(dt);
   if (role === 'host') hostUpdate(dt);
   for (const a of W.animals) lerp(a);
   for (const l of Object.values(W.mons || {})) for (const mo of l) lerp(mo);
@@ -874,7 +880,7 @@ function hostUpdate(dt) {
   if ((sendT -= dt) <= 0 && conns.length) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money,
-      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint }),
+      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
       mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0])) });

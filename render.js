@@ -291,10 +291,12 @@ function drawPlayer(g, p, x, y) {
     return;
   }
   const frame = p.moving ? [0, 1, 0, 2][Math.floor(p.anim || 0) % 4] : 0;
-  const swing = p.sw > 0 && IT[p.tool] && IT[p.tool].tool;
-  if (swing && p.dir === 3) drawTool(g, p, X, Y);
-  g.drawImage(charSpr(p.look || playerLook(p.color), p.dir, frame), X - 8, Y - 23 + (p.moving && frame ? -1 : 0));
-  if (swing && p.dir !== 3) drawTool(g, p, X, Y);
+  const swing = p.sw > 0 && IT[p.tool] && IT[p.tool].tool, holdRod = p.tool === 'rod' && (p === me ? !!fish : !!p.fb);
+  let lean = 0; if (swing) { const ss = 1 - p.sw / TOOL_DUR; if (ss > .42 && ss < .72) lean = 1; }
+  const LX = X + DIRS[p.dir][0] * lean, LY = Y + DIRS[p.dir][1] * lean;
+  if ((swing || holdRod) && p.dir === 3) drawTool(g, p, LX, LY, holdRod);
+  g.drawImage(charSpr(p.look || playerLook(p.color), p.dir, swing ? (lean ? 2 : 1) : frame), LX - 8, LY - 23 + (p.moving && frame ? -1 : 0));
+  if ((swing || holdRod) && p.dir !== 3) drawTool(g, p, LX, LY, holdRod);
   nameTag(g, p.name, X, Y, '#fff');
   if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 36);
 }
@@ -362,7 +364,7 @@ function drawWeather(g, dt, w, now) {
     }
     g.stroke();
     if (w === 'storm') {
-      WP.next -= dt; if (WP.next <= 0) { WP.flash = 1; WP.next = 5 + Math.random() * 9; }
+      WP.next -= dt; if (WP.next <= 0) { WP.flash = 1; WP.next = 5 + Math.random() * 9; setTimeout(() => sfx('thunder'), 300 + Math.random() * 1200); }
       if (WP.flash > 0) { g.fillStyle = `rgba(235,240,255,${WP.flash * .7})`; g.fillRect(0, 0, Wd, Hd); WP.flash -= dt * 2.5; }
     }
   } else if (w === 'snow') {
@@ -391,14 +393,90 @@ function nameTag(g, name, X, Y, col) {
   g.fillStyle = '#0006'; g.fillRect(X - w / 2, Y - 33, w, 7);
   g.fillStyle = col; g.fillText(name, X, Y - 29.5);
 }
-function drawTool(g, p, X, Y) {
-  const s = 1 - Math.max(0, p.sw) / .3, ic = ICON[p.tool + (p.tlv ? '_' + p.tlv : '')] || ICON[p.tool];
-  g.save();
-  if (p.dir === 1) { g.translate(X - 3, Y - 10); g.scale(-1, 1); g.rotate(-1.3 + s * 2); }
-  else if (p.dir === 2) { g.translate(X + 3, Y - 10); g.rotate(-1.3 + s * 2); }
-  else if (p.dir === 0) { g.translate(X + 4, Y - 9); g.rotate(-.6 + s * 1.6); }
-  else { g.translate(X + 3, Y - 13); g.rotate(-1.1 + s * 1.2); }
-  g.drawImage(ic, -3, -13); g.restore();
+// ---------- Alet animasyonları ----------
+const TOOL_DUR = .38;
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t);
+const toolKind = id => id === 'sword' || id === 'scythe' ? 'slash' : id === 'can' ? 'pour' : id === 'rod' ? 'rod' : 'over';
+function toolAngle(kind, s) {
+  if (kind === 'over') return s < .42 ? -.3 - 2.1 * ease(s / .42) : s < .62 ? -2.4 + 3.6 * Math.pow((s - .42) / .2, 1.6) : 1.2 - .5 * ease((s - .62) / .38);
+  if (kind === 'slash') return s < .25 ? -.7 - 1.2 * ease(s / .25) : s < .55 ? -1.9 + 3.6 * ease((s - .25) / .3) : 1.7;
+  if (kind === 'pour') return .2 + 1.1 * ease(Math.min(1, s * 2.2));
+  if (kind === 'rod') return s < .35 ? -.2 - 2 * ease(s / .35) : -2.2 + 2.7 * ease((s - .35) / .3);
+  return 0;
+}
+function toolPivot(p, X, Y) { return [p.dir === 1 ? X - 3 : p.dir === 2 ? X + 3 : p.dir === 0 ? X + 4 : X + 3, p.dir === 3 ? Y - 13 : Y - 10]; }
+function rotFor(p, ang) { return p.dir === 0 ? ang * .8 + .4 : p.dir === 3 ? ang * .7 - .3 : ang; }
+function rodTip(p, X, Y) {
+  const held = p.sw > 0 ? toolAngle('rod', 1 - p.sw / TOOL_DUR) : .5, a = rotFor(p, held), [px0, py0] = toolPivot(p, X, Y);
+  let lx = 10.5 * Math.cos(a) + 11 * Math.sin(a), ly = 10.5 * Math.sin(a) - 11 * Math.cos(a); if (p.dir === 1) lx = -lx;
+  return [px0 + lx, py0 + ly];
+}
+function drawTool(g, p, X, Y, held) {
+  const id = p.tool, ic = ICON[id + (p.tlv ? '_' + p.tlv : '')] || ICON[id]; if (!ic) return;
+  const kind = toolKind(id), s = held && !(p.sw > 0) ? 1 : 1 - Math.max(0, p.sw) / TOOL_DUR, a = held && !(p.sw > 0) ? .5 : toolAngle(kind, s);
+  const [px0, py0] = toolPivot(p, X, Y);
+  const draw = (ang, alpha) => { g.save(); g.globalAlpha = alpha; g.translate(px0, py0); if (p.dir === 1) g.scale(-1, 1); g.rotate(rotFor(p, ang)); g.drawImage(ic, -3, -13); g.restore(); };
+  const striking = !held && ((kind === 'over' && s > .42 && s < .68) || (kind === 'slash' && s > .25 && s < .62));
+  if (striking) for (let i = 3; i >= 1; i--) draw(toolAngle(kind, s - i * .045), .1 * (4 - i));
+  draw(a, 1);
+  if (striking && kind === 'slash') {
+    g.save(); g.translate(px0, py0); if (p.dir === 1) g.scale(-1, 1);
+    const a1 = rotFor(p, toolAngle(kind, s)) - Math.PI / 2 + .55, a0 = rotFor(p, toolAngle(kind, Math.max(.25, s - .22))) - Math.PI / 2 + .55;
+    g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 13, a0, a1); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 14, a0, a1); g.stroke(); g.restore();
+  }
+}
+// ---------- Efektler ----------
+const FX = []; let camShake = 0;
+function shake(m) { camShake = Math.max(camShake, m); }
+function splash(x, y, n) { for (let i = 0; i < n; i++) particles.push({ x: x * T + (Math.random() - .5) * 6, y: y * T, vx: (Math.random() - .5) * 50, vy: -40 - Math.random() * 50, l: .45 + Math.random() * .25, c: i % 2 ? '#bfe4ff' : '#ffffff', s: 1 }); FX.push({ k: 'ring', x, y, t0: performance.now() }); }
+function sparks(x, y, ore) { for (let i = 0; i < 8; i++) particles.push({ x: x * T + 8, y: y * T + 8, vx: (Math.random() - .5) * 120, vy: -60 - Math.random() * 60, l: .25 + Math.random() * .15, c: ore ? (i % 2 ? '#fff6a0' : '#ffb347') : (i % 2 ? '#ffffff' : '#d8d8d8'), s: 1 }); }
+function pour(x, y) {
+  const [dx, dy] = DIRS[me.dir], sx = me.x * T + dx * 8, sy = me.y * T - 10, tx = x * T + 8, ty = y * T + 10;
+  for (let i = 0; i < 14; i++) { const t = .25 + Math.random() * .15; particles.push({ x: sx, y: sy, vx: (tx - sx) / t + (Math.random() - .5) * 10, vy: (ty - sy) / t - 80 * t, l: t, c: i % 3 ? '#7fc4ff' : '#d8f0ff', s: 1 }); }
+  setTimeout(() => fx('water', x, y), 250);
+}
+function fishJump(x, y, item) { FX.push({ k: 'fish', x0: x * T, y0: y * T, item, t0: performance.now() }); }
+const prevObjs = {}, prevMons = {}; let diffMap = null;
+function diffWorld(m, objs) {
+  const cur = {}; for (const [k, o] of Object.entries(objs)) cur[k] = o.k;
+  const prev = diffMap === m.id ? prevObjs[m.id] : null, now = performance.now();
+  if (prev) for (const [k, kind] of Object.entries(prev)) {
+    const c = cur[k]; if (c === kind) continue; const [x, y] = k.split(',').map(Number);
+    if (kind === 'tree' && c === 'stump') {
+      const TL2 = SEASPR ? SEASPR.trees : SPR.trees; FX.push({ k: 'treefall', x, y, spr: TL2[(x * 7 + y * 13) % TL2.length], dir: me.x < x + .5 ? 1 : -1, t0: now });
+      sfx('treefall', 1, x + .5, y + .5);
+    } else if (!c && (kind === 'rock' || kind === 'ore' || kind === 'pebble')) {
+      for (let i = 0; i < 14; i++) particles.push({ x: x * T + 8, y: y * T + 9, vx: (Math.random() - .5) * 110, vy: -50 - Math.random() * 70, l: .5 + Math.random() * .3, c: ['#7d8486', '#9aa2a4', '#5e6466'][i % 3], s: 2 + (i % 2) });
+      sfx('rockbreak', 1, x + .5, y + .5); shake(2.2);
+    } else if (!c && (kind === 'stump' || kind === 'twig')) { for (let i = 0; i < 10; i++) particles.push({ x: x * T + 8, y: y * T + 10, vx: (Math.random() - .5) * 90, vy: -40 - Math.random() * 50, l: .5, c: i % 2 ? '#a0683a' : '#d6a46c', s: 2 }); }
+  }
+  prevObjs[m.id] = cur;
+  const ml = (W.mons && W.mons[m.id]) || [], ids = {}; for (const mo of ml) ids[mo.id] = mo;
+  const pm = diffMap === m.id ? prevMons[m.id] : null;
+  if (pm) for (const [id, mo] of Object.entries(pm)) if (!ids[id]) {
+    const col = mo.k === 'slime' ? ['#6fd06a', '#5aa8f0', '#b05cff'][Math.min(2, mo.tier || 0)] : mo.k === 'bat' ? '#5a4a6a' : '#8a8f94';
+    for (let i = 0; i < 16; i++) particles.push({ x: (mo.rx ?? mo.x) * T, y: (mo.ry ?? mo.y) * T - 4, vx: (Math.random() - .5) * 100, vy: -30 - Math.random() * 70, l: .5 + Math.random() * .3, c: i % 3 ? col : '#ffffff', s: 2 });
+    sfx('mdie', 1, mo.x, mo.y);
+  }
+  prevMons[m.id] = Object.fromEntries(ml.map(mo => [mo.id, { ...mo }]));
+  diffMap = m.id;
+}
+function drawFX(g, now) {
+  for (let i = FX.length - 1; i >= 0; i--) {
+    const f = FX[i], t = (now - f.t0) / 1000;
+    if (f.k === 'ring') { if (t > .7) { FX.splice(i, 1); continue; } g.strokeStyle = `rgba(255,255,255,${.7 * (1 - t / .7)})`; g.lineWidth = .8; g.beginPath(); g.ellipse(f.x * T, f.y * T + 2, 2 + t * 12, 1 + t * 5, 0, 0, 7); g.stroke(); }
+    else if (f.k === 'fish') {
+      const d = .6; if (t > d) { FX.splice(i, 1); continue; } const q = t / d, ex = me.x * T, ey = me.y * T - 12;
+      const x = f.x0 + (ex - f.x0) * q, y = f.y0 + (ey - f.y0) * q - Math.sin(q * Math.PI) * 26;
+      g.save(); g.translate(x, y); g.rotate(q * 6); g.drawImage(ICON[f.item], -8, -8); g.restore();
+    }
+    else if (f.k === 'treefall') {
+      const d = .75; if (t > d + .05) { FX.splice(i, 1); for (let k = 0; k < 18; k++) particles.push({ x: f.x * T + 8 + f.dir * 18, y: f.y * T + 6, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 40, l: .6, c: ['#3e8a36', '#58a84a', '#2e6b2a', '#a0683a'][k % 4], s: 2 }); shake(2.5); continue; }
+      const q = Math.min(1, t / d), ang = f.dir * (Math.PI / 2) * q * q;
+      g.save(); g.globalAlpha = q > .85 ? 1 - (q - .85) / .15 * .6 : 1; g.translate(f.x * T + 8, f.y * T + 15); g.rotate(ang); g.drawImage(f.spr, -16, -43); g.restore();
+    }
+  }
 }
 
 // ---------- Ana çizim ----------
@@ -412,7 +490,8 @@ function render(dt) {
   ty = vh >= mapH ? (mapH - vh) / 2 : Math.max(0, Math.min(mapH - vh, ty));
   if (camX === null || Math.abs(camX - tx) > 160 || Math.abs(camY - ty) > 160) { camX = tx; camY = ty; }
   const k = Math.min(1, dt * 10); camX += (tx - camX) * k; camY += (ty - camY) * k;
-  const cx = Math.round(camX * Z) / Z, cy = Math.round(camY * Z) / Z;
+  let shx = 0, shy = 0; if (camShake > .05) { shx = (Math.random() - .5) * camShake; shy = (Math.random() - .5) * camShake; camShake *= Math.exp(-dt * 14); } else camShake = 0;
+  const cx = Math.round((camX + shx) * Z) / Z, cy = Math.round((camY + shy) * Z) / Z;
   g.setTransform(Z, 0, 0, Z, -cx * Z, -cy * Z); g.imageSmoothingEnabled = false;
   g.drawImage(m.base, 0, 0);
   const x0 = Math.floor(cx / T) - 3, y0 = Math.floor(cy / T) - 2, x1 = x0 + vw / T + 6, y1 = y0 + vh / T + 6;
@@ -463,10 +542,11 @@ function render(dt) {
   }
   // dinamik nesneler
   const objs = (W.objs && W.objs[m.id]) || {};
+  diffWorld(m, objs);
   for (const [key, o] of Object.entries(objs)) {
     const [x, y] = key.split(',').map(Number); if (!vis(x, y)) continue;
     const X = x * T, Y = y * T, sk = shakes[m.id + ':' + key], sh = sk && now - sk < 250 ? Math.sin((now - sk) / 20) * 1.5 : 0;
-    if (o.k === 'tree') ents.push({ y: y + .9, f: () => { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X + 8, Y + 15, 9, 3, 0, 0, 7); g.fill(); const TL2 = SEASPR ? SEASPR.trees : SPR.trees; g.drawImage(TL2[(x * 7 + y * 13) % TL2.length], X - 8 + Math.round(sh), Y - 28); } });
+    if (o.k === 'tree') ents.push({ y: y + .9, f: () => { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X + 8, Y + 15, 9, 3, 0, 0, 7); g.fill(); const TL2 = SEASPR ? SEASPR.trees : SPR.trees; g.drawImage(TL2[(x * 7 + y * 13) % TL2.length], X - 8 + Math.round(sh), Y - 28); if (o.mx && o.hp < o.mx) { g.fillStyle = '#e8c08a'; g.fillRect(X + 6, Y + 9, 4, 2 + (o.mx - o.hp)); g.fillStyle = '#6e4220'; g.fillRect(X + 6, Y + 9, 4, 1); } } });
     else if (o.k === 'grass') ents.push({ y: y + .4, f: () => g.drawImage((SEASPR ? SEASPR.grass : SPR.grass)[(x + y) % 2], X, Y) });
     else if (o.k.startsWith('f_')) {
       const sp = FSPR[o.k], F2 = FURN[o.k] || {};
@@ -477,7 +557,7 @@ function render(dt) {
     else if (o.k === 'mchest') ents.push({ y: y + .8, f: () => { g.drawImage(SPR.mchest, X, Y + 2); if (Math.floor(now / 300) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y, 1, 3); g.fillRect(X + 11, Y + 1, 3, 1); } } });
     else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 5, 1.5, 0, 0, 7); g.fill(); g.drawImage(ic, X, Y); } }); }
     else if (o.k.startsWith('p_')) { const ic = ICON['c_' + o.k.slice(2)]; ents.push({ y: y + .8, f: () => { if (o.k === 'p_fence') { g.fillStyle = OUTC; g.fillRect(X, Y + 4, T, 4); g.fillRect(X, Y + 9, T, 4); g.fillStyle = '#b07a42'; g.fillRect(X, Y + 5, T, 2); g.fillRect(X, Y + 10, T, 2); g.fillStyle = OUTC; g.fillRect(X + 5, Y, 6, 15); g.fillStyle = '#9c6634'; g.fillRect(X + 6, Y + 1, 4, 13); } else g.drawImage(ic, X, Y - (o.k === 'p_torch' || o.k === 'p_scarecrow' ? 4 : 0)); } }); }
-    else { const sp = o.k === 'ore' ? SPR.ore[o.o] : SPR[o.k]; ents.push({ y: y + .8, f: () => g.drawImage(sp, X + Math.round(sh), Y) }); }
+    else { const sp = o.k === 'ore' ? SPR.ore[o.o] : SPR[o.k]; ents.push({ y: y + .8, f: () => { g.drawImage(sp, X + Math.round(sh), Y); if (o.mx && o.hp < o.mx && (o.k === 'rock' || o.k === 'ore')) { const fr = 1 - o.hp / o.mx; g.strokeStyle = '#2a2a2a'; g.lineWidth = .8; g.beginPath(); g.moveTo(X + 8, Y + 5); g.lineTo(X + 6, Y + 9); g.lineTo(X + 9, Y + 12); if (fr > .4) { g.moveTo(X + 6, Y + 9); g.lineTo(X + 3, Y + 10); g.moveTo(X + 9, Y + 8); g.lineTo(X + 12, Y + 7); g.lineTo(X + 13, Y + 10); } if (fr > .7) { g.moveTo(X + 9, Y + 12); g.lineTo(X + 12, Y + 14); g.moveTo(X + 4, Y + 7); g.lineTo(X + 5, Y + 4); } g.stroke(); } } }); }
   }
   if (m.id === 'farm') for (const [k, p] of Object.entries(PLOTS)) {
     if (W.built && W.built[k]) { const s2 = k === 'silo' ? PSPR.silo : PSPR['bld_' + k]; const dx = p.x * T + (p.w * T - s2.width) / 2, dy = (p.y + 1) * T - s2.height; ents.push({ y: p.y + .95, f: () => g.drawImage(s2, dx, dy) }); }
@@ -560,12 +640,18 @@ function render(dt) {
     const q = particles[i]; q.l -= dt; if (q.l <= 0) { particles.splice(i, 1); continue; }
     q.vy += 160 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.fillStyle = q.c; g.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s);
   }
-  if (fish) {
-    const bx = fish.x * T + 8, by = fish.y * T + 8 + (fish.st === 'bite' ? Math.sin(now / 40) * 2 : Math.sin(now / 400));
-    g.strokeStyle = '#ffffffb0'; g.lineWidth = .6; g.beginPath(); g.moveTo(me.x * T + 6, me.y * T - 14); g.quadraticCurveTo((me.x * T + bx) / 2, by - 12, bx, by); g.stroke();
+  for (const p of plist) {
+    const fb = p === me ? (fish ? [fish.x, fish.y, fish.st] : null) : p.fb; if (!fb) continue;
+    const X = Math.round((p === me ? p.x : p.rx) * T), Y = Math.round((p === me ? p.y : p.ry) * T) + 3, [tx0, ty0] = rodTip(p, X, Y);
+    let bx = fb[0] * T + 8, by = fb[1] * T + 8;
+    if (fb[2] === 'cast' && p === me) { const q = Math.min(1, (now - fish.t0) / 450); bx = tx0 + (bx - tx0) * q; by = ty0 + (by - ty0) * q - Math.sin(q * Math.PI) * 22; }
+    else by += fb[2] === 'bite' ? 2 + Math.sin(now / 35) * 2 : Math.sin(now / 400);
+    g.strokeStyle = '#ffffffb0'; g.lineWidth = .6; g.beginPath(); g.moveTo(tx0, ty0); g.quadraticCurveTo((tx0 + bx) / 2, Math.min(ty0, by) - 6, bx, by); g.stroke();
+    if (fb[2] !== 'cast' && Math.floor(now / 700) % 2 === 0) { g.strokeStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(bx, by + 2, 5, 2, 0, 0, 7); g.stroke(); }
     g.fillStyle = OUTC; g.fillRect(bx - 2, by - 2, 5, 5); g.fillStyle = '#e74c3c'; g.fillRect(bx - 1, by - 1, 3, 2); g.fillStyle = '#fff'; g.fillRect(bx - 1, by + 1, 3, 1);
-    if (fish.st === 'bite') g.drawImage(SPR.bang, Math.round(me.x * T) - 4, Math.round(me.y * T) - 40);
+    if (fb[2] === 'bite') g.drawImage(SPR.bang, X - 4, Y - 43);
   }
+  drawFX(g, now);
   // ışık
   const t = W.time;
   g.setTransform(1, 0, 0, 1, 0, 0);

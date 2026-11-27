@@ -81,7 +81,7 @@ function openCook() {
       if (!Object.entries(d.need).every(([id, n]) => invCount(id) >= n)) return;
       if (!canFit(k, 1)) return toast('🎒 Envanterde yer yok');
       for (const [id, n] of Object.entries(d.need)) invRemove(id, n);
-      addInv({ [k]: 1 }); toast(`🍳 ${d.n} pişti! Mis gibi kokuyor.`); openCook();
+      addInv({ [k]: 1 }); sfx('sizzle'); toast(`🍳 ${d.n} pişti! Mis gibi kokuyor.`); openCook();
     };
     row.appendChild(bt); L.appendChild(row);
   }
