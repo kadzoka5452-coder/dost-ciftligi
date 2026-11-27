@@ -319,3 +319,20 @@ body.land #storyCv { max-height: 58vh; } body.land #storyTxt { min-height: 64px;
 .jCh b { font-size: 15px; } .jCh small { display: block; opacity: .75; margin-top: 2px; }
 .jRe { margin-top: 5px; padding: 5px 9px; font-weight: 700; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; font-size: 12px; }
 .jPage { background: #f2e2b8; border: 2px dashed #a8642a; border-radius: 4px; padding: 8px 10px; margin-bottom: 6px; font-size: 14px; font-style: italic; color: #4a2a10; }
+
+/* ilişkiler sekmesi */
+#invModal .tabs button { font-size: 14px; padding: 8px 4px; }
+#frPane { max-height: 60vh; overflow-y: auto; }
+.frTop { font-size: 12px; background: #fbe6bb; border: 2px dashed #c98a4a; border-radius: 4px; padding: 5px 8px; margin-bottom: 6px; }
+#frPane .famHead { font-weight: 800; font-size: 13px; color: #8a3a1a; margin: 8px 0 4px; }
+.frCard { display: flex; gap: 8px; align-items: center; background: #fbe6bb; border: 2px solid #c98a4a; border-radius: 4px; padding: 5px 7px; margin-bottom: 4px; cursor: pointer; }
+.frCard.open { border-color: #d6301f; background: #fff3d1; } .frCard.unknown .frPic { filter: brightness(.25); }
+.frPic { width: 46px; height: 46px; image-rendering: pixelated; border: 2px solid #a8642a; border-radius: 4px; flex: 0 0 auto; }
+.frInfo { flex: 1; min-width: 0; } .frInfo b { font-size: 14px; }
+.frHearts { font-size: 15px; letter-spacing: -1px; line-height: 1.1; }
+.frHearts span { color: #c8b090; } .frHearts span.on { color: #e8304a; }
+.frHearts span.part { background: linear-gradient(to right, #e8304a var(--p), #c8b090 var(--p)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.frTags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; } .frTags span { font-size: 10px; background: #e8d4a8; border-radius: 3px; padding: 1px 4px; opacity: .8; }
+.frTags span.ok { background: #bfe8a8; opacity: 1; } .frTags span.wish { background: #ffd8a0; opacity: 1; font-weight: 700; }
+.frMore { background: #f2e2b8; border: 2px solid #c98a4a; border-top: none; border-radius: 0 0 4px 4px; margin: -6px 0 6px; padding: 8px 9px 6px; font-size: 12px; line-height: 1.55; }
+.frMore .dim, #frPane .dim { opacity: .6; }
