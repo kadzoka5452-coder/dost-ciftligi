@@ -127,7 +127,7 @@ function markers() {
 }
 let miniT = 0;
 function drawMini() {
-  const c = $('mini'); if (!c || c.classList.contains('hidden')) return;
+  const c = $('mini'); if (!c || c.classList.contains('hidden') || !SETTINGS.minimap) return;
   const m = MAPS[me.map], th = thumb(m), g = c.getContext('2d'), W2 = c.width, H2 = c.height;
   g.fillStyle = m.indoor ? '#1a120c' : '#2c5a28'; g.fillRect(0, 0, W2, H2);
   const sc = Math.min(W2 / th.width, H2 / th.height), dw = th.width * sc, dh = th.height * sc, ox = (W2 - dw) / 2, oy = (H2 - dh) / 2, k = 3 * sc;

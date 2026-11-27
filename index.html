@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -9,7 +9,7 @@
 <title>Dost Çiftliği</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="style.css?v=17">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -52,9 +52,50 @@
 <div id="faintBox" class="hidden">😵 Bayıldın! Arkadaşının gelip seni kaldırmasını bekle… <button id="faintDoc" class="hidden">🩺 Doktoru çağır (150 💰)</button></div>
 <div id="sleepBox" class="hidden">💤 Uyuyorsun… Herkes uyuyunca yeni gün başlar. <button id="wakeBtn">Uyan</button></div>
 
-<!-- Ana menü -->
-<div id="menu" class="modal">
+<!-- Başlangıç ekranı -->
+<div id="title">
+  <canvas id="titleCv"></canvas>
+  <div class="tWrap">
+    <div class="tLogo"><span class="tSun">🌻</span><h1 class="tName">Dost Çiftliği</h1><div class="tSub">Arkadaşınla birlikte bir çiftlik hayatı</div></div>
+    <div class="tBtns">
+      <button id="tPlay" class="tBtn play">▶️ Oyna</button>
+      <button id="tSettings" class="tBtn">⚙️ Ayarlar</button>
+      <button id="tCredits" class="tBtn">👤 Yapımcı</button>
+    </div>
+  </div>
+  <div class="tVer">v1.1</div>
+</div>
+
+<!-- Ayarlar -->
+<div id="settings" class="modal hidden">
   <div class="card">
+    <h2>⚙️ Ayarlar</h2>
+    <div id="setRows"></div>
+    <button class="big" id="setClose">Tamam</button>
+  </div>
+</div>
+
+<!-- Yapımcı -->
+<div id="credits" class="modal hidden">
+  <div class="card center credCard">
+    <div class="credLogo">🌻</div>
+    <h2 class="credT">Dost Çiftliği</h2>
+    <p class="credRole">Yapımcı</p>
+    <p class="credName">Kadir</p>
+    <p class="credRole">Oyun fikri ve tasarım</p>
+    <p class="credSmall">Kadir</p>
+    <p class="credRole">Kodlama ve piksel çizimler</p>
+    <p class="credSmall">Kadir ile birlikte Claude (Anthropic)</p>
+    <p class="credRole">Teşekkürler</p>
+    <p class="credSmall">Bu çiftlikte birlikte oynayan herkese 💚</p>
+    <button class="big" id="credClose">Kapat</button>
+  </div>
+</div>
+
+<!-- Ana menü -->
+<div id="menu" class="modal hidden">
+  <div class="card">
+    <button class="small backBtn" id="menuBack">← Başlangıç ekranı</button>
     <h1>🌻 Dost Çiftliği</h1>
     <p class="sub">Arkadaşınla birlikte çiftlik kur, ek, biç, balık tut!</p>
     <div class="who">
@@ -201,21 +242,23 @@
     <div id="friends"></div>
     <button class="big" id="shareBtn">📤 Oda kodunu paylaş</button>
     <button class="big" id="resumeBtn">▶️ Devam et</button>
+    <button class="big" id="pauseSet">⚙️ Ayarlar</button>
     <button class="small" id="quitBtn">🏠 Ana menüye dön (kaydedilir)</button>
   </div>
 </div>
 
 <div id="dayScreen" class="modal hidden"><div class="card center" id="dayText"></div></div>
 
-<script src="sprites.js?v=15"></script>
-<script src="animals.js?v=15"></script>
-<script src="items.js?v=15"></script>
-<script src="decor.js?v=15"></script>
-<script src="props.js?v=15"></script>
-<script src="maps.js?v=15"></script>
-<script src="render.js?v=15"></script>
-<script src="npc.js?v=15"></script>
-<script src="ui.js?v=15"></script>
-<script src="game.js?v=15"></script>
+<script src="sprites.js?v=16"></script>
+<script src="animals.js?v=16"></script>
+<script src="items.js?v=16"></script>
+<script src="decor.js?v=16"></script>
+<script src="props.js?v=16"></script>
+<script src="maps.js?v=16"></script>
+<script src="render.js?v=16"></script>
+<script src="npc.js?v=16"></script>
+<script src="title.js?v=17"></script>
+<script src="ui.js?v=16"></script>
+<script src="game.js?v=16"></script>
 </body>
 </html>

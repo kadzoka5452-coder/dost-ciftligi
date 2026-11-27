@@ -12,7 +12,7 @@ function resize() {
   const dpr = Math.min(3, devicePixelRatio || 1);
   cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
   cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
-  Z = Math.max(2, Math.round(Math.min(cv.width, cv.height) / (T * 11)));
+  Z = Math.max(1, Math.round(Math.min(cv.width, cv.height) / (T * 11)) + (SETTINGS.zoom || 0));
 }
 addEventListener('resize', resize);
 const lightCv = cnv(4, 4);
@@ -385,6 +385,7 @@ function drawWeather(g, dt, w, now) {
   }
 }
 function nameTag(g, name, X, Y, col) {
+  if (!SETTINGS.names) return;
   g.font = '6px ' + PFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
   const w = g.measureText(name).width + 4;
   g.fillStyle = '#0006'; g.fillRect(X - w / 2, Y - 33, w, 7);
@@ -599,7 +600,7 @@ function render(dt) {
     g.globalCompositeOperation = 'source-over';
   }
   // hava durumu
-  if (!m.indoor && W.weather && W.weather !== 'sun') drawWeather(g, dt, W.weather, now);
+  if (!m.indoor && W.weather && W.weather !== 'sun' && SETTINGS.weather) drawWeather(g, dt, W.weather, now);
   // geçiş kararması
   if (fade.dir) {
     fade.a += fade.dir * dt * 5;
