@@ -119,10 +119,11 @@ function setEmote(k) {
 // ---------------- Arkadaş etkileşimleri (ağ) ----------------
 function ixSend(to, m) {
   m.from = me.id; m.fname = me.name;
+  if (role === 'host') pfrIx(m, to);
   if (role === 'host') { if (to === me.id) onIx(m); else { const c = conns.find(c => c.peer === to); c && c.open && c.send({ t: 'ix', m }); } }
   else if (hostConn && hostConn.open) hostConn.send({ t: 'ixr', to, m });
 }
-function ixRoute(d) { if (d.to === 'host') onIx(d.m); else { const c = conns.find(c => c.peer === d.to); c && c.open && c.send({ t: 'ix', m: d.m }); } }
+function ixRoute(d) { pfrIx(d.m, d.to); if (d.to === 'host') onIx(d.m); else { const c = conns.find(c => c.peer === d.to); c && c.open && c.send({ t: 'ix', m: d.m }); } }
 function onIx(m) {
   const from = m.from, who = String(m.fname || 'Arkadaşın').slice(0, 20), o = others[from];
   if ((me.faint || me.sleep) && /Req$/.test(m.k)) { ixSend(from, { k: 'no' }); return; }
@@ -606,7 +607,7 @@ function lifeTick(dt) {
   // sarhoşluk
   if (drunk() && (buffs.hic -= dt) <= 0) { buffs.hic = 4 + Math.random() * 4; me.say = { text: 'Hık! 🥴', until: Date.now() + 1100 }; }
   if (me.map === 'in_hall' && !localStorage.getItem('dc_cc_tip')) { localStorage.setItem('dc_cc_tip', '1'); toast('📜 Duvardaki Köy Defteri panosuna bak: kasabayı birlikte canlandırın!'); }
-  storyTick(); romanceTick(); storyClientTick();
+  storyTick(); romanceTick(); pfrTick(); storyClientTick();
   // av görevleri
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }

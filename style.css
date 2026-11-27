@@ -339,3 +339,5 @@ body.land #storyCv { max-height: 58vh; } body.land #storyTxt { min-height: 64px;
 
 .frTags span.rom { background: #ffb0c8; opacity: 1; font-weight: 800; } .frTags span.single { background: #ffe0ec; opacity: 1; }
 .frTop .jRe { padding: 2px 6px; margin: 0 0 0 4px; }
+
+.frCard.player { background: #f6e0f0; border-color: #b07ac0; }

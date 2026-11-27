@@ -17,6 +17,7 @@ function renderFriendsTab() {
   const fr = (W.friend && W.friend[me.name]) || {}, day = W.day;
   const known = Object.keys(NPCS).filter(id => (fr[id] || 0) > 0 || W.talked[me.name + '|' + id]).length;
   let h = `<div class="frTop">❤️ Tanıştığın kişi: <b>${known}/${Object.keys(NPCS).length}</b> · Her gün konuşmak ve sevdikleri hediyeleri vermek kalpleri artırır.${romanceSummary()}</div>`;
+  h += playersHTML();
   for (const f of FAMILIES) {
     h += `<div class="famHead">🏠 ${f.n}</div>`;
     for (const id of f.ids) {
@@ -43,5 +44,6 @@ function renderFriendsTab() {
   }
   P.innerHTML = h;
   romBind(P);
+  P.querySelectorAll('.frCard.player').forEach(c => { c.querySelector('b').textContent = c.dataset.id.slice(2); });
   for (const c of P.querySelectorAll('.frCard')) c.onclick = () => { frOpen = frOpen === c.dataset.id ? null : c.dataset.id; renderFriendsTab(); };
 }

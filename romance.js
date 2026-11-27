@@ -233,3 +233,54 @@ function romBind(P) {
   for (const b of P.querySelectorAll('[data-break]')) b.onclick = e => { e.stopPropagation(); if (confirm(`${NPCS[b.dataset.break].n} ile ayrılmak istediğine emin misin? Kalpleri düşer.`)) { act({ k: 'breakup', npc: b.dataset.break }); setTimeout(renderFriendsTab, 400); } };
   for (const b of P.querySelectorAll('[data-breakp]')) b.onclick = e => { e.stopPropagation(); if (confirm(`${b.dataset.breakp} ile ayrılmak istediğine emin misin?`)) { act({ k: 'breakup', other: b.dataset.breakp }); setTimeout(renderFriendsTab, 400); } };
 }
+
+// ---------------- Oyuncular arası arkadaşlık ----------------
+const PFR_IX = { hug: 10, punch: 4, prank: 6, boo: 4, carryOk: 12, armOk: 10, halayReq: 8, dateOk: 30, propOk: 50 };
+const pairKey = (a, b) => [a, b].sort().join('|');
+const pfrPts = (a, b) => (W.pfr && W.pfr[pairKey(a, b)]) || 0;
+function pfrBump(a, b, n) {
+  if (!a || !b || a === b) return; W.pfr = W.pfr || {}; W.pfrToday = W.pfrToday || {};
+  const k = pairKey(a, b), t = W.pfrToday[k] && W.pfrToday[k].d === W.day ? W.pfrToday[k] : (W.pfrToday[k] = { d: W.day, n: 0 });
+  const add = Math.min(n, Math.max(0, 80 - t.n)); if (!add) return; t.n += add;
+  const before = hearts(W.pfr[k] || 0); W.pfr[k] = Math.min(MAXF, (W.pfr[k] || 0) + add); dirty = true;
+  const nh = hearts(W.pfr[k]); if (nh > before) { const txt = `❤️ ${a} ile ${b} arasındaki dostluk ${nh} kalp oldu!`; showChat('npc', '💞 Dostluk', txt); broadcast({ t: 'chat', id: 'npc', name: '💞 Dostluk', text: txt }); }
+}
+const nameOfId = id => id === me.id ? me.name : (others[id] && others[id].name);
+function pfrIx(m, to) { const n = PFR_IX[m.k]; if (n) pfrBump(m.fname, nameOfId(to), n); }
+function pfrTick() {
+  if (role !== 'host' || !W) return;
+  W.plooks = W.plooks || {}; W.pfrTog = W.pfrTog || {}; W.pfrDays = W.pfrDays || {};
+  const on = [me, ...Object.values(others)].filter(p => p && p.name);
+  for (const p of on) if (p.look && JSON.stringify(W.plooks[p.name]) !== JSON.stringify(p.look)) { W.plooks[p.name] = p.look; dirty = true; }
+  for (let i = 0; i < on.length; i++) for (let j = i + 1; j < on.length; j++) {
+    const k = pairKey(on[i].name, on[j].name); if (W.pfrTog[k] === W.day) continue;
+    W.pfrTog[k] = W.day; W.pfrDays[k] = (W.pfrDays[k] || 0) + 1; pfrBump(on[i].name, on[j].name, 20);
+  }
+}
+const PPORT = {};
+function lookPortrait(look) {
+  const key = JSON.stringify(look || {}); if (PPORT[key]) return PPORT[key];
+  const c = cnv(48, 48), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  g.fillStyle = '#f6e0f0'; g.fillRect(0, 0, 48, 48); g.fillStyle = '#c8a0d8'; g.fillRect(0, 38, 48, 10);
+  g.drawImage(charSpr(look || DEFAULT_LOOK, 0, 0), 0, 0, 32, 34, 0, 0, 48, 51); return PPORT[key] = c.toDataURL();
+}
+function playersHTML() {
+  const online = new Set(Object.values(others).map(o => o.name));
+  const names = new Set([...online]);
+  for (const k of Object.keys(W.pfr || {})) { const [a, b] = k.split('|'); if (a === me.name) names.add(b); if (b === me.name) names.add(a); }
+  for (const c of W.couples || []) { if (c.a === me.name) names.add(c.b); if (c.b === me.name) names.add(c.a); }
+  names.delete(me.name);
+  let h = '<div class="famHead">🎮 Oyuncular</div>';
+  if (!names.size) return h + '<div class="frTop">Henüz seninle oynayan kimse yok. Oda kodunu arkadaşına ver, birlikte oynadıkça burada dostluğunuz görünecek!</div>';
+  for (const n of names) {
+    const pts = pfrPts(me.name, n), hh = hearts(pts), part = hh >= 10 ? 1 : (pts % HEART) / HEART, c = coupleOf(me.name), isP = c && partnerName(c, me.name) === n;
+    const st = isP ? (c.st === 'married' ? '💒 Eşin' : c.st === 'engaged' ? '💍 Nişanlın' : '💑 Sevgilin') : hh >= 8 ? '🤝 Can dostun' : hh >= 5 ? '😊 Yakın arkadaşın' : hh >= 2 ? '🙂 Arkadaşın' : '👋 Yeni tanıştınız';
+    let hs = ''; for (let i = 0; i < 10; i++) hs += `<span class="${i < hh ? 'on' : i === hh ? 'part' : ''}" ${i === hh ? `style="--p:${Math.round(part * 100)}%"` : ''}>♥</span>`;
+    const k = pairKey(me.name, n), days = (W.pfrDays && W.pfrDays[k]) || 0, today = W.pfrToday && W.pfrToday[k] && W.pfrToday[k].d === W.day ? W.pfrToday[k].n : 0;
+    const look = online.has(n) ? (Object.values(others).find(o => o.name === n) || {}).look : (W.plooks && W.plooks[n]);
+    const open = frOpen === 'p:' + n;
+    h += `<div class="frCard player${open ? ' open' : ''}" data-id="p:${n.replace(/"/g, '')}"><img class="frPic" src="${lookPortrait(look)}"><div class="frInfo"><b></b><div class="frHearts">${hs}</div><div class="frTags"><span class="rom">${st}</span><span class="${online.has(n) ? 'ok' : ''}">${online.has(n) ? '🟢 Çevrimiçi' : '⚪ Çevrimdışı'}</span></div></div></div>`;
+    if (open) h += `<div class="frMore"><div>🎮 Birlikte oynanan gün: <b>${days}</b></div><div>💗 Bugün kazanılan dostluk: <b>${today}/80</b></div><div>${hh >= 10 ? '💖 Ayrılmaz ikilisiniz!' : `Sonraki kalbe: ${HEART - (pts % HEART)} puan`}</div><div class="dim">Her gün birlikte oynamak +20 puan. Sarılmak, kucağa almak, halay, bilek güreşi ve şakalar da dostluğu artırır. İfade menüsü → 🤝 Arkadaşınla.</div>${isP ? '' : '<div class="dim">💐 Bir Çiçek Buketi ile çıkma teklif edebilirsin.</div>'}</div>`;
+  }
+  return h;
+}
