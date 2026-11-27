@@ -266,3 +266,20 @@ function drawWindowView(g, m, now) {
   if (isNight && wt !== 'rain' && wt !== 'storm') { g.fillStyle = 'rgba(150,170,255,.06)'; for (const wx of m.wins) { const X = wx * T; g.beginPath(); g.moveTo(X + 1, 2 * T); g.lineTo(X + 2 * T - 1, 2 * T); g.lineTo(X + 2 * T - 8, 5 * T); g.lineTo(X - 6, 5 * T); g.closePath(); g.fill(); } }
 }
 function shaftColor(a) { const t = W.time, wt = W.weather || 'sun', k = wt === 'rain' || wt === 'storm' ? .35 : wt === 'snow' ? .8 : 1; return t < 540 || t > 960 ? `rgba(255,180,110,${a * k})` : `rgba(255,236,170,${a * k})`; }
+
+// ---------------- Birleşen çitler ----------------
+function drawFence(g, objs, x, y, X, Y) {
+  const is = (a, b) => { const o = objs[K(a, b)]; return o && o.k === 'p_fence'; };
+  const L = is(x - 1, y), R = is(x + 1, y), U = is(x, y - 1), D2 = is(x, y + 1);
+  const wood = '#b07a42', woodL = '#d09a5a', woodD = '#7a4a24';
+  const rect = (a, b, w, h, c) => { g.fillStyle = OUTC; g.fillRect(a - .5, b - .5, w + 1, h + 1); g.fillStyle = c; g.fillRect(a, b, w, h); };
+  g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X + 8, Y + 14, 4, 1.5, 0, 0, 7); g.fill();
+  if (U) { rect(X + 6.5, Y - 9, 3, 12, wood); g.fillStyle = woodL; g.fillRect(X + 6.5, Y - 9, 1, 12); }
+  for (const ry of [Y + 3, Y + 8]) {
+    if (L) { rect(X, ry, 7, 2.5, wood); g.fillStyle = woodL; g.fillRect(X, ry, 7, .8); }
+    if (R) { rect(X + 9, ry, 7, 2.5, wood); g.fillStyle = woodL; g.fillRect(X + 9, ry, 7, .8); }
+  }
+  rect(X + 5, Y - 1, 6, 15, wood); g.fillStyle = woodL; g.fillRect(X + 5, Y - 1, 2, 15); g.fillStyle = woodD; g.fillRect(X + 9, Y, 2, 14);
+  g.fillStyle = woodD; g.fillRect(X + 5, Y - 2, 6, 1.5); g.fillStyle = woodL; g.fillRect(X + 6, Y - 2.5, 4, 1);
+  if (!L && !R && !U && !D2) { g.fillStyle = woodD; g.fillRect(X + 6, Y + 5, 4, 1); }
+}
