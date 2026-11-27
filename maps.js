@@ -79,15 +79,7 @@ function buildMaps() {
   // ===== İç mekanlar =====
   // dec: zemin süsü, wd: duvar süsü [tür, x], fz: zemin bölgeleri [x0,y0,x1,y1,desen]
   const dec = (m, list) => { for (const [k, x, y] of list) addProp(m, k, x, y); };
-  let m = room('in_house', 12, 9, { name: 'Evin', wallCol: '#e8c99a', wallSt: 'stripe', floorSt: 'plank', exit: 6, to: 'farm', out: [27, 10], seed: 11, wins: [3, 8], house: 1, fz: [[1, 2, 3, 4, 'tile']] });
-  addProp(m, 'bed', 9, 3); addAct(m, 9, 2, 9, 3, 'bed'); addProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); addProp(m, 'fireplace', 5, 2); m.wake = [8.5, 3.6];
-  dec(m, [['firewood', 7, 2], ['coatrack', 1, 7], ['boots', 5, 7], ['basket', 3, 2]]); m.wd = [['w_pans', 1], ['w_cal', 7], ['w_frame', 10]];
-  m = room('in_house1', 16, 10, { name: 'Evin', wallCol: '#f0d4a8', wallSt: 'flower', floorSt: 'herring', exit: 8, to: 'farm', out: [27, 10], seed: 21, wins: [4, 10], house: 1, fz: [[1, 2, 4, 4, 'tile']] });
-  addProp(m, 'bed', 13, 3); addAct(m, 13, 2, 13, 3, 'bed'); addProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); addProp(m, 'fireplace', 7, 2); m.wake = [12.5, 3.6];
-  dec(m, [['cabinet', 3, 2], ['firewood', 9, 2], ['coatrack', 14, 8], ['catbed', 12, 7], ['boots', 7, 8], ['basket', 1, 5]]); m.wd = [['w_pans', 1], ['w_shelf', 6], ['w_cal', 12], ['w_frame', 14]];
-  m = room('in_house2', 22, 12, { name: 'Evin', wallCol: '#e6d8f0', wallSt: 'diamond', floorSt: 'herring', exit: 11, to: 'farm', out: [27, 10], seed: 22, wins: [4, 9, 17], house: 1, fz: [[1, 2, 4, 5, 'tile']] });
-  fill(m, 14, 2, 14, 6, TT.WALL); addProp(m, 'bed', 19, 3); addAct(m, 19, 2, 19, 3, 'bed'); addProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); addProp(m, 'fireplace', 8, 2); m.wake = [18.5, 3.6];
-  dec(m, [['cabinet', 3, 2], ['firewood', 10, 2], ['trunk', 15, 2], ['catbed', 20, 6], ['vase', 20, 9], ['coatrack', 1, 10], ['boots', 10, 10]]); m.wd = [['w_pans', 1], ['w_frame', 6], ['w_cal', 12], ['w_land', 15], ['w_clock', 20]];
+  let m = buildHouses(dec);
   m = room('in_inn', 18, 11, { name: 'Han', wallCol: '#c8805a', wallSt: 'brick', floorSt: 'plank', exit: 9, to: 'town', out: [12, 10], seed: 23, rugs: [[6, 8, 11, 9, '#8a3a2a']], wins: [12], fz: [[10, 2, 14, 3, 'tile']] });
   addProp(m, 'counter', 2, 4, { fw: 7 }); addAct(m, 2, 4, 8, 4, 'inn'); addProp(m, 'shelf', 2, 2); addProp(m, 'shelf', 5, 2); addProp(m, 'stove', 11, 2); addProp(m, 'fireplace', 15, 2);
   for (const [tx, ty] of [[3, 7], [9, 7], [13, 6]]) { addProp(m, 'table', tx, ty); addProp(m, 'chair', tx - 1, ty); addProp(m, 'chair', tx + 2, ty); addAct(m, tx - 1, ty, tx - 1, ty, 'seat'); addAct(m, tx + 2, ty, tx + 2, ty, 'seat'); }

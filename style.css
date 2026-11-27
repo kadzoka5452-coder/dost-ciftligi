@@ -212,3 +212,53 @@ body.ui-l #hud, body.ui-l #hotbar, body.ui-l #actBtn, body.ui-l #selName { zoom:
 .gslot .gl { font-size: 10px; color: #8a5a2a; }
 .gearStats { font-size: 13px; line-height: 1.45; text-align: left; }
 .smithH { margin: 12px 0 6px; font-size: 16px; }
+
+/* ifade menüsü */
+#emoteMenu { grid-template-columns: repeat(4, 66px); max-height: 72vh; overflow-y: auto; }
+#emoteMenu button { font-size: 11px; }
+#emoteMenu .emoH { grid-column: 1 / -1; font-weight: 800; font-size: 13px; color: #fff3d1; text-shadow: 1px 1px 0 #5b2f12; margin-top: 2px; }
+/* etkileşim isteği */
+#ixAsk { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 70px); transform: translateX(-50%); z-index: 70; padding: 10px 12px; min-width: 240px; text-align: center; }
+#ixAsk .t { font-weight: 800; color: #fff3d1; text-shadow: 1px 1px 0 #5b2f12; margin-bottom: 8px; }
+#ixAsk .b { display: flex; gap: 8px; justify-content: center; }
+#ixAsk button { flex: 1; padding: 8px; font-weight: 800; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; font-size: 15px; }
+/* bilek güreşi */
+.awNames { display: flex; justify-content: space-between; font-weight: 800; margin: 6px 0; }
+.awBar { position: relative; height: 26px; background: #c0392b; border: 3px solid #5b2f12; border-radius: 6px; overflow: hidden; margin: 8px 0 14px; }
+#awFill { position: absolute; left: 0; top: 0; bottom: 0; width: 50%; background: #3d8f4a; transition: width .08s; }
+#awMark { position: absolute; top: -2px; left: 50%; transform: translateX(-50%); font-size: 22px; transition: left .08s; }
+#awTap { font-size: 22px; padding: 18px; }
+#awTap:active { transform: scale(.95); }
+/* balık mini oyunu */
+#fishCv { position: fixed; right: 16%; top: 50%; transform: translateY(-50%); width: 90px; height: 255px; image-rendering: pixelated; z-index: 30; border-radius: 6px; box-shadow: 0 4px 0 #0005; pointer-events: none; }
+/* gün sonu ekranı */
+#dayScreen.night { background: radial-gradient(ellipse at 50% 30%, #2a3a7a 0%, #10163a 60%, #070a1e 100%); }
+#dayScreen.dawn { background: linear-gradient(#f8b878 0%, #f6d79a 45%, #9fd8f5 100%); }
+#dayScreen.night::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 12% 20%, #fff, transparent), radial-gradient(1px 1px at 30% 70%, #fff, transparent), radial-gradient(2px 2px at 55% 15%, #fff, transparent), radial-gradient(1px 1px at 70% 45%, #fff, transparent), radial-gradient(1px 1px at 85% 25%, #fff, transparent), radial-gradient(2px 2px at 20% 85%, #fff, transparent), radial-gradient(1px 1px at 90% 80%, #fff, transparent); animation: twinkle 2s infinite alternate; }
+@keyframes twinkle { from { opacity: .5; } to { opacity: 1; } }
+.dayCard { position: relative; max-width: 420px; animation: dayIn .45s ease-out; }
+@keyframes dayIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sleepCard { background: transparent !important; border: none !important; box-shadow: none !important; color: #fff; }
+.sleepCard .moon { font-size: 64px; animation: dayIn 1s; }
+.sleepCard .zzz { font-size: 20px; font-weight: 800; margin-top: 8px; }
+.sleepCard .zzz span { display: inline-block; animation: zz 1.2s infinite; }
+.sleepCard .zzz span:nth-child(2) { animation-delay: .2s; } .sleepCard .zzz span:nth-child(3) { animation-delay: .4s; }
+@keyframes zz { 50% { transform: translateY(-6px); opacity: .5; } }
+.dayCard .sunrise { font-size: 46px; }
+.dayCard .dsub { font-size: 14px; opacity: .8; margin-bottom: 10px; }
+.dayCard .dweather { display: flex; justify-content: center; gap: 24px; font-size: 14px; margin: 8px 0; }
+.dayCard .warn { color: #b03020; font-weight: 700; }
+.dayCard .dim { opacity: .7; }
+.ledger .ledCats { text-align: left; margin: 6px 0; }
+.ledger .lc { display: flex; justify-content: space-between; padding: 4px 6px; border-bottom: 1px dashed #c8a070; font-size: 15px; }
+.ledger .ledItems { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin: 10px 0; max-height: 120px; overflow-y: auto; }
+.ledger .li { width: 44px; background: #fff3d1; border: 2px solid #c8a070; border-radius: 4px; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 700; }
+.ledger .li img { width: 24px; height: 24px; image-rendering: pixelated; }
+.ledger .ledTot { font-size: 20px; margin: 6px 0 10px; }
+/* Bahattin */
+#hunterModal .hRow { display: flex; gap: 8px; } #hunterModal .hRow .big { flex: 1; }
+#hunterModal .mIc { font-size: 26px; }
+.hBar { height: 8px; background: #5b2f1255; border-radius: 4px; overflow: hidden; margin: 3px 0; } .hBar div { height: 100%; background: #3d8f4a; }
+img.inl { width: 16px; height: 16px; vertical-align: middle; image-rendering: pixelated; }
+#hunterModal .shopRow .info span { font-size: 13px; display: block; }
+#hunterModal img.inl { width: 16px !important; height: 16px; }

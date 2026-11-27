@@ -210,6 +210,7 @@ function charSpr(look, dir, frame) {
     if (fem) { r(5, 7, 1, 1, '#1d1d1d'); r(10, 7, 1, 1, '#1d1d1d'); r(7, 9, 2, 1, '#d9706a'); }
     r(5, 9, 1, 1, '#f19b8a'); r(10, 9, 1, 1, '#f19b8a');
   }
+  if (look.scar && dir !== 3) { const sc = '#8a2a2a'; if (side) { r(5, 7, 1, 2, '#d8d8d8'); r(4, 5, 1, 1, sc); r(5, 6, 1, 1, sc); r(6, 8, 1, 1, sc); r(6, 9, 1, 1, sc); } else { r(9, 7, 1, 2, '#d8d8d8'); r(8, 5, 1, 1, sc); r(9, 6, 1, 1, sc); r(10, 8, 1, 1, sc); r(10, 9, 1, 1, sc); } }
   if (!scarf && !look.hat && !look.armH) {
     if (hs === 'curly') { if (dir === 3) r(3, 3, 10, 8, hair); else { r(3, 3, 10, 3, hair); for (const x of [3, 5, 7, 9, 11]) r(x, 2, 2, 1, hair); r(3, 6, 1, 3, hair); r(12, 6, 1, 3, hair); r(5, 3, 1, 1, hairL); r(9, 3, 1, 1, hairL); } }
     if (hs === 'mohawk') { r(7, 0, 2, 5, hair); r(7, 0, 1, 4, hairL); if (dir === 3) r(7, 4, 2, 6, hair); }

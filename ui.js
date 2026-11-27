@@ -460,7 +460,7 @@ function initUI() {
   $('bTabB').onclick = () => { buildTab = 'b'; openBuild(); }; $('bTabF').onclick = () => { buildTab = 'f'; openBuild(); };
   $('emoteBtn').onclick = toggleEmotes;
   const em = $('emoteMenu'); em.innerHTML = '';
-  for (const [k, v] of Object.entries(EMOTES)) { const b = document.createElement('button'); b.innerHTML = `<span>${v.e}</span>${v.n}`; b.onclick = () => setEmote(k); em.appendChild(b); }
+  buildEmoteMenu();
   $('chatSend').onclick = sendChat;
   $('chatIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendChat(); } if (e.key === 'Escape') closeChat(); e.stopPropagation(); });
   $('hostBtn').onclick = () => needLook(() => {

@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -172,6 +172,10 @@ function renderMapBase(m) {
             if (st !== 'plank' && st !== 'brick') { px(X, Y + 7, T, 9, '#8a5a32'); px(X, Y + 7, T, 1, '#c48a52'); px(X, Y + 8, T, 1, '#6e4220'); px(X + 2, Y + 10, 12, 4, '#7a4c28'); px(X + 2, Y + 10, 12, 1, '#a06a3a'); }
             px(X, Y + 13, T, 3, '#5e3a1e'); px(X, Y + 13, T, 1, '#a8703c');
           }
+        } else if (m.indoor && !m.cave && y > 1 && y < m.h - 1 && x > 0 && x < m.w - 1 && t(x, y + 1) === TT.F) {
+          let wc = m.wallCol || '#e8c99a'; for (const z of m.zw || []) if (x >= z[0] && x <= z[2] && y + 1 >= z[1] && y + 1 <= z[3]) wc = z[4];
+          px(X, Y, T, T, wc); for (let i = 3; i < T; i += 6) px(X + i, Y + 5, 1, 8, shade(wc, -14));
+          px(X, Y, T, 4, '#5e3a1e'); px(X, Y, T, 1, '#8a5a32'); px(X, Y + 4, T, 1, shade(wc, -35)); px(X, Y + 13, T, 3, '#7a4c28'); px(X, Y + 13, T, 1, '#a8703c');
         } else { px(X, Y, T, T, '#3b2414'); px(X, Y, T, 1, '#54341e'); }
         break;
       }
@@ -253,6 +257,7 @@ function renderMapBase(m) {
     px(X - 5, Y - 3, T * 2 + 10, 3, shade(cc, -30)); px(X - 5, Y - 3, T * 2 + 10, 1, shade(cc, 20));
   }
   for (const [k, wx] of m.wd || []) { const sp = PSPR[k]; if (sp) g.drawImage(sp, Math.round(wx * T + (T - sp.width) / 2), Math.round(T + (T - sp.height) / 2) - 3); }
+  for (const [k, wx, wy] of m.iwd || []) { const sp = PSPR[k]; if (sp) g.drawImage(sp, Math.round(wx * T + (T - sp.width) / 2), Math.round(wy * T + 2 + (12 - sp.height) / 2)); }
   if (m.down) g.drawImage(SPR.mladder, m.down[0] * T, m.down[1] * T);
   if (m.up) g.drawImage(SPR.mladderUp, m.up[0] * T, m.up[1] * T - 6);
   if (m.mat) { const [x, y] = m.mat; px(x * T + 1, y * T + 3, 14, 10, '#7a3d1e'); px(x * T + 3, y * T + 5, 10, 6, '#b05a2e'); }
@@ -277,6 +282,7 @@ function drawPlayer(g, p, x, y) {
     const look = LK;
     if (em.k === 'lie') { g.save(); g.translate(X, Y - 2); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8); g.restore(); nameTag(g, p.name, X, Y + 8, '#fff'); emoteIcon(g, em.faint ? '💫' : '💤', X + 10, Y - 14 + Math.sin(now / 400) * 2); if (em.faint && p !== me) emoteIcon(g, '🆘', X - 10, Y - 16); return; }
     if (em.k === 'sit') { if (em.seat) Y -= 7; g.drawImage(charSpr(look, p.dir, 0), 0, 0, 16, 18, X - 8, Y - 18, 16, 18); g.fillStyle = shade(look.pants || '#3d5a8a', 0); g.fillRect(X - 4, Y - 2, 8, 2); nameTag(g, p.name, X, Y + 5, '#fff'); if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 31); return; }
+    if (drawEmote2(g, p, em, look, X, Y, now)) return;
     let dir = p.dir, hop = 0;
     if (em.k === 'dance') { dir = [0, 2, 3, 1][Math.floor(now / 250) % 4]; hop = Math.abs(Math.sin(now / 125)) * -3; }
     if (em.k === 'laugh') hop = Math.abs(Math.sin(now / 90)) * -1.5;
@@ -297,6 +303,7 @@ function drawPlayer(g, p, x, y) {
   const LX = X + DIRS[p.dir][0] * lean, LY = Y + DIRS[p.dir][1] * lean;
   if ((swing || holdRod) && p.dir === 3) drawTool(g, p, LX, LY, holdRod);
   g.drawImage(charSpr(LK, p.dir, swing ? (lean ? 2 : 1) : frame), LX - 8, LY - 23 + (p.moving && frame ? -1 : 0));
+  if (!swing && !holdRod && p.dir !== 3 && p.tool && IT[p.tool] && !IT[p.tool].tool && ICON[p.tool]) g.drawImage(ICON[p.tool], LX + (p.dir === 1 ? -10 : 1), LY - 15 + (p.moving && frame ? -1 : 0), 9, 9);
   if ((swing || holdRod) && p.dir !== 3) drawTool(g, p, LX, LY, holdRod);
   nameTag(g, p.name, X, Y, '#fff');
   if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 36);
@@ -417,7 +424,7 @@ function rodTip(p, X, Y) {
 function drawTool(g, p, X, Y, held) {
   const id = p.tool, ic = ICON[id + (p.tlv ? '_' + p.tlv : '')] || ICON[id]; if (!ic) return;
   const kind = toolKind(id), s = held && !(p.sw > 0) ? 1 : 1 - Math.max(0, p.sw) / TOOL_DUR, cb = p.cb || 0;
-  if (kind === 'use') { const q = Math.sin(Math.min(1, s * 1.6) * Math.PI); g.save(); g.translate(X + DIRS[p.dir][0] * 5, Y - 18 - q * 7); g.rotate(Math.sin(s * 9) * .15); g.drawImage(ic, -6, -6, 12, 12); g.restore(); if (q > .6) { g.fillStyle = `rgba(255,255,200,${q - .6})`; g.beginPath(); g.arc(X + DIRS[p.dir][0] * 5, Y - 18 - q * 7, 9, 0, 7); g.fill(); } return; }
+  if (kind === 'use') { const [qx, qy] = toolPivot(p, X, Y), ang = s < .35 ? -.3 - 1.3 * ease(s / .35) : -1.6 + 2.6 * ease((s - .35) / .45); g.save(); g.translate(qx, qy); if (p.dir === 1) g.scale(-1, 1); g.rotate(rotFor(p, ang)); g.drawImage(ic, -5, -12, 11, 11); g.restore(); return; }
   const ANG = ss => { if (kind === 'slash' && cb === 1) return -.4 - toolAngle('slash', ss); if (kind === 'slash' && cb === 2) return ss < .15 ? -.7 : -.7 + Math.PI * 2 * ease(Math.min(1, (ss - .15) / .6)); return toolAngle(kind, ss); };
   const a = held && !(p.sw > 0) ? .5 : ANG(s);
   let [px0, py0] = toolPivot(p, X, Y);

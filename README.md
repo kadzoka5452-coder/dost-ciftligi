@@ -235,3 +235,13 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - Madende rastgele sandıklar, yeni cevherler (kömür, gümüş, yakut, zümrüt, obsidyen) ve yeni balıklar.
 - Ayarlar → "⚔️ Otomatik saldırı": yakındaki canavara kendiliğinden vurur.
 - Karakter: yeni saçlar, eşarp, bandana, bere, çiçek taç, sakal/bıyık, gözlük, göz rengi.
+
+## Yaşam güncellemesi (v20)
+- Boşa alet sallamak artık enerji harcamaz; eşya kullanınca eşya ele gelir ve savrulur.
+- İfadeler: mutlu, şaşkın, korkmuş, üzgün, sorgulayan, twerk, şınav, mekik, amuda kalkma.
+- Arkadaşla: sarılma, kucağına alıp gezdirme, şakadan vurma, şaka (gıdıklama / osuruk minderi), korkutma, davul-zurnalı halay, bilek güreşi.
+- Stardew tarzı balık tutma mini oyunu (basılı tut, balığı yeşil çubukta tut, mükemmel yakalayışta bonus).
+- Gece yarısından sonra enerji azalır, 01:00'de uyuyakalırsın. Yeni gün sonu ekranı ve satış defteri.
+- Evler oda oda: mutfak, oturma odası, yatak odası, banyo (büyük evde çalışma/çocuk odası).
+- Han: Türk kahvesi (hız), bira (yalpalama), ayran, salep, limonata, tost, lahmacun.
+- Maden girişinde Savaşçı Bahattin: günlük av görevleri, ganimet alım-satımı, iksir ve silah satışı.
