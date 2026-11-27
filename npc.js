@@ -372,6 +372,7 @@ function npcAction(pid, a, r) {
     if (npcAsleep(a.npc)) text = pick(['Zzz... Ha? Gecenin bu saatinde mi? Yarın konuşalım...', 'Mmm... uykum var evlat, sabah gel...', 'Zzz... (derin uykuda, horluyor)']);
     else {
       text = romanceTalk(a.npc, pname, talkLine(a.npc, pname, h, again));
+      if (isBday(a.npc)) text = '🎂 Bugün benim doğum günüm! ' + text;
       if (a.npc === 'ahmet' && W.build) text = `${W.build.b === 'house' ? 'Evinin tadilatı' : PLOTS[W.build.b].n + ' inşaatı'} sürüyor! ${W.build.left} gün sonra bitecek. Her sabah çalışmaya geliyorum.`;
       if (wish && !wish.done && !again) text += `\n\n❗ Bugün ${wish.n} tane ${IT[wish.item].n} arıyorum. Getirirsen karşılığını veririm!`;
     }
@@ -388,8 +389,8 @@ function npcAction(pid, a, r) {
     else {
       W.gifted[key] = W.day; add(item, -1);
       const kind = d.loves.includes(item) ? 'love' : d.likes.includes(item) ? 'like' : d.hates.includes(item) ? 'hate' : 'neutral';
-      addF({ love: 80, like: 45, neutral: 20, hate: -25 }[kind]);
-      text = d.react[kind];
+      addF({ love: 80, like: 45, neutral: 20, hate: -25 }[kind] * (isBday(a.npc) ? (kind === 'hate' ? 2 : 8) : 1));
+      text = d.react[kind] + (isBday(a.npc) ? '\n\n🎂 Doğum günümü hatırladın! Çok mutlu oldum!' : '');
     }
   }
   const nh = hearts(fr[a.npc]);

@@ -261,3 +261,8 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - 8 kalpte Çiçek Buketi → sevgili; 10 kalpte Nişan Yüzüğü → 3 gün sonra meydanda düğün (ev büyütülmüş olmalı).
 - Eş eve taşınır, çiftlikte vakit geçirir, sabahları kahvaltı hazırlar.
 - Oyuncular ifade menüsünden birbirine çıkma ve evlenme teklif edebilir.
+
+## Beceriler ve festivaller (v34)
+- 5 beceri (Çiftçilik, Madencilik, Balıkçılık, Savaş, Toplayıcılık), 10 seviye, seviye başına bonus, 5 ve 10. seviyede meslek seçimi. Çantada "⭐ Beceri" sekmesi.
+- Takvim (saate dokun): festivaller ve 19 köylünün doğum günü. Doğum gününde hediye 8 kat değerli.
+- Festivaller: Çiçek Bayramı (İlkbahar 13, dans), Balık Yarışması (Yaz 11), Hasat Panayırı (Sonbahar 16, ürün sergisi), Kandil Gecesi (Kış 25, gizli dost). Meydan süslenir, köylüler toplanır, özel tezgah.

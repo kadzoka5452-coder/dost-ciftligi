@@ -296,7 +296,7 @@ addEventListener('pointerup', () => { fishPtr = false; }, true);
 addEventListener('pointercancel', () => { fishPtr = false; }, true);
 function startFishGame(id) {
   const sell = (IT[id] && IT[id].sell) || 50, lv = (fish && fish.lv) || 0;
-  fishGame = { id, diff: Math.min(1, .2 + sell / 450), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.21 + lv * .035) * (unlocked('balik') ? 1.3 : 1), prog: .3, perfect: true, t: 0 };
+  fishGame = { id, diff: Math.min(1, .2 + sell / 450) * fishDiffMul(), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.21 + lv * .035) * (unlocked('balik') ? 1.3 : 1) * fishBarMul(), prog: .3, perfect: true, t: 0 };
   fish.st = 'game'; fishPtr = false; vibrate(50);
   let c = $('fishCv'); if (!c) { c = document.createElement('canvas'); c.id = 'fishCv'; c.width = 60; c.height = 170; document.body.appendChild(c); }
   c.classList.remove('hidden');
@@ -343,7 +343,7 @@ function endFishGame(ok, silent) {
   const G = fishGame; fishGame = null; fishPtr = false; const c = $('fishCv'); if (c) c.classList.add('hidden'); if (!G) return;
   if (ok && fish) {
     const id = G.id, n = G.perfect && Math.random() < .5 ? 2 : 1;
-    fishJump(fish.x + .5, fish.y + .5, id); splash(fish.x + .5, fish.y + .5, 12); sfx('catch'); addInv({ [id]: n }); vibrate(30);
+    fishJump(fish.x + .5, fish.y + .5, id); splash(fish.x + .5, fish.y + .5, 12); sfx('catch'); addInv({ [id]: n }); vibrate(30); fishXP(id, G.perfect); fishContestCatch();
     toast(G.perfect ? `✨ MÜKEMMEL! ${IT[id].n}${n > 1 ? ' ×2' : ''}` : `🎣 ${IT[id].n} yakaladın!`);
   } else if (!silent) { toast('🐟💨 Balık kaçtı!'); sfx('plop'); }
   fish = null;
@@ -607,7 +607,7 @@ function lifeTick(dt) {
   // sarhoşluk
   if (drunk() && (buffs.hic -= dt) <= 0) { buffs.hic = 4 + Math.random() * 4; me.say = { text: 'Hık! 🥴', until: Date.now() + 1100 }; }
   if (me.map === 'in_hall' && !localStorage.getItem('dc_cc_tip')) { localStorage.setItem('dc_cc_tip', '1'); toast('📜 Duvardaki Köy Defteri panosuna bak: kasabayı birlikte canlandırın!'); }
-  storyTick(); romanceTick(); pfrTick(); storyClientTick();
+  storyTick(); romanceTick(); pfrTick(); festTick(); festMorningToast(); fishContestTick(); storyClientTick();
   // av görevleri
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }

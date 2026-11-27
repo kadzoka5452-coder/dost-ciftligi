@@ -341,3 +341,22 @@ body.land #storyCv { max-height: 58vh; } body.land #storyTxt { min-height: 64px;
 .frTop .jRe { padding: 2px 6px; margin: 0 0 0 4px; }
 
 .frCard.player { background: #f6e0f0; border-color: #b07ac0; }
+
+/* beceriler */
+#invModal .tabs button { font-size: 12px; padding: 7px 2px; }
+#skillPane { max-height: 60vh; overflow-y: auto; }
+.skRow { display: flex; gap: 8px; background: #fbe6bb; border: 2px solid #c98a4a; border-radius: 4px; padding: 6px 8px; margin-bottom: 5px; }
+.skIc { font-size: 30px; width: 40px; text-align: center; } .skInfo { flex: 1; font-size: 12px; } .skTop { display: flex; justify-content: space-between; } .skTop b { font-size: 15px; }
+.skBoxes { display: flex; gap: 2px; margin: 3px 0; } .skBoxes span { width: 14px; height: 9px; background: #d8c4a0; border: 1px solid #a8642a; border-radius: 2px; } .skBoxes span.big { width: 18px; } .skBoxes span.on { background: #f4d03f; }
+.skProf { margin-top: 3px; } .skProf small { opacity: .75; }
+.lvCard .lvStar { font-size: 56px; animation: dayIn .6s; } .lvPer { font-size: 13px; font-weight: 400; }
+.lvChoice { display: flex; gap: 8px; } .lvOpt { flex: 1; background: #fff3d1; border: 3px solid #a8642a; border-radius: 6px; padding: 10px 6px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; } .lvOpt b { font-size: 16px; } .lvOpt:active { background: #f3cf95; }
+/* takvim */
+#clockBox { pointer-events: auto; cursor: pointer; }
+.calHead { display: flex; align-items: center; justify-content: space-between; } .calHead button { padding: 6px 12px; font-weight: 800; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; }
+#calGrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0; }
+.calDn { text-align: center; font-size: 11px; font-weight: 800; color: #8a3a1a; }
+.calDay { min-height: 46px; background: #fbe6bb; border: 2px solid #c98a4a; border-radius: 4px; padding: 2px; font-size: 11px; position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 1px; }
+.calDay b { width: 100%; } .calDay img { width: 20px; height: 20px; image-rendering: pixelated; border-radius: 3px; } .calE { font-size: 18px; }
+.calDay.today { border-color: #d6301f; background: #fff3d1; box-shadow: 0 0 0 2px #ff6a4a55; } .calDay.past { opacity: .55; } .calDay.fest { background: #ffe0ec; }
+#calList { font-size: 12px; line-height: 1.6; max-height: 22vh; overflow-y: auto; }

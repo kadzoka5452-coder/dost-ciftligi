@@ -199,7 +199,7 @@ function selectSlot(i) {
 let invPick = null, invTab = 'inv';
 function toggleInv() { const m = $('invModal'); if (m.classList.contains('hidden')) { invPick = null; m.classList.remove('hidden'); showInvTab(invTab); } else m.classList.add('hidden'); }
 function showInvTab(t) {
-  invTab = t; $('tabInv').classList.toggle('on', t === 'inv'); $('tabCraft').classList.toggle('on', t === 'craft'); $('tabGear').classList.toggle('on', t === 'gear'); $('tabFr').classList.toggle('on', t === 'fr'); $('frPane').classList.toggle('hidden', t !== 'fr');
+  invTab = t; $('tabInv').classList.toggle('on', t === 'inv'); $('tabCraft').classList.toggle('on', t === 'craft'); $('tabGear').classList.toggle('on', t === 'gear'); $('tabFr').classList.toggle('on', t === 'fr'); $('frPane').classList.toggle('hidden', t !== 'fr'); $('tabSkill').classList.toggle('on', t === 'skill'); $('skillPane').classList.toggle('hidden', t !== 'skill');
   $('invPane').classList.toggle('hidden', t !== 'inv'); $('craftPane').classList.toggle('hidden', t !== 'craft'); $('gearPane').classList.toggle('hidden', t !== 'gear');
   refreshInvUI();
 }
@@ -212,6 +212,7 @@ function refreshInvUI() {
   if ($('invModal').classList.contains('hidden')) return;
   if (invTab === 'gear') return renderGearTab();
   if (invTab === 'fr') return renderFriendsTab();
+  if (invTab === 'skill') return renderSkillTab();
   if (invTab === 'inv') {
     const g = $('invGrid'); g.innerHTML = '';
     for (let i = 0; i < INV_N; i++) {
@@ -436,7 +437,7 @@ function initUI() {
     const text = `Dost Çiftliği'ne gel! Oda kodu: ${roomCode()}\n${location.href.split('?')[0]}?oda=${roomCode()}`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Kopyalandı!'); } } catch (e) { }
   };
-  $('tabInv').onclick = () => showInvTab('inv'); $('tabCraft').onclick = () => showInvTab('craft'); $('tabGear').onclick = () => showInvTab('gear'); $('tabFr').onclick = () => showInvTab('fr');
+  $('tabInv').onclick = () => showInvTab('inv'); $('tabCraft').onclick = () => showInvTab('craft'); $('tabGear').onclick = () => showInvTab('gear'); $('tabFr').onclick = () => showInvTab('fr'); $('tabSkill').onclick = () => showInvTab('skill');
   $('invClose').onclick = () => $('invModal').classList.add('hidden');
   $('trashBtn').onclick = () => { if (invPick === null || !inv[invPick] || IT[inv[invPick].id].tool) return; const s = inv[invPick]; inv[invPick] = null; invPick = null; toast(`🗑️ ${s.n} ${IT[s.id].n} atıldı`); buildHotbar(); saveInv(); refreshInvUI(); };
   $('buildClose').onclick = () => $('buildModal').classList.add('hidden');

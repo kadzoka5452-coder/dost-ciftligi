@@ -657,7 +657,7 @@ function render(dt) {
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
   ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
-  drawWalkMark(g, now); drawEditOverlay(g, m, now);
+  drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {
     const X0 = 24 * T - 6, X1 = 32 * T + 6, Y0 = 4 * T - 20, Y1 = 10 * T, u = HOUSE_UPG[W.build.lvl];
     g.fillStyle = OUTC; for (let x = X0; x <= X1; x += 22) g.fillRect(x - 1, Y0, 4, Y1 - Y0);

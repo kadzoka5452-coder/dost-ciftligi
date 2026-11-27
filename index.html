@@ -10,7 +10,7 @@
 <title>Dost Çiftliği</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=34">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -140,7 +140,7 @@
 <!-- Envanter + Üretim -->
 <div id="invModal" class="modal hidden">
   <div class="card wide">
-    <div class="tabs"><button id="tabInv" class="on">🎒 Envanter</button><button id="tabCraft">🔨 Üretim</button><button id="tabGear">🛡️ Karakter</button><button id="tabFr">❤️ İlişkiler</button></div>
+    <div class="tabs"><button id="tabInv" class="on">🎒 Envanter</button><button id="tabCraft">🔨 Üretim</button><button id="tabGear">🛡️ Karakter</button><button id="tabSkill">⭐ Beceri</button><button id="tabFr">❤️ İlişki</button></div>
     <div id="invPane">
       <div id="invGrid" class="grid"></div>
       <div class="invFoot"><div id="invInfo"></div><button id="trashBtn" class="small">🗑️ At</button></div>
@@ -149,6 +149,7 @@
     <div id="craftPane" class="hidden"><div id="craftList"></div></div>
     <div id="gearPane" class="hidden"></div>
     <div id="frPane" class="hidden"></div>
+    <div id="skillPane" class="hidden"></div>
     <button class="big" id="invClose">Kapat</button>
   </div>
 </div>
@@ -249,26 +250,28 @@
 <div id="rotTip" class="hidden"><div class="rotIc">📱</div><b>Telefonu yan çevir</b><span>Yatay tutunca harita daha geniş görünür, kontroller daha rahat olur.</span><button id="rotOk" onclick="localStorage.setItem('dc_rot','1');orientCheck()">Böyle devam et</button></div>
 <div id="dayScreen" class="modal hidden"><div class="card center" id="dayText"></div></div>
 
-<script src="sprites.js?v=33"></script>
-<script src="animals.js?v=33"></script>
-<script src="items.js?v=33"></script>
-<script src="decor.js?v=33"></script>
-<script src="content.js?v=33"></script>
-<script src="props.js?v=33"></script>
-<script src="maps.js?v=33"></script>
-<script src="render.js?v=33"></script>
-<script src="npc.js?v=33"></script>
-<script src="title.js?v=33"></script>
-<script src="sound.js?v=33"></script>
-<script src="combat.js?v=33"></script>
-<script src="ui.js?v=33"></script>
-<script src="life.js?v=33"></script>
-<script src="life2.js?v=33"></script>
-<script src="furni.js?v=33"></script>
-<script src="story.js?v=33"></script>
-<script src="social.js?v=33"></script>
-<script src="romance.js?v=33"></script>
-<script src="controls.js?v=33"></script>
-<script src="game.js?v=33"></script>
+<script src="sprites.js?v=34"></script>
+<script src="animals.js?v=34"></script>
+<script src="items.js?v=34"></script>
+<script src="decor.js?v=34"></script>
+<script src="content.js?v=34"></script>
+<script src="props.js?v=34"></script>
+<script src="maps.js?v=34"></script>
+<script src="render.js?v=34"></script>
+<script src="npc.js?v=34"></script>
+<script src="title.js?v=34"></script>
+<script src="sound.js?v=34"></script>
+<script src="combat.js?v=34"></script>
+<script src="ui.js?v=34"></script>
+<script src="life.js?v=34"></script>
+<script src="life2.js?v=34"></script>
+<script src="furni.js?v=34"></script>
+<script src="story.js?v=34"></script>
+<script src="social.js?v=34"></script>
+<script src="romance.js?v=34"></script>
+<script src="skills.js?v=34"></script>
+<script src="festival.js?v=34"></script>
+<script src="controls.js?v=34"></script>
+<script src="game.js?v=34"></script>
 </body>
 </html>

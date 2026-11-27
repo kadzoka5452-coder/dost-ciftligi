@@ -46,7 +46,7 @@ function attackWith(idx, target) {
   const st = gearStats(), now = performance.now();
   combo = (now - lastAtk < 750 && w.type === 'sword') ? (combo + 1) % 3 : 0; lastAtk = now;
   atkCD = w.cd * (combo === 2 ? 1.25 : 1); me.combo = combo; me.atkTool = s.id; me.atkLv = s.lv || 0;
-  const crit = Math.random() < w.crit + st.luck * .2, mult = (1 + st.atk) * (crit ? 1.8 : 1) * (combo === 2 ? 1.5 : 1);
+  const crit = Math.random() < w.crit + st.luck * .2 + combatCrit(), mult = (1 + st.atk + combatAtk()) * (crit ? 1.8 : 1) * (combo === 2 ? 1.5 : 1);
   const pow = Math.round(w.dmg * mult);
   if (w.type === 'bow') {
     if (!invCount('ok')) { toast('🏹 Okun kalmadı! Ok üret ya da Zeynep\'ten al'); atkCD = .3; return; }
@@ -69,6 +69,7 @@ function nearestMonster(range, any) {
 function combatTick(dt) {
   atkCD = Math.max(0, atkCD - dt);
   const st = gearStats();
+  st.regen += skillRegen();
   if (st.regen && me.hp < HPMAX && !me.faint) { me._rg = (me._rg || 0) + dt; if (me._rg > 2) { me._rg = 0; me.hp = Math.min(HPMAX, me.hp + st.regen); } }
   if (SETTINGS.auto && !me.faint && !fish && !dlg && !anyModalOpen() && atkCD <= 0 && W.mons && W.mons[me.map] && W.mons[me.map].length) {
     const melee = nearestMonster(1.9), far = !melee && nearestMonster(7);
