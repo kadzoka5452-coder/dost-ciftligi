@@ -80,11 +80,7 @@ function buildMaps() {
   // dec: zemin süsü, wd: duvar süsü [tür, x], fz: zemin bölgeleri [x0,y0,x1,y1,desen]
   const dec = (m, list) => { for (const [k, x, y] of list) addProp(m, k, x, y); };
   let m = buildHouses(dec);
-  m = room('in_inn', 18, 11, { name: 'Han', wallCol: '#c8805a', wallSt: 'brick', floorSt: 'plank', exit: 9, to: 'town', out: [12, 10], seed: 23, rugs: [[6, 8, 11, 9, '#8a3a2a']], wins: [12], fz: [[10, 2, 14, 3, 'tile']] });
-  addProp(m, 'counter', 2, 4, { fw: 7 }); addAct(m, 2, 4, 8, 4, 'inn'); addProp(m, 'shelf', 2, 2); addProp(m, 'shelf', 5, 2); addProp(m, 'stove', 11, 2); addProp(m, 'fireplace', 15, 2);
-  for (const [tx, ty] of [[3, 7], [9, 7], [13, 6]]) { addProp(m, 'table', tx, ty); addProp(m, 'chair', tx - 1, ty); addProp(m, 'chair', tx + 2, ty); addAct(m, tx - 1, ty, tx - 1, ty, 'seat'); addAct(m, tx + 2, ty, tx + 2, ty, 'seat'); }
-  addProp(m, 'bed2', 14, 9); addProp(m, 'barrel', 16, 5); addProp(m, 'barrel', 16, 6); addProp(m, 'plant', 1, 9);
-  dec(m, [['crates', 1, 2], ['pot', 10, 2], ['sacks', 13, 2], ['firewood', 14, 2], ['vase', 8, 2], ['candles', 1, 6]]); m.wd = [['w_frame', 7], ['w_wreath', 9], ['w_clock', 14]];
+  m = buildInn();
   m = room('in_shop', 14, 10, { name: 'Dükkan', wallCol: '#cfe3c4', wallSt: 'plank', floorSt: 'tile', exit: 7, to: 'town', out: [35, 11], seed: 12, rugs: [[4, 6, 10, 8, '#3f7a5a']], wins: [] });
   addProp(m, 'counter', 2, 5, { fw: 7 }); addAct(m, 2, 5, 8, 5, 'shop'); addProp(m, 'shelf', 1, 2); addProp(m, 'shelf', 4, 2); addProp(m, 'shelf', 7, 2); addProp(m, 'bed', 12, 3); addProp(m, 'plant', 12, 7); addProp(m, 'barrel', 1, 8); addProp(m, 'crate', 2, 8);
   dec(m, [['sacks', 9, 2], ['basket', 10, 2], ['books', 11, 2], ['crates', 1, 4], ['vase', 11, 7], ['broom', 12, 8]]); m.wd = [['w_clock', 10], ['w_cal', 11]];
@@ -134,7 +130,7 @@ function buildMaps() {
   fill(m, 31, 36, 46, 37, TT.D); fill(m, 45, 35, 46, 36, TT.D);
   fill(m, 8, 20, 9, 22, TT.D); fill(m, 8, 21, 19, 22, TT.D);
   placeBuilding(m, 'workshop', 6, 19, 'in_workshop', 6, 7);
-  fill(m, 12, 10, 13, 10, TT.D); placeBuilding(m, 'inn', 9, 9, 'in_inn', 9, 9);
+  fill(m, 12, 10, 13, 10, TT.D); placeBuilding(m, 'inn', 9, 9, 'in_inn', 9, 14);
   placeBuilding(m, 'townhall', 21, 10, 'in_hall', 6, 7);
   placeBuilding(m, 'shop', 32, 10, 'in_shop', 7, 8); addProp(m, 'ccboard', 37, 11); addAct(m, 37, 11, 38, 11, 'board');
   placeBuilding(m, 'house_blue', 45, 17, 'in_blue', 8, 8);
@@ -142,7 +138,7 @@ function buildMaps() {
   fill(m, 11, 34, 12, 37, TT.D); fill(m, 11, 36, 30, 37, TT.D);
   placeBuilding(m, 'house_green', 8, 33, 'in_green', 7, 7);
   addProp(m, 'mine', 52, 6); addWarp(m, 53, 6, 53, 6, 'mine', 14, 19, 3);
-  addProp(m, 'fountain', 29, 20); addProp(m, 'bench', 24, 24); addProp(m, 'bench', 35, 24); addAct(m, 24, 24, 25, 24, 'seat'); addAct(m, 35, 24, 36, 24, 'seat');
+  addProp(m, 'fountain', 29, 20); addAct(m, 29, 20, 31, 20, 'wish'); addProp(m, 'bench', 24, 24); addProp(m, 'bench', 35, 24); addAct(m, 24, 24, 25, 24, 'seat'); addAct(m, 35, 24, 36, 24, 'seat');
   for (const [x, y] of [[21, 13], [39, 13], [21, 25], [39, 25], [31, 34]]) addProp(m, 'lamp', x, y);
   addProp(m, 'woodpile', 42, 9); addProp(m, 'barrel', 40, 9); addProp(m, 'crate', 50, 9);
   addProp(m, 'sign', 3, 10, { text: '← Çiftlik' }); addProp(m, 'sign', 31, 41, { text: 'Göl ↓' }); addProp(m, 'sign', 56, 9, { text: 'Maden' });

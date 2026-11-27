@@ -370,3 +370,22 @@ body.land #placeBtn, body.land #placeBar { top: calc(env(safe-area-inset-top) + 
 .bdCard { display: flex; gap: 8px; align-items: center; background: #f2e2b8; border: 2px dashed #a8642a; border-radius: 4px; padding: 6px 8px; margin-bottom: 5px; font-size: 13px; transform: rotate(-.4deg); }
 .bdCard:nth-child(even) { transform: rotate(.5deg); } .bdCard.done { opacity: .55; } .bdInfo { flex: 1; } .bdInfo small { opacity: .8; }
 #placeBar button, #editBar button, #ixAsk button { color: #3b1d08; text-shadow: none; }
+
+/* görev kartı kapatma */
+#storyBox { position: fixed; } #storyBox .sbX { position: absolute; top: 2px; right: 5px; font-size: 13px; cursor: pointer; opacity: .7; padding: 0 3px; } #storyBox { padding-right: 20px; }
+.giveB { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+/* blackjack */
+.bjRow { display: flex; align-items: center; gap: 8px; margin: 6px 0; } .bjRow b { width: 46px; } .bjRow span { font-weight: 800; font-size: 18px; }
+.bjHand { display: flex; gap: 4px; min-height: 58px; }
+.bjc { width: 40px; height: 56px; background: #fff; border: 2px solid #3b1d08; border-radius: 5px; font-weight: 800; font-size: 18px; color: #1d1d1d; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 2px 0 #0004; animation: dayIn .25s; }
+.bjc small { font-size: 16px; } .bjc.red { color: #c0202a; } .bjc.back { background: #7a1a2a; color: #f6d9a0; font-size: 30px; }
+#bjMsg { font-weight: 800; font-size: 16px; min-height: 22px; text-align: center; }
+/* satranç */
+#chessBoard { display: grid; grid-template-columns: repeat(8, 1fr); width: min(88vw, 380px, 62vh); aspect-ratio: 1; margin: 8px auto; border: 4px solid #5b2f12; border-radius: 4px; }
+.chSq { border: none; padding: 0; font-size: clamp(20px, 5.4vw, 34px); line-height: 1; display: flex; align-items: center; justify-content: center; }
+.chSq.lt { background: #f2e2b8; } .chSq.dk { background: #b07a42; } .chSq.pw { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; } .chSq.pb { color: #1d1d1d; }
+.chSq.sel { background: #f4d03f !important; } .chSq.last { box-shadow: inset 0 0 0 3px #3d8fd088; } .chSq.mv { background-image: radial-gradient(circle, #3d8f4a 22%, transparent 24%); }
+/* atari */
+#arcCv { width: min(86vw, 62vh, 420px); aspect-ratio: 1; image-rendering: pixelated; border: 6px solid #3a2a6a; border-radius: 6px; background: #000; touch-action: none; }
+.arcCard { background: #2a1a4a !important; color: #fff; } .arcCard h2 { color: #ffe08a; } .arcCard .hint { color: #ddd; }
+.arcCard { width: min(480px, 100%); }

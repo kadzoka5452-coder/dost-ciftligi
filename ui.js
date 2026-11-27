@@ -372,6 +372,7 @@ function closeChat() { chatOpen = false; $('chatBar').classList.add('hidden'); $
 function sendChat() {
   const text = $('chatIn').value.trim().slice(0, 80); $('chatIn').value = '';
   if (!text) { closeChat(); return; }
+  chatEgg(text);
   showChat(me.id, me.name, text);
   if (role === 'host') broadcast({ t: 'chat', id: 'host', name: me.name, text });
   else if (hostConn && hostConn.open) hostConn.send({ t: 'chat', text });

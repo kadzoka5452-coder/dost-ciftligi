@@ -48,7 +48,7 @@ function openSettings() {
   row('🏷️ İsimleri göster', tog('names'), 'Karakterlerin üstündeki isimler');
   row('🌧️ Hava efektleri', tog('weather'), 'Yağmur, kar, yaprak efektleri');
   const vol = (key, label) => { const b = document.createElement('div'); b.className = 'zoomBox'; const s = document.createElement('input'); s.type = 'range'; s.min = 0; s.max = 1; s.step = .05; s.value = SETTINGS[key]; const v = document.createElement('span'); v.className = 'zv'; v.textContent = Math.round(SETTINGS[key] * 100) + '%'; s.oninput = () => { SETTINGS[key] = +s.value; v.textContent = Math.round(SETTINGS[key] * 100) + '%'; saveSettings(); if (typeof setVolumes === 'function') setVolumes(); }; s.onchange = () => { if (typeof sfx === 'function') sfx(key === 'sfx' ? 'pickup' : 'click'); }; b.append(s, v); row(label, b); };
-  vol('sfx', '🔊 Efekt sesi'); vol('amb', '🌿 Ortam sesi');
+  vol('sfx', '🔊 Efekt sesi'); vol('amb', '🌿 Ortam sesi'); vol('mus', '🎵 Müzik');
   row('📳 Titreşim', tog('vibe'));
   row('⚔️ Otomatik saldırı', tog('auto'), 'Silahın varsa yakındaki canavara kendiliğinden vurur');
   document.getElementById('settings').classList.remove('hidden');

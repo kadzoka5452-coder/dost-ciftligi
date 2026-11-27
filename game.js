@@ -370,6 +370,8 @@ function performAction(pid, a) {
     case 'fmove': fmoveAction(m, objs, a, r); break;
     case 'fflip': if (m.house) fflipAction(m, objs, a, r); break;
     case 'placeBuild': placeBuildAction(a, r); break;
+    case 'casino': casinoAction(a, r); break;
+    case 'arcHi': arcHiAction(pid, a, r); break;
     case 'pcouple': case 'breakup': romanceAction(pid, a, r); break;
     case 'festPrize': case 'festFriend': case 'buyFest': festAction(pid, a, r); break;
     case 'mineEnter': {
@@ -810,6 +812,10 @@ function ctxAction() {
   if (ak === 'cook') return { e: '🍳', fn: openCook };
   if (ak === 'bundles') return { e: '📜', fn: openCC };
   if (ak === 'board') return { e: '📋', fn: openBoard };
+  if (ak === 'chess') return { e: '♟️', fn: openChess };
+  if (ak === 'arcade') return { e: '🕹️', fn: openArcade };
+  if (ak === 'blackjack') return { e: '🃏', fn: openBlackjack };
+  if (ak === 'wish') return { e: '🪙', fn: fountainWish };
   if (ak === 'elevator') return { e: '🛗', fn: openElevator };
   if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
   if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
@@ -976,7 +982,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------

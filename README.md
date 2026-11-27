@@ -271,3 +271,11 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - Her mevsim 30 ekin (kış dahil, toplam 119): sebzeler, meyveler, meyve ağaçları, çiçekler, tahıllar, otlar. Her birinin kendine özgü büyüme çizimleri var.
 - 24 yeni yemek: menemen, cacık, imam bayıldı, dolma, sarma, mücver, pilav, köy ekmeği, Rize çayı, gül reçeli...
 - İlan panosu dükkanın önünde, madende merdivenler daha seyrek, asansörün önü açık, balık tutma orta zorlukta.
+
+## Han ve eğlence (v40)
+- Arka plan müziği (mevsim, gece, yağmur, maden, han, festival), ayarlardan ses seviyesi.
+- Büyük han: 4 masa, sahne, oyun odası. Akşamları köylüler handa toplanır.
+- Oyun odası: satranç (arkadaşla ya da bilgisayara karşı), "Bostan Bekçisi" atari oyunu, Kordi Seps'in blackjack masası.
+- Oyuncular birbirine eşya verebilir (ifade menüsü → Eşya ver).
+- Görev kartı gizlenebilir, menüden açılır.
+- Gizli sürprizler: çeşmeye dilek, gizli kodlar ve daha fazlası...
