@@ -54,6 +54,7 @@ function lifeItems() {
     lahmacun: { n: 'Lahmacun', e: '🍕', food: 65, price: 95, d: 'İncecik, bol yeşillikli. +65 enerji.' },
     iksir: { n: 'Can İksiri', e: '🧪', food: 5, heal: 60, price: 150, d: 'Savaşçı Bahattin\'in iksiri. +60 can.' },
   });
+  lifeItems2();
   INN_LIST.push('kahve', 'bira', 'ayran', 'salep', 'limonata', 'tost', 'lahmacun');
   for (const [k, w] of Object.entries(WEAPONS)) { if (!IT[k]) continue; if (!IT[k].price && HUNT_PRICE[k]) IT[k].price = HUNT_PRICE[k]; if (!IT[k].sell) IT[k].sell = Math.round((IT[k].price || w.dmg * 120) / 4); }
   for (const k of Object.keys(ARMOR)) if (IT[k] && !IT[k].price && HUNT_PRICE[k]) { IT[k].price = HUNT_PRICE[k]; IT[k].sell = Math.round(HUNT_PRICE[k] / 4); }
@@ -294,7 +295,7 @@ addEventListener('pointerup', () => { fishPtr = false; }, true);
 addEventListener('pointercancel', () => { fishPtr = false; }, true);
 function startFishGame(id) {
   const sell = (IT[id] && IT[id].sell) || 50, lv = (fish && fish.lv) || 0;
-  fishGame = { id, diff: Math.min(1, .2 + sell / 450), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: .21 + lv * .035, prog: .3, perfect: true, t: 0 };
+  fishGame = { id, diff: Math.min(1, .2 + sell / 450), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.21 + lv * .035) * (unlocked('balik') ? 1.3 : 1), prog: .3, perfect: true, t: 0 };
   fish.st = 'game'; fishPtr = false; vibrate(50);
   let c = $('fishCv'); if (!c) { c = document.createElement('canvas'); c.id = 'fishCv'; c.width = 60; c.height = 170; document.body.appendChild(c); }
   c.classList.remove('hidden');
@@ -354,6 +355,7 @@ function wakeEnergy(d) {
   return Math.round(ENERGYMAX - Math.min(40, late / 1.5));
 }
 function shipCat(id) {
+  if (ARTISAN.has(id)) return 6;
   const fishes = new Set([...FISH.river, ...FISH.lake].map(f => f[0]));
   if (fishes.has(id)) return 2;
   if (CROPS[id]) return 0;
@@ -602,6 +604,7 @@ function lifeTick(dt) {
   } else if (W.time < 1440) me._mid = 0;
   // sarhoşluk
   if (drunk() && (buffs.hic -= dt) <= 0) { buffs.hic = 4 + Math.random() * 4; me.say = { text: 'Hık! 🥴', until: Date.now() + 1100 }; }
+  if (me.map === 'in_hall' && !localStorage.getItem('dc_cc_tip')) { localStorage.setItem('dc_cc_tip', '1'); toast('📜 Duvardaki Köy Defteri panosuna bak: kasabayı birlikte canlandırın!'); }
   // av görevleri
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }

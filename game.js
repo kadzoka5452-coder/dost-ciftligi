@@ -154,6 +154,7 @@ const FISH = {
 FISH.river.push(['f_turna', 12], ['f_yayin', 6], ['f_somon', 8]);
 FISH.lake.push(['f_istavrit', 18], ['f_cipura', 14], ['f_lufer', 10], ['f_kalkan', 5], ['f_mersin', 1.5]);
 RECIPES.push({ id: 'ok', out: 10, need: { wood: 2, stone: 1 } });
+lifeRecipes();
 
 // ---------- Yardımcılar ----------
 const $ = id => document.getElementById(id);
@@ -308,6 +309,7 @@ function performAction(pid, a) {
       if (!it.place) break;
       if (!freeSpot()) { r.msg = 'Buraya konamaz (çiftlikte boş bir yer seç)'; break; }
       objs[key] = it.place === 'p_chest' ? { k: 'p_chest', items: new Array(24).fill(null) } : { k: it.place };
+      if (MACHINES[it.place]) machinePlaced(objs[key]);
       add(a.item, -1); r.ok = true; break;
     }
     case 'chest': {
@@ -365,6 +367,8 @@ function performAction(pid, a) {
     case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'; r.ok = true; } break; }
     case 'talk': case 'gift': npcAction(pid, a, r); break;
     case 'hunt': case 'sell': huntAction(pid, a, r); break;
+    case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
+    case 'donate': ccAction(pid, a, r); break;
     case 'mineEnter': {
       const n = a.n | 0; if (n < 1 || n > MINE_MAX) break;
       W.mineDay = W.mineDay || {}; if (W.mineDay[n] !== W.day) genMineFloor(n);
@@ -414,6 +418,7 @@ function performAction(pid, a) {
   }
   function pickUpPlaced() {
     if (o.k === 'p_chest' && o.items.some(Boolean)) { r.msg = 'Önce sandığı boşalt'; return; }
+    if (MACHINES[o.k] && o.out && !MACHINES[o.k].auto) { r.msg = 'Önce makinedeki ürün bitsin ve onu al'; return; }
     delete objs[key]; add('c_' + o.k.slice(2), 1); r.ok = true;
   }
   if (r.ok) dirty = true;
@@ -435,7 +440,7 @@ function moveFurniture(from, to) {
 function hostNewDay() {
   const passOut = W.time >= DAY_END ? [me, ...Object.values(others)].filter(p => !p.sleep).map(p => p.id) : [];
   for (const [key, s] of Object.entries(W.soil)) {
-    if (s.c && s.w && !s.c.dead) { s.c.g++; if (s.f && Math.random() < .4) s.c.g++; }
+    if (s.c && s.w && !s.c.dead) { s.c.g++; if (s.f && Math.random() < .4) s.c.g++; if (unlocked('tarla') && Math.random() < .2) s.c.g++; }
     if (!s.c && !s.w && !s.f && Math.random() < .12) delete W.soil[key];
     s.w = 0;
   }
@@ -456,6 +461,7 @@ function hostNewDay() {
     const A = ANIMALS[an.k] || ANIMALS.chicken;
     if (A.home === 'pet') { an.fed = 0; continue; }
     if (!an.fed && W.built && W.built.silo && W.silo > 0) { W.silo--; an.fed = 1; }
+    if (!an.fed && unlocked('hayvan')) an.fed = 1;
     if (an.fed && (an.c = (an.c || 0) + 1) >= A.every) { an.c = 0; W.drops.push({ id: W.nid++, map: 'farm', x: an.x + (Math.random() - .5) * .6, y: an.y + .4, item: A.prod, n: 1 }); }
     an.fed = 0;
   }
@@ -782,7 +788,7 @@ function toolTiles(f, lv) {
 function swing(cb) { me.sw = TOOL_DUR; setTimeout(cb, 170); }
 function eat(id) {
   const it = IT[id]; if (energy >= ENERGYMAX && me.hp >= HPMAX) return toast('Karnın tok 😊');
-  energy = Math.min(ENERGYMAX, energy + it.food); me.hp = Math.min(HPMAX, me.hp + (it.heal || Math.round(it.food / 2))); invRemove(id, 1); sfx('eat'); buildHotbar(); saveInv(); toast(`😋 ${it.n} ${it.e === '☕' || it.e === '🍺' || it.e === '🥛' || it.e === '🍋' || id === 'iksir' ? 'içtin' : 'yedin'} (+${it.heal ? it.heal + ' can' : it.food + ' enerji'})`); drinkFx(id);
+  energy = Math.min(ENERGYMAX, energy + Math.round(it.food * (unlocked('mutfak') ? 1.25 : 1))); me.hp = Math.min(HPMAX, me.hp + (it.heal || Math.round(it.food / 2))); invRemove(id, 1); sfx('eat'); buildHotbar(); saveInv(); toast(`😋 ${it.n} ${it.e === '☕' || it.e === '🍺' || it.e === '🥛' || it.e === '🍋' || id === 'iksir' ? 'içtin' : 'yedin'} (+${it.heal ? it.heal + ' can' : it.food + ' enerji'})`); drinkFx(id);
 }
 function ctxAction() {
   if (me.faint) return { e: '😵', fn: () => { } };
@@ -797,6 +803,7 @@ function ctxAction() {
   if (ak === 'shop') return { e: '🛒', fn: () => { if (shopOpen()) openShop(); else toast(W.time < 540 || W.time >= 1020 ? 'Dükkan kapalı (09:00 – 17:00)' : 'Fatma Teyze tezgahta değil'); } };
   if (ak === 'build') return { e: '🔨', fn: () => { if (builderOpen() || W.build) openBuild(); else toast(W.time < 540 || W.time >= 1020 ? 'Atölye kapalı (09:00 – 17:00)' : 'Usta Ahmet tezgahta değil'); } };
   if (ak === 'cook') return { e: '🍳', fn: openCook };
+  if (ak === 'bundles') return { e: '📜', fn: openCC };
   if (ak === 'elevator') return { e: '🛗', fn: openElevator };
   if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
   if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
@@ -811,6 +818,7 @@ function ctxAction() {
     if (fa) return { e: '🛋️', fn: () => toast('Mobilyayı taşımak için üstteki 🛋️ Düzenle tuşunu aç') };
   }
   if (it && it.furn) return { e: '📍', fn: () => toast('Mobilyaları evinin içine yerleştirebilirsin') };
+  if (o && MACHINES[o.k] && id !== 'axe' && id !== 'pick') return machineCtx(o, f, id);
   if (o && o.k === 'p_chest' && id !== 'axe' && id !== 'pick') return { e: '🗃️', fn: () => openChest(key) };
   if (o && o.k === 'forage') return { e: '🤲', fn: () => act({ k: 'forage', x: f.x, y: f.y }) };
   const np = npcAt(f);
@@ -960,7 +968,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------

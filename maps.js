@@ -89,7 +89,7 @@ function buildMaps() {
   addProp(m, 'counter', 2, 5, { fw: 7 }); addAct(m, 2, 5, 8, 5, 'shop'); addProp(m, 'shelf', 1, 2); addProp(m, 'shelf', 4, 2); addProp(m, 'shelf', 7, 2); addProp(m, 'bed', 12, 3); addProp(m, 'plant', 12, 7); addProp(m, 'barrel', 1, 8); addProp(m, 'crate', 2, 8);
   dec(m, [['sacks', 9, 2], ['basket', 10, 2], ['books', 11, 2], ['crates', 1, 4], ['vase', 11, 7], ['broom', 12, 8]]); m.wd = [['w_clock', 10], ['w_cal', 11]];
   m = room('in_hall', 12, 9, { name: 'Muhtarlık', wallCol: '#d9cbe8', wallSt: 'diamond', floorSt: 'herring', exit: 6, to: 'town', out: [24, 11], seed: 13, rugs: [[3, 5, 8, 7, '#3d5a8a']], wins: [5] });
-  addProp(m, 'desk', 4, 4); addProp(m, 'bookshelf', 1, 2); addProp(m, 'bookshelf', 8, 2); addProp(m, 'bed', 10, 6); addProp(m, 'plant', 1, 6);
+  addProp(m, 'desk', 4, 4); addProp(m, 'ccboard', 5, 2); addAct(m, 5, 2, 6, 2, 'bundles'); addProp(m, 'bookshelf', 1, 2); addProp(m, 'bookshelf', 8, 2); addProp(m, 'bed', 10, 6); addProp(m, 'plant', 1, 6);
   dec(m, [['globe', 3, 2], ['vase', 7, 2], ['coatrack', 10, 2], ['candles', 10, 3], ['trunk', 1, 4], ['books', 10, 7]]); m.wd = [['w_map', 3], ['w_clock', 7], ['w_frame', 10]];
   m = room('in_blue', 16, 10, { name: 'Yılmaz Evi', wallCol: '#cfe0f2', wallSt: 'flower', floorSt: 'herring', exit: 8, to: 'town', out: [48, 18], seed: 14, rugs: [[6, 5, 11, 8, '#d9534f']], wins: [4, 12], fz: [[8, 2, 12, 3, 'tile']] });
   addProp(m, 'bed2', 1, 3); addProp(m, 'bed', 5, 3); addProp(m, 'bed', 14, 3); addProp(m, 'stove', 9, 2); addProp(m, 'table', 8, 6); addProp(m, 'sofa', 12, 7); addProp(m, 'plant', 1, 7);

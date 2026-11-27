@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -577,6 +577,7 @@ function render(dt) {
     else if (o.k === 'ladder') ents.push({ y: y + .05, f: () => { g.drawImage(SPR.mladder, X, Y); if (Math.floor(now / 400) % 2) { g.fillStyle = '#ffe08a'; g.fillRect(X + 7, Y - 4, 2, 2); } } });
     else if (o.k === 'mchest') ents.push({ y: y + .8, f: () => { g.drawImage(SPR.mchest, X, Y + 2); if (Math.floor(now / 300) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y, 1, 3); g.fillRect(X + 11, Y + 1, 3, 1); } } });
     else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 5, 1.5, 0, 0, 7); g.fill(); g.drawImage(ic, X, Y); } }); }
+    else if (MACHINES[o.k]) ents.push({ y: y + .8, f: () => drawMachine(g, o, X, Y, now) });
     else if (o.k.startsWith('p_')) { const ic = ICON['c_' + o.k.slice(2)]; ents.push({ y: y + .8, f: () => { if (o.k === 'p_fence') { g.fillStyle = OUTC; g.fillRect(X, Y + 4, T, 4); g.fillRect(X, Y + 9, T, 4); g.fillStyle = '#b07a42'; g.fillRect(X, Y + 5, T, 2); g.fillRect(X, Y + 10, T, 2); g.fillStyle = OUTC; g.fillRect(X + 5, Y, 6, 15); g.fillStyle = '#9c6634'; g.fillRect(X + 6, Y + 1, 4, 13); } else g.drawImage(ic, X, Y - (o.k === 'p_torch' || o.k === 'p_scarecrow' ? 4 : 0)); } }); }
     else { const sp = o.k === 'ore' ? SPR.ore[o.o] : SPR[o.k]; ents.push({ y: y + .8, f: () => { g.drawImage(sp, X + Math.round(sh), Y); if (o.mx && o.hp < o.mx && (o.k === 'rock' || o.k === 'ore')) { const fr = 1 - o.hp / o.mx; g.strokeStyle = '#2a2a2a'; g.lineWidth = .8; g.beginPath(); g.moveTo(X + 8, Y + 5); g.lineTo(X + 6, Y + 9); g.lineTo(X + 9, Y + 12); if (fr > .4) { g.moveTo(X + 6, Y + 9); g.lineTo(X + 3, Y + 10); g.moveTo(X + 9, Y + 8); g.lineTo(X + 12, Y + 7); g.lineTo(X + 13, Y + 10); } if (fr > .7) { g.moveTo(X + 9, Y + 12); g.lineTo(X + 12, Y + 14); g.moveTo(X + 4, Y + 7); g.lineTo(X + 5, Y + 4); } g.stroke(); } } }); }
   }

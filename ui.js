@@ -149,7 +149,7 @@ function drawMini() {
   g.fillStyle = '#000a'; g.fillRect(0, H2 - 14, W2, 14); g.fillStyle = '#fff'; g.font = '11px ' + PFONT; g.textAlign = 'center'; g.fillText(m.name, W2 / 2, H2 - 3);
 }
 function openWorldMap() {
-  $('worldMap').classList.remove('hidden');
+  $('worldMap').classList.remove('hidden'); addTravelButtons();
   const c = $('wmCanvas'), g = c.getContext('2d');
   const minX = -4, minY = -11, maxX = 117, maxY = 129, S = 6;
   c.width = (maxX - minX) * S; c.height = (maxY - minY) * S;

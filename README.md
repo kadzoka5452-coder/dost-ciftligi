@@ -245,3 +245,7 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - Evler oda oda: mutfak, oturma odası, yatak odası, banyo (büyük evde çalışma/çocuk odası).
 - Han: Türk kahvesi (hız), bira (yalpalama), ayran, salep, limonata, tost, lahmacun.
 - Maden girişinde Savaşçı Bahattin: günlük av görevleri, ganimet alım-satımı, iksir ve silah satışı.
+
+## Köy Defteri ve zanaat (v25)
+- Zanaat makineleri (Üretim sekmesinden yapılır, çiftliğe konur): Kavanoz (reçel/turşu), Fıçı (meyve-sebze suyu), Peynir Makinesi, Mayonez Makinesi, Dokuma Tezgahı (kumaş), Eritme Fırını (külçe), Arı Kovanı (bal).
+- Muhtarlıktaki Köy Defteri: 5 oda, 16 paket. Her paket ödül verir, her oda kasabaya kalıcı bir nimet açar (bereketli toprak, otomatik yemlik, usta balıkçı, maden vagonu ile hızlı yolculuk, bereketli sofra). Hepsi bitince 10.000 altın.
