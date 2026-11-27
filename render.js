@@ -643,6 +643,7 @@ function render(dt) {
   const plist = [me, ...Object.values(others)].filter(p => p.map === m.id);
   for (const p of plist) {
     if (p.sleep) continue;
+    if (p === me) { const pm = pubMe(); me.tool = pm.tool; me.tlv = pm.tlv; me.cb = pm.cb; }
     const px = p === me ? p.x : p.rx, py = p === me ? p.y : p.ry;
     ents.push({ y: py, f: () => drawPlayer(g, p, px, py) });
   }
