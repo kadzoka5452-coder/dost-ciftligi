@@ -1,0 +1,221 @@
+﻿<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#2d5a27">
+<title>Dost Çiftliği</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=15">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hidden">
+  <button class="wood" id="menuBtn">☰</button>
+  <button class="wood" id="chatBtn">💬</button>
+  <button class="wood" id="emoteBtn">😊</button>
+  <div class="wood" id="room"></div>
+  <div class="wood" id="clockBox">
+    <div id="dayV">Pzt. 1</div>
+    <div id="timeV">06:00</div>
+    <div id="goldRow"><img id="coinImg" alt=""><span id="moneyV">0</span></div>
+  </div>
+  <div class="wood" id="energyBox"><div id="energy"><div id="energyFill"></div></div><b>E</b></div>
+  <div class="wood" id="hpBox"><div id="hp"><div id="hpFill"></div></div><b>❤</b></div>
+  <button class="wood" id="mapBtn">🗺️</button>
+  <canvas id="mini" class="wood" width="132" height="96"></canvas>
+</div>
+<div id="chatLog"></div>
+<div id="emoteMenu" class="hidden wood"></div>
+<div id="chatBar" class="hidden wood"><input id="chatIn" maxlength="80" placeholder="Mesajını yaz…" autocomplete="off"><button id="chatSend">Gönder</button></div>
+
+<div id="selName" class="hidden"></div>
+<div id="hotbar" class="hidden"></div>
+<button id="actBtn" class="hidden">✋</button>
+<div id="toast"></div>
+<div id="mapName" class="hidden"></div>
+<div id="dlg" class="hidden">
+  <canvas id="dlgPortrait" width="96" height="96"></canvas>
+  <div class="dlgBody">
+    <div class="dlgTop"><b id="dlgName"></b><span id="dlgHearts"></span></div>
+    <div id="dlgRole"></div>
+    <div id="dlgText"></div>
+    <div class="dlgHint">▼ dokun</div>
+  </div>
+</div>
+<button id="editBtn" class="hidden wood">🛋️ Düzenle</button>
+<div id="faintBox" class="hidden">😵 Bayıldın! Arkadaşının gelip seni kaldırmasını bekle… <button id="faintDoc" class="hidden">🩺 Doktoru çağır (150 💰)</button></div>
+<div id="sleepBox" class="hidden">💤 Uyuyorsun… Herkes uyuyunca yeni gün başlar. <button id="wakeBtn">Uyan</button></div>
+
+<!-- Ana menü -->
+<div id="menu" class="modal">
+  <div class="card">
+    <h1>🌻 Dost Çiftliği</h1>
+    <p class="sub">Arkadaşınla birlikte çiftlik kur, ek, biç, balık tut!</p>
+    <div class="who">
+      <canvas id="menuPrev" width="48" height="72"></canvas>
+      <div>
+        <label>Adın <input id="nameIn" maxlength="12" placeholder="Çiftçi"></label>
+        <button class="small" id="charBtn">✨ Karakterini tasarla</button>
+      </div>
+    </div>
+    <button class="big" id="hostBtn">🏡 Çiftliğimi Aç</button>
+    <button class="small" id="newBtn">🆕 Yeni çiftlik başlat</button>
+    <div class="row">
+      <input id="codeIn" maxlength="5" placeholder="ODA KODU" autocapitalize="characters">
+      <button class="big" id="joinBtn">🤝 Katıl</button>
+    </div>
+    <p id="menuMsg"></p>
+    <details>
+      <summary>Nasıl oynanır?</summary>
+      <ul>
+        <li>Sol tarafta parmağını kaydırarak yürü, sağ alttaki büyük tuşla etkileşim yap.</li>
+        <li>Alttaki çubuktan eşya seç. 🎒 ile envanteri ve 🔨 üretim menüsünü aç.</li>
+        <li>🪏 çapa ile toprağı sür, 🌱 tohum ek, 💧 her gün sula. Olgun ürünü 📦 kutuya koy: sabah para olur.</li>
+        <li>Kasabadaki dükkandan tohum ve hayvan al. Usta Ahmet'in atölyesinden kümes, ahır ve silo yaptır.</li>
+        <li>Çiftliğin kuzeyindeki ormanda mantar, böğürtlen, fındık ve kekik topla.</li>
+        <li>💬 ile arkadaşına mesaj yaz, 😊 ile otur, gül, yat, sarıl, dans et.</li>
+        <li>Akşam evindeki yatakta uyu. Gece 02:00'de gün kendiliğinden biter.</li>
+        <li>Bir kişi “Çiftliğimi Aç” der, ekrandaki oda kodunu arkadaşına verir; arkadaşı kodla katılır.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<!-- Karakter tasarımı -->
+<div id="creator" class="modal hidden">
+  <div class="card">
+    <h2 id="crTitle">✨ Karakterini Tasarla</h2>
+    <div class="crWrap">
+      <canvas id="crPrev" width="96" height="144"></canvas>
+      <div id="crRows"></div>
+    </div>
+    <button class="big" id="crOk">Tamam</button>
+  </div>
+</div>
+
+<!-- Envanter + Üretim -->
+<div id="invModal" class="modal hidden">
+  <div class="card wide">
+    <div class="tabs"><button id="tabInv" class="on">🎒 Envanter</button><button id="tabCraft">🔨 Üretim</button></div>
+    <div id="invPane">
+      <div id="invGrid" class="grid"></div>
+      <div class="invFoot"><div id="invInfo"></div><button id="trashBtn" class="small">🗑️ At</button></div>
+      <p class="hint">İlk satır alt çubuğundur. Bir eşyaya dokun, sonra başka bir kareye dokunarak yer değiştir.</p>
+    </div>
+    <div id="craftPane" class="hidden"><div id="craftList"></div></div>
+    <button class="big" id="invClose">Kapat</button>
+  </div>
+</div>
+
+<!-- Dükkan -->
+<div id="shop" class="modal hidden">
+  <div class="card">
+    <h2>🛒 Köy Dükkanı <span class="money">💰 <span id="shopMoney">0</span></span></h2>
+    <div id="shopList"></div>
+    <button class="big" id="shopClose">Kapat</button>
+  </div>
+</div>
+
+<!-- İnşaat -->
+<div id="buildModal" class="modal hidden">
+  <div class="card">
+    <h2>🔨 Usta Ahmet'in Atölyesi</h2>
+    <div class="tabs"><button id="bTabB" class="on">🏗️ Yapılar</button><button id="bTabF">🛋️ Mobilya</button></div>
+    <p id="buildNote" class="hint"></p>
+    <div id="buildList"></div>
+    <button class="big" id="buildClose">Kapat</button>
+  </div>
+</div>
+
+<!-- Demirci -->
+<div id="smithModal" class="modal hidden">
+  <div class="card">
+    <h2>⚒️ Demirci Zeynep <span class="money">💰 <span id="smithMoney"></span></span></h2>
+    <p class="hint">Aletleri buradan al ve geliştir: Temel → Bakır → Demir → Ametist.</p>
+    <div id="smithList"></div>
+    <button class="big" id="smithClose">Kapat</button>
+  </div>
+</div>
+<!-- Han -->
+<div id="innModal" class="modal hidden">
+  <div class="card">
+    <h2>🍲 Hancı Kemal</h2>
+    <p class="hint">Yemekler enerjini yeniler. Çantandan seçip tuşa basarak ye.</p>
+    <div id="innList"></div>
+    <button class="big" id="innClose">Kapat</button>
+  </div>
+</div>
+
+<!-- Yemek -->
+<div id="cookModal" class="modal hidden">
+  <div class="card">
+    <h2>🍳 Mutfak</h2>
+    <p class="hint">Malzemelerin varsa pişir. Yemekler enerji ve can verir, satınca da iyi para eder.</p>
+    <div id="cookList"></div>
+    <button class="big" id="cookClose">Kapat</button>
+  </div>
+</div>
+<!-- Asansör -->
+<div id="liftModal" class="modal hidden">
+  <div class="card">
+    <h2>🛗 Maden Asansörü</h2>
+    <p id="liftNote" class="hint"></p>
+    <div id="liftList"></div>
+    <button class="big" id="liftClose">Kapat</button>
+  </div>
+</div>
+<!-- Dünya haritası -->
+<div id="worldMap" class="modal hidden">
+  <div class="card wide">
+    <h2>🗺️ Harita</h2>
+    <div class="wmWrap"><canvas id="wmCanvas"></canvas></div>
+    <p id="wmInfo" class="hint"></p>
+    <button class="big" id="wmClose">Kapat</button>
+  </div>
+</div>
+
+<!-- Sandık -->
+<div id="chestModal" class="modal hidden">
+  <div class="card wide">
+    <h2>🗃️ Sandık</h2>
+    <div id="chestGrid" class="grid"></div>
+    <p class="hint">Sandıktaki eşyaya dokun: çantana alırsın. Çantandaki eşyaya dokun: sandığa koyarsın.</p>
+    <h3>🎒 Çantan</h3>
+    <div id="chestInvGrid" class="grid"></div>
+    <button class="big" id="chestClose">Kapat</button>
+  </div>
+</div>
+
+<!-- Duraklatma -->
+<div id="pause" class="modal hidden">
+  <div class="card">
+    <h2>☰ Menü</h2>
+    <p id="pauseRoom"></p>
+    <h3>💞 Köylüler</h3>
+    <div id="friends"></div>
+    <button class="big" id="shareBtn">📤 Oda kodunu paylaş</button>
+    <button class="big" id="resumeBtn">▶️ Devam et</button>
+    <button class="small" id="quitBtn">🏠 Ana menüye dön (kaydedilir)</button>
+  </div>
+</div>
+
+<div id="dayScreen" class="modal hidden"><div class="card center" id="dayText"></div></div>
+
+<script src="sprites.js?v=15"></script>
+<script src="animals.js?v=15"></script>
+<script src="items.js?v=15"></script>
+<script src="decor.js?v=15"></script>
+<script src="props.js?v=15"></script>
+<script src="maps.js?v=15"></script>
+<script src="render.js?v=15"></script>
+<script src="npc.js?v=15"></script>
+<script src="ui.js?v=15"></script>
+<script src="game.js?v=15"></script>
+</body>
+</html>

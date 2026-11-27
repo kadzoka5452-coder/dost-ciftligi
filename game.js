@@ -1,0 +1,909 @@
+'use strict';
+/* =========================================================
+   Dost Çiftliği — iki kişilik çevrimiçi çiftlik oyunu
+   Ev sahibi (host) dünyanın asıl kopyasını tutar; misafir
+   eylemlerini host'a gönderir, host sonucu herkese yayar.
+   ========================================================= */
+
+// ---------- Sabitler ----------
+const T = 16;
+const SAVE_W = 'dc_world_v2', SAVE_I = 'dc_inv_v2', SAVE_P = 'dc_prof_v1';
+const PEER_PREFIX = 'dostciftligi-v3-';
+const DIRS = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // aşağı, sol, sağ, yukarı
+const START = { map: 'farm', x: 27.5, y: 10.6 };
+const WAKE = { map: 'in_house', x: 8.5, y: 3.6 };
+const CANMAX = 30, ENERGYMAX = 100, DAY_END = 26 * 60;
+const INV_N = 36, HOT_N = 12, STACK = 99;
+
+const CROPS = {
+  carrot:  { n: 'Havuç',    days: 4,  col: '#f08a24', s: [0] },
+  potato:  { n: 'Patates',  days: 6,  col: '#c9a36b', s: [0] },
+  straw:   { n: 'Çilek',    days: 7,  col: '#e0303a', regrow: 3, s: [0] },
+  corn:    { n: 'Mısır',    days: 9,  col: '#f4d03f', regrow: 4, s: [1, 2] },
+  domates: { n: 'Domates',  days: 8,  col: '#e8402e', regrow: 3, s: [1] },
+  karpuz:  { n: 'Karpuz',   days: 11, col: '#3f9b4a', s: [1] },
+  pumpkin: { n: 'Balkabağı', days: 12, col: '#e67e22', s: [2] },
+  patlican:{ n: 'Patlıcan', days: 7,  col: '#6a3a8a', regrow: 4, s: [2] },
+  lahana:  { n: 'Lahana',   days: 9,  col: '#8ac860', s: [2] },
+};
+const SEASONS = [{ n: 'İlkbahar', e: '🌸' }, { n: 'Yaz', e: '🌻' }, { n: 'Sonbahar', e: '🍂' }, { n: 'Kış', e: '⛄' }];
+const SEASON_LEN = 28;
+const seasonOf = d => Math.floor((d - 1) / SEASON_LEN) % 4, seasonDay = d => (d - 1) % SEASON_LEN + 1, yearOf = d => Math.floor((d - 1) / (SEASON_LEN * 4)) + 1;
+const WEATHER = { sun: { n: 'Güneşli', e: '☀️' }, rain: { n: 'Yağmurlu', e: '🌧️' }, storm: { n: 'Fırtınalı', e: '⛈️' }, snow: { n: 'Karlı', e: '🌨️' }, wind: { n: 'Rüzgârlı', e: '🍃' } };
+function rollWeather(day) { const s = seasonOf(day), r = Math.random(); if (seasonDay(day) === 1) return 'sun'; if (s === 0) return r < .55 ? 'sun' : r < .72 ? 'wind' : r < .95 ? 'rain' : 'storm'; if (s === 1) return r < .65 ? 'sun' : r < .83 ? 'rain' : 'storm'; if (s === 2) return r < .45 ? 'sun' : r < .7 ? 'wind' : 'rain'; return r < .5 ? 'sun' : 'snow'; }
+const isWet = () => !!W && (W.weather === 'rain' || W.weather === 'storm');
+const badWeather = () => !!W && (W.weather === 'rain' || W.weather === 'storm' || W.weather === 'snow');
+const TOOLS = ['hoe', 'can', 'scythe', 'pick', 'axe', 'rod'];
+const IT = {
+  hoe:    { n: 'Çapa', e: '🪏', tool: 1, d: 'Çimi sürer, toprağı ekime hazırlar.' },
+  can:    { n: 'Sulama Kovası', e: '💧', tool: 1, price: 200, d: 'Sürülmüş toprağı sular. Sudan doldurulur.' },
+  scythe: { n: 'Tırpan', e: '✂️', tool: 1, price: 120, d: 'Uzun otu biçer, saman verir.' },
+  pick:   { n: 'Kazma', e: '⛏️', tool: 1, price: 300, d: 'Taş ve maden kırar.' },
+  axe:    { n: 'Balta', e: '🪓', tool: 1, d: 'Ağaç ve dal keser.' },
+  rod:    { n: 'Olta', e: '🎣', tool: 1, price: 350, d: 'Suya bakarak at, ünlem çıkınca çek.' },
+  s_carrot:  { n: 'Havuç Tohumu', e: '🥕', seed: 'carrot', price: 20 },
+  s_potato:  { n: 'Patates Tohumu', e: '🥔', seed: 'potato', price: 45 },
+  s_straw:   { n: 'Çilek Tohumu', e: '🍓', seed: 'straw', price: 90 },
+  s_corn:    { n: 'Mısır Tohumu', e: '🌽', seed: 'corn', price: 120 },
+  s_pumpkin: { n: 'Balkabağı Tohumu', e: '🎃', seed: 'pumpkin', price: 160 },
+  s_domates: { n: 'Domates Tohumu', e: '🍅', seed: 'domates', price: 60 },
+  s_karpuz: { n: 'Karpuz Tohumu', e: '🍉', seed: 'karpuz', price: 110 },
+  s_patlican: { n: 'Patlıcan Tohumu', e: '🍆', seed: 'patlican', price: 70 },
+  s_lahana: { n: 'Lahana Tohumu', e: '🥬', seed: 'lahana', price: 80 },
+  carrot:  { n: 'Havuç', e: '🥕', sell: 38, food: 12 },
+  potato:  { n: 'Patates', e: '🥔', sell: 85 },
+  straw:   { n: 'Çilek', e: '🍓', sell: 65, food: 15 },
+  corn:    { n: 'Mısır', e: '🌽', sell: 80 },
+  pumpkin: { n: 'Balkabağı', e: '🎃', sell: 380 },
+  domates: { n: 'Domates', e: '🍅', sell: 55, food: 12 },
+  karpuz:  { n: 'Karpuz', e: '🍉', sell: 320, food: 30 },
+  patlican:{ n: 'Patlıcan', e: '🍆', sell: 75 },
+  lahana:  { n: 'Lahana', e: '🥬', sell: 210 },
+  kardelen:{ n: 'Kardelen', e: '🌼', sell: 55, d: 'Karın altından çıkan narin bir çiçek. Kışın ormanda.' },
+  kok:     { n: 'Kış Kökü', e: '🥔', sell: 60, food: 15, d: 'Kışın ormanda topraktan çıkar. Yenebilir.' },
+  hay:   { n: 'Saman', e: '🌾', sell: 3, price: 20 },
+  wood:  { n: 'Odun', e: '🪵', sell: 3 },
+  stone: { n: 'Taş', e: '🪨', sell: 2 },
+  copper:{ n: 'Bakır', e: '🟠', sell: 18 },
+  iron:  { n: 'Demir', e: '⚪', sell: 35 },
+  gem:   { n: 'Ametist', e: '💎', sell: 150 },
+  egg:   { n: 'Yumurta', e: '🥚', sell: 55, food: 14 },
+  milk:  { n: 'Süt', e: '🥛', sell: 130, food: 25 },
+  f_hamsi:  { n: 'Hamsi', e: '🐟', sell: 25 },
+  f_sazan:  { n: 'Sazan', e: '🐟', sell: 45 },
+  f_levrek: { n: 'Levrek', e: '🐠', sell: 75 },
+  f_alabalik: { n: 'Alabalık', e: '🐠', sell: 100 },
+  f_balon:  { n: 'Balon Balığı', e: '🐡', sell: 220 },
+  f_ahtapot:{ n: 'Ahtapot', e: '🐙', sell: 400 },
+  duckegg: { n: 'Ördek Yumurtası', e: '🥚', sell: 95 },
+  rfur:    { n: 'Tavşan Yünü', e: '🐇', sell: 260 },
+  gmilk:   { n: 'Keçi Sütü', e: '🥛', sell: 230 },
+  wool:    { n: 'Yün', e: '🧶', sell: 340 },
+  mushroom:{ n: 'Mantar', e: '🍄', sell: 45, d: 'Ormanda kendiliğinden yetişir.' },
+  berry:   { n: 'Böğürtlen', e: '🫐', sell: 25, food: 8, d: 'Ormanda çalılardan toplanır. Yenebilir.' },
+  hazel:   { n: 'Fındık', e: '🌰', sell: 35, food: 10, d: 'Ormanda yere düşer. Yenebilir.' },
+  herb:    { n: 'Kekik', e: '🌿', sell: 30, d: 'Şifalı bir ot. Ormanda bulunur.' },
+  morel:   { n: 'Kuzugöbeği', e: '🍄', sell: 140, d: 'Nadir ve değerli bir mantar.' },
+  cay:   { n: 'Çay', e: '🍵', food: 20, price: 25, d: 'Sıcacık çay. +20 enerji.' },
+  corba: { n: 'Mercimek Çorbası', e: '🥣', food: 50, price: 80, d: 'Gül\'ün çorbası. +50 enerji.' },
+  borek: { n: 'Börek', e: '🥧', food: 60, price: 100, d: 'Çıtır börek. +60 enerji.' },
+  kofte: { n: 'Köfte', e: '🍖', food: 90, price: 160, d: 'Hanın meşhur köftesi. +90 enerji.' },
+  chicken: { n: 'Tavuk', e: '🐔', price: 500, animal: 'chicken' },
+  duck:    { n: 'Ördek', e: '🦆', price: 900, animal: 'duck' },
+  rabbit:  { n: 'Tavşan', e: '🐇', price: 1600, animal: 'rabbit' },
+  cow:     { n: 'İnek', e: '🐄', price: 1200, animal: 'cow' },
+  goat:    { n: 'Keçi', e: '🐐', price: 1800, animal: 'goat' },
+  sheep:   { n: 'Koyun', e: '🐑', price: 2400, animal: 'sheep' },
+  cat:     { n: 'Kedi', e: '🐈', price: 300, animal: 'cat' },
+  dog:     { n: 'Köpek', e: '🐕', price: 300, animal: 'dog' },
+  c_fence:      { n: 'Çit', e: '🪵', place: 'p_fence', d: 'Çiftliğe yerleştirilir. Baltayla geri alınır.' },
+  c_chest:      { n: 'Sandık', e: '📦', place: 'p_chest', d: '24 eşya saklar. Çiftliğe koy, önüne gelip aç.' },
+  c_torch:      { n: 'Fener', e: '🏮', place: 'p_torch', d: 'Geceleri etrafını aydınlatır.' },
+  c_scarecrow:  { n: 'Korkuluk', e: '🎃', place: 'p_scarecrow', d: 'Tarlana şirin bir bekçi.' },
+  c_sprinkler:  { n: 'Fıskiye', e: '💦', place: 'p_sprinkler', d: 'Her sabah 4 komşu toprağı kendiliğinden sular.' },
+  c_sprinkler2: { n: 'Kaliteli Fıskiye', e: '💦', place: 'p_sprinkler2', d: 'Her sabah etrafındaki 8 toprağı sular.' },
+  fert:         { n: 'Gübre', e: '🟤', d: 'Sürülmüş toprağa ser: ürün daha hızlı büyür.' },
+};
+for (const [k, f] of Object.entries(FURN)) IT[k] = { n: f.n, e: '🪑', furn: 1, price: f.price, d: f.wall ? 'Duvar süsü. Evinin duvarına as.' : f.rug ? 'Halı (2×2). Evinin zeminine ser.' : f.sit ? 'Üzerine oturulabilir.' : 'Ev mobilyası.' };
+for (const [k, d] of Object.entries(DISHES)) IT[k] = { n: d.n, e: '🍽️', food: d.food, sell: d.sell, dish: 1, d: `Ev yemeği. +${d.food} enerji, +${Math.round(d.food / 2)} can.` };
+Object.assign(IT, {
+  sword: { n: 'Kılıç', e: '🗡️', tool: 1, price: 250, d: 'Madendeki canavarlara karşı. Seçip tuşa basınca savurursun.' },
+  jel: { n: 'Balçık Jeli', e: '🟢', sell: 15, d: 'Balçıklardan düşer.' }, kanat: { n: 'Yarasa Kanadı', e: '🦇', sell: 30, d: 'Yarasalardan düşer.' },
+  kabuk: { n: 'Yengeç Kabuğu', e: '🦀', sell: 60, d: 'Taş yengeçlerinden düşer.' }, gold: { n: 'Altın', e: '🟡', sell: 70, d: 'Madenin derinlerinde bulunur.' },
+  elmas: { n: 'Elmas', e: '💎', sell: 750, d: 'Çok nadir! Madenin en derinlerinde.' },
+});
+const INN_LIST = ['cay', 'corba', 'borek', 'kofte'];
+const HPMAX = 100, MINE_MAX = 40;
+const TIERS = [{ n: 'Temel' }, { n: 'Bakır', mat: 'copper', q: 5, price: 500 }, { n: 'Demir', mat: 'iron', q: 5, price: 1500 }, { n: 'Ametist', mat: 'gem', q: 3, price: 4000 }];
+const CANCAP = [30, 50, 80, 120];
+const HOUSE_UPG = { 1: { n: 'Ev Büyütme', price: 4000, need: { wood: 150 }, days: 3, info: 'Daha geniş bir ev: mutfak köşesi ve oturma alanı' }, 2: { n: 'İki Odalı Ev', price: 10000, need: { wood: 250, iron: 15 }, days: 4, info: 'Ayrı yatak odası olan büyük ev' } };
+const houseMap = () => ['in_house', 'in_house1', 'in_house2'][(W && W.houseLvl) || 0];
+const SHOP_LIST = ['s_carrot', 's_potato', 's_straw', 's_corn', 's_domates', 's_karpuz', 's_pumpkin', 's_patlican', 's_lahana', 'hay', 'chicken', 'duck', 'rabbit', 'cow', 'goat', 'sheep', 'cat', 'dog'];
+const ANIMALS = {
+  chicken: { home: 'coop', prod: 'egg', every: 1, sp: 1.1 }, duck: { home: 'coop', prod: 'duckegg', every: 1, sp: 1 }, rabbit: { home: 'coop', prod: 'rfur', every: 2, sp: 1.4 },
+  cow: { home: 'barn', prod: 'milk', every: 1, sp: .7 }, goat: { home: 'barn', prod: 'gmilk', every: 2, sp: .9 }, sheep: { home: 'barn', prod: 'wool', every: 3, sp: .7 },
+  cat: { home: 'pet', sp: 1.3 }, dog: { home: 'pet', sp: 1.6 },
+};
+const CAP = { coop: 8, barn: 6 };
+const FORAGE = [['mushroom', 30], ['berry', 30], ['hazel', 20], ['herb', 18], ['morel', 4]];
+const FORAGE_S = [[['herb', 30], ['mushroom', 15], ['morel', 10], ['berry', 6]], [['berry', 35], ['herb', 25], ['mushroom', 10]], [['mushroom', 35], ['hazel', 30], ['berry', 15], ['morel', 4]], [['kok', 40], ['kardelen', 30], ['hazel', 10]]];
+const RECIPES = [
+  { id: 'c_fence', out: 5, need: { wood: 5 } },
+  { id: 'c_chest', out: 1, need: { wood: 40 } },
+  { id: 'c_torch', out: 1, need: { wood: 5, copper: 1 } },
+  { id: 'c_scarecrow', out: 1, need: { wood: 15, hay: 5 } },
+  { id: 'fert', out: 5, need: { hay: 5, stone: 3 } },
+  { id: 'c_sprinkler', out: 1, need: { copper: 3, iron: 1 } },
+  { id: 'c_sprinkler2', out: 1, need: { iron: 3, gem: 1 } },
+];
+const FISH = {
+  river: [['f_hamsi', 40], ['f_sazan', 35], ['f_alabalik', 20], ['f_levrek', 5]],
+  lake: [['f_hamsi', 20], ['f_sazan', 25], ['f_levrek', 25], ['f_alabalik', 15], ['f_balon', 10], ['f_ahtapot', 5]],
+};
+
+// ---------- Yardımcılar ----------
+const $ = id => document.getElementById(id);
+const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const inRect = (r, x, y) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1;
+const K = (x, y) => x + ',' + y;
+function mulberry(seed) { return () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function randCode() { const a = 'ACDEFHJKLMNPRTUVYZ234679'; let s = ''; for (let i = 0; i < 5; i++) s += a[ri(0, a.length - 1)]; return s; }
+function fmtTime(m) { const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60 / 10) * 10; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
+let toastTimer = 0;
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1900); }
+function vibrate(ms) { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+
+// ---------- Dünya ----------
+let W = null, dirty = false;
+const O = map => W.objs[map] || (W.objs[map] = {});
+function plotSolid(x, y) { if (!W) return false; for (const [k, p] of Object.entries(PLOTS)) if ((W.built && W.built[k] || (W.build && W.build.b === k)) && inPlot(p, x, y)) return true; return false; }
+function nearPlot(x, y) { return Object.values(PLOTS).some(p => x >= p.x - 1 && x <= p.x + p.w && y >= p.y - p.h && y <= p.y + 1); }
+function newWorld() {
+  const w = { v: 2, day: 1, time: 360, money: 500, bin: 0, soil: {}, objs: { farm: {}, mine: {}, forest: {} }, animals: [], drops: [], nid: 1, code: randCode(), built: {}, build: null, silo: 0 };
+  const prev = W; W = w; genFarmObjs(); refillMine(); genForest(); initHouse(); W = prev;
+  return w;
+}
+function nearOpen(m, x, y) {
+  for (const [dx, dy] of [[0, 0], ...DIRS]) { const t = tget(m, x + dx, y + dy); if (t === TT.D || t === TT.C || t === TT.BR || m.warps[K(x + dx, y + dy)] || m.acts[K(x + dx, y + dy)]) return true; }
+  return false;
+}
+function farmFree(x, y) {
+  const m = MAPS.farm;
+  return tget(m, x, y) === TT.G && !mapSolid(m, x, y) && !O('farm')[K(x, y)] && !W.soil[K(x, y)] && !inRect(m.pen, x, y) && !nearOpen(m, x, y) && !nearPlot(x, y) && !(x >= 19 && x <= 36 && y <= 14);
+}
+function genFarmObjs() {
+  const m = MAPS.farm, o = O('farm'); let n = 0, g = 0;
+  while (n < 40 && g++ < 8000) { const x = ri(2, 53), y = ri(3, 41); if (!farmFree(x, y) || inRect(m.field, x, y)) continue; o[K(x, y)] = { k: 'tree', hp: 3 }; n++; }
+  n = 0; while (n < 60 && g++ < 16000) { const x = ri(2, 53), y = ri(3, 41); if (!farmFree(x, y)) continue; o[K(x, y)] = { k: 'grass' }; n++; }
+  n = 0; while (n < 34 && g++ < 24000) { const f = m.field, x = ri(f.x0, f.x1), y = ri(f.y0, f.y1); if (!farmFree(x, y)) continue; o[K(x, y)] = Math.random() < .55 ? { k: 'pebble', hp: 1 } : { k: 'twig', hp: 1 }; n++; }
+}
+function refillMine() {
+  const m = MAPS.mine, o = O('mine'), a = m.area;
+  let cnt = Object.values(o).filter(q => q.k === 'rock' || q.k === 'ore').length, g = 0;
+  while (cnt < 42 && g++ < 3000) {
+    const x = ri(a.x0, a.x1), y = ri(a.y0, a.y1);
+    if (o[K(x, y)] || mapSolid(m, x, y) || (x >= 12 && x <= 17 && y >= 15) || (Math.abs(x - 14) <= 1 && Math.abs(y - 5) <= 1)) continue;
+    const r = Math.random();
+    o[K(x, y)] = r < .55 ? { k: 'rock', hp: 2 } : { k: 'ore', hp: 3, o: r < .8 ? 'copper' : r < .95 ? 'iron' : 'gem' };
+    cnt++;
+  }
+}
+function initHouse() {
+  W.houseLvl = W.houseLvl || 0; W.rugs = W.rugs || {};
+  if (!W.houseInit) { W.houseInit = 1; W.objs.in_house = { '3,5': { k: 'f_table', fw: 2 }, '10,6': { k: 'f_plant', fw: 1 }, '10,2': { k: 'f_wardrobe', fw: 1 }, '7,5': { k: 'f_chair', fw: 1 } }; W.rugs.in_house = { '4,4': { k: 'f_rug' } }; }
+}
+function refillTrees(mapId, target, area) {
+  const m = MAPS[mapId], o = O(mapId);
+  let cnt = Object.values(o).filter(q => q.k === 'tree' || q.k === 'stump').length, g = 0;
+  for (const q of Object.values(o)) if (q.k === 'stump') { q.k = 'tree'; q.hp = 3; delete q.d; }
+  while (cnt < target && g++ < 3000) {
+    const x = area ? ri(area.x0, area.x1) : ri(3, m.w - 4), y = area ? ri(area.y0, area.y1) : ri(3, m.h - 4);
+    if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || nearOpen(m, x, y) || (mapId === 'farm' && (W.soil[K(x, y)] || nearPlot(x, y)))) continue;
+    if (Object.values(W.npcs || {}).some(s => s.map === mapId && Math.floor(s.x) === x && Math.floor(s.y) === y)) continue;
+    o[K(x, y)] = { k: 'tree', hp: 3 }; cnt++;
+  }
+}
+function genForest() {
+  const m = MAPS.forest, o = O('forest'); let n = 0, g = 0;
+  while (n < 30 && g++ < 5000) { const x = ri(3, 60), y = ri(3, 44); if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || nearOpen(m, x, y)) continue; o[K(x, y)] = { k: 'tree', hp: 3 }; n++; }
+  refillForest();
+}
+function refillForest(mapId = 'forest') {
+  const m = MAPS[mapId], o = O(mapId);
+  let cnt = Object.values(o).filter(q => q.k === 'forage').length, g = 0;
+  const FG = FORAGE_S[seasonOf(W.day || 1)], tot = FG.reduce((a, f) => a + f[1], 0);
+  while (cnt < 28 && g++ < 3000) {
+    const x = ri(3, 60), y = ri(3, 44);
+    if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || m.warps[K(x, y)]) continue;
+    let r = Math.random() * tot, item = FG[0][0]; for (const [f, w] of FG) { if ((r -= w) < 0) { item = f; break; } }
+    if (mapId === 'deepforest' && seasonOf(W.day || 1) !== 3 && Math.random() < .25) item = Math.random() < .5 ? 'morel' : 'mushroom';
+    o[K(x, y)] = { k: 'forage', item }; cnt++;
+  }
+}
+const cropReady = c => c.g >= CROPS[c.t].days;
+function roamOf(k) { const r = MAPS.farm.roam; return r[(ANIMALS[k] || ANIMALS.chicken).home] || r.coop; }
+function spawnAnimal(kind) { const p = roamOf(kind); W.animals.push({ id: W.nid++, k: kind, x: ri(p.x0, p.x1) + .5, y: ri(p.y0, p.y1) + .5, fed: 0, c: 0, dir: 1, wait: 1 }); }
+function playerById(pid) { return pid === 'host' ? me : others[pid]; }
+
+// ---- Host: eylem işleme ----
+function performAction(pid, a) {
+  const r = { give: {}, msg: null, ok: false };
+  const m = MAPS[a.map] || MAPS.farm, key = K(a.x, a.y), objs = O(m.id), o = objs[key];
+  const s = m.id === 'farm' ? W.soil[key] : null;
+  const add = (id, n) => { r.give[id] = (r.give[id] || 0) + n; };
+  if (a.tiles && (a.k === 'till' || a.k === 'water' || a.k === 'cut')) {
+    for (const [tx, ty] of a.tiles) { const sub = performAction(pid, { ...a, x: tx, y: ty, tiles: null }); for (const [id, n] of Object.entries(sub.give)) add(id, n); if (sub.ok) r.ok = true; else if (!r.msg && sub.msg) r.msg = sub.msg; }
+    if (r.ok) r.msg = null;
+    return r;
+  }
+  const freeSpot = () => m.id === 'farm' && (tget(m, a.x, a.y) === TT.G || tget(m, a.x, a.y) === TT.D) && !mapSolid(m, a.x, a.y) && !plotSolid(a.x, a.y) && !m.warps[key] && !m.acts[key] && !o && !s;
+  switch (a.k) {
+    case 'till':
+      if (m.id !== 'farm' || tget(m, a.x, a.y) !== TT.G || mapSolid(m, a.x, a.y) || inRect(m.pen, a.x, a.y) || Object.values(PLOTS).some(p => inPlot(p, a.x, a.y)) || m.warps[key] || m.acts[key]) { r.msg = 'Burası sürülemez'; break; }
+      if (o) { r.msg = o.k === 'grass' ? 'Önce otu biç ✂️' : 'Önce engeli temizle'; break; }
+      if (!s) { W.soil[key] = { w: isWet() ? 1 : 0, c: null }; r.ok = true; }
+      break;
+    case 'water': if (s) { s.w = 1; r.ok = true; } break;
+    case 'fert': if (s && !s.f) { s.f = 1; add('fert', -1); r.msg = 'Gübre serildi 🟤'; r.ok = true; } else if (s) r.msg = 'Burası zaten gübreli'; break;
+    case 'clearCrop': if (s && s.c && s.c.dead) { s.c = null; r.ok = true; } break;
+    case 'plant': if (s && !s.c && IT[a.seed] && IT[a.seed].seed && CROPS[IT[a.seed].seed].s.includes(seasonOf(W.day))) { s.c = { t: IT[a.seed].seed, g: 0 }; add(a.seed, -1); r.ok = true; } break;
+    case 'harvest':
+      if (s && s.c && cropReady(s.c)) { const cd = CROPS[s.c.t]; add(s.c.t, Math.random() < .15 ? 2 : 1); if (cd.regrow) s.c.g = cd.days - cd.regrow; else s.c = null; r.ok = true; }
+      break;
+    case 'forage': if (o && o.k === 'forage') { delete objs[key]; add(o.item, 1); r.ok = true; } break;
+    case 'cut':
+      if (o && o.k === 'grass') {
+        delete objs[key]; const n = Math.random() < .5 ? 2 : 1;
+        if (W.built && W.built.silo) { W.silo = Math.min(240, (W.silo || 0) + n); r.msg = `+${n} saman siloya 🌾 (silo: ${W.silo})`; } else add('hay', n);
+        r.ok = true;
+      }
+      break;
+    case 'mine':
+      if (o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble')) {
+        o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
+        if (o.hp <= 0) { delete objs[key]; add('stone', o.k === 'pebble' ? 1 : ri(1, 3)); if (o.k === 'ore') add(o.o, o.o === 'gem' || o.o === 'elmas' ? 1 : ri(1, 2)); else if (o.k === 'rock' && Math.random() < .05) add('gem', 1); if (m.mine) mineLadder(m, a.x, a.y, false); }
+      } else if (o && o.k.startsWith('p_')) pickUpPlaced(); else if (s && !s.c) { delete W.soil[key]; r.ok = true; }
+      break;
+    case 'chop':
+      if (o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig')) {
+        o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
+        if (o.hp <= 0) { if (o.k === 'tree') { objs[key] = { k: 'stump', hp: 2, d: 1 }; add('wood', ri(4, 6)); } else { delete objs[key]; add('wood', o.k === 'stump' ? 2 : 1); } }
+      } else if (o && o.k.startsWith('p_')) pickUpPlaced();
+      break;
+    case 'place': {
+      const it = IT[a.item]; if (!it) break;
+      if (it.furn) {
+        const f = FURN[a.item];
+        if (!m.house) { r.msg = 'Mobilyaları evinin içine yerleştirebilirsin'; break; }
+        const floor = (x, y) => tget(m, x, y) === TT.F && !mapSolid(m, x, y) && !m.warps[K(x, y)] && !m.acts[K(x, y)];
+        const objAt = (x, y) => objs[K(x, y)] || (objs[K(x - 1, y)] && objs[K(x - 1, y)].fw === 2);
+        if (f.wall) { if (a.y !== 1 || tget(m, a.x, a.y) !== TT.WALL || a.x < 1 || a.x > m.w - 2 || objs[key]) { r.msg = 'Tabloyu duvara bakarak as'; break; } objs[key] = { k: a.item, fw: 1 }; }
+        else if (f.rug) {
+          const rg = W.rugs[m.id] || (W.rugs[m.id] = {});
+          const cells = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([dx, dy]) => [a.x + dx, a.y + dy]);
+          if (!cells.every(([x, y]) => tget(m, x, y) === TT.F && !m.warps[K(x, y)]) || Object.keys(rg).some(k => { const [rx, ry] = k.split(',').map(Number); return Math.abs(rx - a.x) < 2 && Math.abs(ry - a.y) < 2; })) { r.msg = 'Halı için 2×2 boş zemin gerekli'; break; }
+          rg[key] = { k: a.item };
+        } else {
+          const cells = f.fw === 2 ? [[a.x, a.y], [a.x + 1, a.y]] : [[a.x, a.y]];
+          if (!cells.every(([x, y]) => floor(x, y) && !objAt(x, y) && !Object.values(W.npcs).some(s => s.map === m.id && Math.floor(s.x) === x && Math.floor(s.y) === y))) { r.msg = 'Buraya sığmıyor'; break; }
+          objs[key] = { k: a.item, fw: f.fw };
+        }
+        add(a.item, -1); r.ok = true; break;
+      }
+      if (!it.place) break;
+      if (!freeSpot()) { r.msg = 'Buraya konamaz (çiftlikte boş bir yer seç)'; break; }
+      objs[key] = it.place === 'p_chest' ? { k: 'p_chest', items: new Array(24).fill(null) } : { k: it.place };
+      add(a.item, -1); r.ok = true; break;
+    }
+    case 'chest': {
+      const c = objs[a.key]; if (!c || c.k !== 'p_chest') break;
+      if (a.op === 'take') { const st = c.items[a.slot]; if (st) { c.items[a.slot] = null; add(st.id, st.n); r.ok = true; } }
+      else if (a.op === 'put') {
+        let n = a.n;
+        for (const st of c.items) if (n && st && st.id === a.item && !IT[a.item].tool && st.n < STACK) { const k = Math.min(n, STACK - st.n); st.n += k; n -= k; }
+        for (let i = 0; i < c.items.length && n; i++) if (!c.items[i]) { c.items[i] = { id: a.item, n }; n = 0; }
+        if (n) { add(a.item, n); r.msg = 'Sandık dolu!'; }
+        r.ok = true;
+      }
+      break;
+    }
+    case 'drop': { const p = playerById(pid); if (p && IT[a.item]) { W.drops.push({ id: W.nid++, map: p.map, x: p.x, y: p.y + .3, item: a.item, n: a.n }); r.ok = true; } break; }
+    case 'pickup': { const i = W.drops.findIndex(d => d.id === a.id); if (i >= 0) { const d = W.drops[i]; W.drops.splice(i, 1); add(d.item, d.n || 1); r.ok = true; } break; }
+    case 'ship': { const it = IT[a.item]; if (it && it.sell && a.n > 0) { W.bin += it.sell * a.n; add(a.item, -a.n); r.msg = `📦 ${a.n} ${it.n} kutuya kondu (+${it.sell * a.n} sabah)`; r.ok = true; } break; }
+    case 'buy': {
+      const it = IT[a.item], n = a.n || 1; if (!it || !it.price) break;
+      const cost = it.price * n;
+      if (W.money < cost) { r.msg = 'Yeterli paran yok! 💸'; break; }
+      if (it.animal) {
+        const home = ANIMALS[it.animal].home;
+        if (home === 'pet') { if (W.animals.some(q => q.k === it.animal)) { r.msg = `Zaten bir ${it.n.toLowerCase()} var!`; break; } }
+        else {
+          if (!(W.built && W.built[home])) { r.msg = `Önce bir ${home === 'coop' ? 'Kümes' : 'Ahır'} yaptırmalısın (Usta Ahmet\'in atölyesi)`; break; }
+          if (W.animals.filter(q => ANIMALS[q.k] && ANIMALS[q.k].home === home).length >= CAP[home]) { r.msg = home === 'coop' ? 'Kümes dolu! (8 hayvan)' : 'Ahır dolu! (6 hayvan)'; break; }
+        }
+        W.money -= cost; spawnAnimal(it.animal); r.msg = `${it.e} ${it.n} çiftliğindeki ağıla gönderildi!`;
+      } else { W.money -= cost; add(a.item, n); r.msg = `${n} ${it.n} alındı`; }
+      r.ok = true; break;
+    }
+    case 'build': {
+      if (a.b === 'house') {
+        const lv = (W.houseLvl || 0) + 1, u = HOUSE_UPG[lv]; if (!u) { r.msg = 'Evin zaten en büyük hâlinde'; break; }
+        if (W.build) { r.msg = 'Usta şu an başka bir inşaatta'; break; }
+        if (W.money < u.price) { r.msg = 'Yeterli paran yok! 💸'; break; }
+        for (const [id, n] of Object.entries(u.need)) if ((a.have && a.have[id] || 0) < n) { r.msg = `Eksik malzeme: ${IT[id].n}`; return r; }
+        W.money -= u.price; for (const [id, n] of Object.entries(u.need)) add(id, -n);
+        W.build = { b: 'house', lvl: lv, left: u.days }; r.msg = `🔨 ${u.n} siparişi alındı! ${u.days} gün sürecek.`; r.ok = true; break;
+      }
+      const p = PLOTS[a.b]; if (!p) break;
+      W.built = W.built || {};
+      if (W.built[a.b]) { r.msg = 'Bu zaten yapıldı'; break; }
+      if (W.build) { r.msg = 'Usta şu an başka bir inşaatta'; break; }
+      if (W.money < p.price) { r.msg = 'Yeterli paran yok! 💸'; break; }
+      for (const [id, n] of Object.entries(p.need)) if ((a.have && a.have[id] || 0) < n) { r.msg = `Eksik malzeme: ${IT[id].n}`; return r; }
+      W.money -= p.price; for (const [id, n] of Object.entries(p.need)) add(id, -n);
+      const op = O('farm'); for (const k of Object.keys(op)) { const [x, y] = k.split(',').map(Number); if (inPlot(p, x, y)) delete op[k]; }
+      for (const k of Object.keys(W.soil)) { const [x, y] = k.split(',').map(Number); if (inPlot(p, x, y)) delete W.soil[k]; }
+      W.build = { b: a.b, left: p.days };
+      r.msg = `🔨 ${p.n} siparişi alındı! Usta Ahmet ${p.days} gün içinde bitirecek.`; r.ok = true; break;
+    }
+    case 'feed': { const an = W.animals.find(q => q.id === a.id); if (an && ANIMALS[an.k] && ANIMALS[an.k].home === 'pet') { an.h = Date.now() + 1500; r.msg = 'Evcil hayvanlar saman yemez, sadece sevgi ister ❤️'; r.ok = true; } else if (an && !an.fed) { an.fed = 1; an.h = Date.now() + 1500; add('hay', -1); r.msg = 'Afiyet olsun! Yarın ürün verecek'; r.ok = true; } else if (an) r.msg = 'Bugün zaten doydu'; break; }
+    case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'; r.ok = true; } break; }
+    case 'talk': case 'gift': npcAction(pid, a, r); break;
+    case 'mineEnter': {
+      const n = a.n | 0; if (n < 1 || n > MINE_MAX) break;
+      W.mineDay = W.mineDay || {}; if (W.mineDay[n] !== W.day) genMineFloor(n);
+      if (n > (W.deepest || 0)) { W.deepest = n; if (n % 5 === 0) r.msg = `⛏️ ${n}. kata ulaştın! Asansör artık buraya iniyor.`; }
+      r.ok = true; break;
+    }
+    case 'attack': {
+      const list = W.mons && W.mons[m.id]; if (!list) break;
+      const [dx0, dy0] = DIRS[a.dir];
+      for (let i = list.length - 1; i >= 0; i--) {
+        const mo = list[i], dx = mo.x - a.x, dy = mo.y - (a.y - .3), d = Math.hypot(dx, dy);
+        if (d > 1.7 || (d > .6 && (dx * dx0 + dy * dy0) / d < .15)) continue;
+        mo.hp -= Math.round(a.pow * (.85 + Math.random() * .3)); mo.hit = Date.now();
+        const kx = mo.x + dx0 * .6, ky = mo.y + dy0 * .6; if (MONS[mo.k].fly || walkableFor(m, Math.floor(kx), Math.floor(ky))) { mo.x = kx; mo.y = ky; }
+        if (mo.hp <= 0) {
+          list.splice(i, 1); const n = m.mine || 1;
+          W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
+          if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
+          if (Math.random() < .2) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
+        }
+        r.ok = true;
+      }
+      break;
+    }
+    case 'openChest': {
+      if (!o || o.k !== 'mchest') break;
+      delete objs[key]; for (const [id, n] of o.loot) add(id, n); if (o.gold) { W.money += o.gold; r.msg = `💰 Sandıktan ${o.gold} altın çıktı!`; } r.ok = true; break;
+    }
+    case 'upgrade': {
+      const tr = TIERS[a.lv]; if (!tr || !IT[a.tool] || !IT[a.tool].tool) break;
+      if (W.money < tr.price) { r.msg = 'Yeterli paran yok! 💸'; break; }
+      if ((a.have || 0) < tr.q) { r.msg = `Eksik malzeme: ${tr.q} ${IT[tr.mat].n}`; break; }
+      W.money -= tr.price; add(tr.mat, -tr.q); r.up = { tool: a.tool, lv: a.lv }; r.msg = `⚒️ ${IT[a.tool].n} → ${tr.n} seviyesine yükseltildi!`; r.ok = true; break;
+    }
+    case 'revive': {
+      const p = playerById(pid), name = (p && p.name) || 'Arkadaşın';
+      if (a.target === 'host') doRevive(name); else { const c = conns.find(c => c.peer === a.target); c && c.send({ t: 'revive', by: name }); }
+      r.msg = '🤝 Arkadaşını ayağa kaldırdın!'; r.ok = true; break;
+    }
+    case 'doctor': { const fee = Math.min(150, W.money); W.money -= fee; r.doctor = fee; r.ok = true; break; }
+    case 'unplace': {
+      if (!m.house) break;
+      let ok = objs[key] && objs[key].k.startsWith('f_') ? key : null;
+      if (!ok) { const lk = K(a.x - 1, a.y); if (objs[lk] && objs[lk].fw === 2 && objs[lk].k.startsWith('f_')) ok = lk; }
+      if (ok) { add(objs[ok].k, 1); delete objs[ok]; r.ok = true; break; }
+      const rg = W.rugs[m.id] || {}; for (const rk of Object.keys(rg)) { const [rx, ry] = rk.split(',').map(Number); if (a.x >= rx && a.x <= rx + 1 && a.y >= ry && a.y <= ry + 1) { add(rg[rk].k, 1); delete rg[rk]; r.ok = true; break; } }
+      break;
+    }
+  }
+  function pickUpPlaced() {
+    if (o.k === 'p_chest' && o.items.some(Boolean)) { r.msg = 'Önce sandığı boşalt'; return; }
+    delete objs[key]; add('c_' + o.k.slice(2), 1); r.ok = true;
+  }
+  if (r.ok) dirty = true;
+  return r;
+}
+
+function moveFurniture(from, to) {
+  const src = O(from), dst = O(to), m = MAPS[to];
+  W.rugs[to] = Object.assign(W.rugs[to] || {}, W.rugs[from] || {}); delete W.rugs[from];
+  const free = [];
+  for (let y = 2; y < m.h - 1; y++) for (let x = 1; x < m.w - 2; x++) if (tget(m, x, y) === TT.F && !mapSolid(m, x, y) && !mapSolid(m, x + 1, y) && !m.warps[K(x, y)] && !m.acts[K(x, y)]) free.push([x, y]);
+  for (const [k, o] of Object.entries(src)) {
+    const [x, y] = k.split(',').map(Number), F2 = FURN[o.k] || {};
+    const ok = (F2.wall && y === 1 && x < m.w - 1) || (tget(m, x, y) === TT.F && !mapSolid(m, x, y) && (o.fw !== 2 || !mapSolid(m, x + 1, y)));
+    if (ok && !dst[k]) dst[k] = o; else { const f = free.find(([fx, fy]) => !dst[K(fx, fy)] && !dst[K(fx + 1, fy)] && !dst[K(fx - 1, fy)]); if (f) dst[K(f[0], f[1])] = o; }
+  }
+  W.objs[from] = {};
+}
+function hostNewDay() {
+  for (const [key, s] of Object.entries(W.soil)) {
+    if (s.c && s.w && !s.c.dead) { s.c.g++; if (s.f && Math.random() < .4) s.c.g++; }
+    if (!s.c && !s.w && !s.f && Math.random() < .12) delete W.soil[key];
+    s.w = 0;
+  }
+  const fo = O('farm');
+  for (const [key, o] of Object.entries(fo)) {
+    if (o.k === 'stump' && --o.d <= 0) { o.k = 'tree'; o.hp = 3; delete o.d; }
+    if (o.k === 'p_sprinkler' || o.k === 'p_sprinkler2') {
+      const [x, y] = key.split(',').map(Number), nb = o.k === 'p_sprinkler' ? DIRS : [...DIRS, [1, 1], [1, -1], [-1, 1], [-1, -1]];
+      for (const [dx, dy] of nb) { const s = W.soil[K(x + dx, y + dy)]; if (s) s.w = 1; }
+    }
+  }
+  refillMine();
+  refillTrees('farm', 30); refillTrees('farm', 60, MAPS.farm.grove);
+  refillTrees('forest', 45); refillTrees('deepforest', 55); refillForest('deepforest');
+  let grass = Object.values(fo).filter(o => o.k === 'grass').length, g = 0, added = seasonOf(W.day) === 3 ? 99 : 0;
+  while (grass < 75 && added < 10 && g++ < 400) { const x = ri(2, 53), y = ri(3, 41); if (farmFree(x, y) && Math.random() < .5) { fo[K(x, y)] = { k: 'grass' }; grass++; added++; } }
+  for (const an of W.animals) {
+    const A = ANIMALS[an.k] || ANIMALS.chicken;
+    if (A.home === 'pet') { an.fed = 0; continue; }
+    if (!an.fed && W.built && W.built.silo && W.silo > 0) { W.silo--; an.fed = 1; }
+    if (an.fed && (an.c = (an.c || 0) + 1) >= A.every) { an.c = 0; W.drops.push({ id: W.nid++, map: 'farm', x: an.x + (Math.random() - .5) * .6, y: an.y + .4, item: A.prod, n: 1 }); }
+    an.fed = 0;
+  }
+  refillForest();
+  const fr = O('forest'); for (const o of Object.values(fr)) if (o.k === 'stump' && --o.d <= 0) { o.k = 'tree'; o.hp = 3; delete o.d; }
+  let built = null;
+  if (W.build) { W.build.left--; if (W.build.left <= 0) {
+    if (W.build.b === 'house') { const from = houseMap(); W.houseLvl = W.build.lvl; moveFurniture(from, houseMap()); built = HOUSE_UPG[W.build.lvl].n; }
+    else { W.built = W.built || {}; W.built[W.build.b] = true; built = PLOTS[W.build.b].n; }
+    W.build = null; } }
+  npcNewDay();
+  for (const k of Object.keys(W.objs)) if (k.startsWith('mine_')) delete W.objs[k];
+  W.mons = {}; W.mineDay = {}; W.drops = W.drops.filter(d => !(d.map || '').startsWith('mine_'));
+  const earned = W.bin;
+  W.money += W.bin; W.bin = 0; W.day++; W.time = 360;
+  W.weather = W.tomorrow || rollWeather(W.day); W.tomorrow = rollWeather(W.day + 1);
+  let seasonMsg = null;
+  if (seasonDay(W.day) === 1 && W.day > 1) {
+    const sz = seasonOf(W.day); let died = 0;
+    for (const s of Object.values(W.soil)) if (s.c && !s.c.dead && !CROPS[s.c.t].s.includes(sz)) { s.c.dead = 1; died++; }
+    for (const mid of ['forest', 'deepforest']) { const fo2 = O(mid); for (const k of Object.keys(fo2)) if (fo2[k].k === 'forage') delete fo2[k]; refillForest(mid); }
+    seasonMsg = `${SEASONS[sz].e} ${SEASONS[sz].n} geldi!${died ? ` Mevsimi geçen ${died} ürün soldu.` : ''}`;
+  }
+  if (isWet()) for (const s of Object.values(W.soil)) s.w = 1;
+  dirty = true;
+  const d = { t: 'day', day: W.day, earned, built, weather: W.weather, tomorrow: W.tomorrow, seasonMsg };
+  broadcast(d); onNewDay(d); saveWorld(); flushWorld();
+}
+
+// ---------- Oyuncu (bu cihaz) ----------
+const DEFAULT_LOOK = { g: 'm', skin: '#f3c391', hs: 'short', hair: '#5a3418', shirt: '#3498db', pants: '#3d5a8a', dress: false, hat: 'straw', hatCol: null };
+let me = { hp: 100, id: 'host', name: 'Çiftçi', look: { ...DEFAULT_LOOK }, map: START.map, x: START.x, y: START.y, dir: 0, moving: false, sleep: false, anim: 0, sw: 0 };
+let inv = new Array(INV_N).fill(null), selIdx = 0, energy = ENERGYMAX, can = CANMAX;
+let others = {};
+let role = 'none', running = false, fish = null, actCD = 0;
+const selId = () => (inv[selIdx] && inv[selIdx].id) || null;
+const toolLv = id => inv.reduce((a, s) => s && s.id === id ? Math.max(a, s.lv || 0) : a, 0);
+const hasTool = id => inv.some(s => s && s.id === id);
+const canMax = () => CANCAP[toolLv('can')];
+let editMode = false, faintT = 0;
+
+// ---- Envanter ----
+const stackable = id => !IT[id].tool;
+function invCount(id) { return inv.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0); }
+function invAdd(id, n) {
+  if (stackable(id)) for (const s of inv) if (n && s && s.id === id && s.n < STACK) { const k = Math.min(n, STACK - s.n); s.n += k; n -= k; }
+  for (let i = 0; i < INV_N && n > 0; i++) if (!inv[i]) { const k = stackable(id) ? Math.min(n, STACK) : 1; inv[i] = { id, n: k }; n -= k; }
+  return n;
+}
+function invRemove(id, n) {
+  for (const i of [selIdx, ...inv.keys()]) { const s = inv[i]; if (n && s && s.id === id) { const k = Math.min(n, s.n); s.n -= k; n -= k; if (!s.n) inv[i] = null; } }
+}
+function canFit(id, n) { let room = 0; for (const s of inv) { if (!s) room += stackable(id) ? STACK : 1; else if (s.id === id && stackable(id)) room += STACK - s.n; } return room >= n; }
+function defaultInv() { const a = new Array(INV_N).fill(null); a[0] = { id: 'hoe', n: 1 }; a[1] = { id: 'axe', n: 1 }; a[2] = { id: 's_carrot', n: 5 }; return a; }
+function loadInv() {
+  try {
+    const d = JSON.parse(localStorage.getItem(SAVE_I));
+    if (d && Array.isArray(d.inv)) { inv = d.inv.map(s => s && IT[s.id] ? s : null); while (inv.length < INV_N) inv.push(null); return; }
+    const old = JSON.parse(localStorage.getItem('dc_inv_v1'));
+    if (old && old.inv && !Array.isArray(old.inv)) { inv = defaultInv(); inv[6] = null; for (const [id, n] of Object.entries(old.inv)) if (IT[id] && !IT[id].tool) invAdd(id, n); return; }
+  } catch (e) { }
+  inv = defaultInv();
+}
+let invSaveT = 0;
+function saveInv() { clearTimeout(invSaveT); invSaveT = setTimeout(() => localStorage.setItem(SAVE_I, JSON.stringify({ inv })), 300); }
+function saveWorld() { if (role === 'host' && W) localStorage.setItem(SAVE_W, JSON.stringify(W)); }
+function addInv(give) {
+  let ch = false;
+  for (const [id, n] of Object.entries(give || {})) {
+    if (!IT[id] || !n) continue; ch = true;
+    if (n > 0) {
+      const left = invAdd(id, n);
+      if (n - left > 0) toast(`+${n - left} ${IT[id].e} ${IT[id].n}`);
+      if (left > 0) { toast('🎒 Envanter dolu! Fazlası yere bırakıldı'); act({ k: 'drop', item: id, n: left }); }
+    } else invRemove(id, -n);
+  }
+  if (ch) { buildHotbar(); refreshInvUI(); saveInv(); }
+}
+
+// ---------- Ağ ----------
+let peer = null, conns = [], hostConn = null, rid = 0, sendT = 0, wT = 0;
+function broadcast(msg) { for (const c of conns) if (c.open) c.send(msg); }
+function startHostPeer() {
+  if (typeof Peer === 'undefined') { toast('Çevrimdışı: tek başına oynuyorsun'); return; }
+  try { peer = new Peer(PEER_PREFIX + W.code); } catch (e) { return; }
+  peer.on('open', () => { $('room').textContent = '🔑 ' + W.code; toast('Oda açık! Kodu arkadaşına ver: ' + W.code); });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { toast('Oda kodu meşgul, tekrar deneniyor…'); peer.destroy(); setTimeout(() => role === 'host' && startHostPeer(), 4000); }
+    else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error') $('room').textContent = '⚠️ çevrimdışı';
+  });
+  peer.on('disconnected', () => { if (role === 'host' && peer && !peer.destroyed) setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 2000); });
+  peer.on('connection', c => {
+    c.on('data', d => onHostData(c, d));
+    c.on('close', () => { conns = conns.filter(x => x !== c); const o = others[c.peer]; if (o) toast(`👋 ${o.name} ayrıldı`); delete others[c.peer]; });
+    c.on('open', () => conns.push(c));
+  });
+}
+function onHostData(c, d) {
+  if (d.t === 'hello') {
+    others[c.peer] = { ...d.p, id: c.peer, rx: d.p.x, ry: d.p.y };
+    c.send({ t: 'welcome', w: W, id: c.peer });
+    toast(`🎉 ${d.p.name} çiftliğe katıldı!`);
+  } else if (d.t === 'p') {
+    const o = others[c.peer]; if (o) { if (o.map !== d.p.map) { o.rx = d.p.x; o.ry = d.p.y; } Object.assign(o, d.p, { id: c.peer }); }
+  } else if (d.t === 'act') {
+    const r = performAction(c.peer, d.a);
+    c.send({ t: 'res', rid: d.rid, give: r.give, msg: r.msg, dlg: r.dlg });
+    flushWorld();
+  } else if (d.t === 'chat') {
+    const o = others[c.peer], text = String(d.text || '').slice(0, 80); if (!o || !text) return;
+    showChat(c.peer, o.name, text); broadcast({ t: 'chat', id: c.peer, name: o.name, text });
+  }
+}
+function joinGame(code) {
+  if (typeof Peer === 'undefined') { $('menuMsg').textContent = 'İnternet bağlantısı gerekli'; return; }
+  $('menuMsg').textContent = 'Bağlanılıyor…';
+  role = 'guest'; peer = new Peer();
+  const fail = setTimeout(() => { if (!running) { $('menuMsg').textContent = 'Bağlanamadı. Kod doğru mu? Arkadaşın oyunu açık mı?'; cleanupNet(); } }, 12000);
+  peer.on('error', e => { if (!running) { clearTimeout(fail); $('menuMsg').textContent = e.type === 'peer-unavailable' ? 'Bu kodla açık oda yok' : 'Bağlantı hatası: ' + e.type; cleanupNet(); } });
+  peer.on('open', () => {
+    hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    hostConn.on('open', () => hostConn.send({ t: 'hello', p: pubMe() }));
+    hostConn.on('data', d => { if (d.t === 'welcome') clearTimeout(fail); onGuestData(d); });
+    hostConn.on('close', () => { if (running) { toast('Bağlantı koptu 😢'); quitToMenu(); } });
+  });
+}
+function onGuestData(d) {
+  if (!W && d.t !== 'welcome') return;
+  if (d.t === 'welcome') { W = d.w; me.id = d.id; startGame(); }
+  else if (d.t === 'w') { const an = W.animals; Object.assign(W, d.w); for (const a of W.animals) { const o = an.find(q => q.id === a.id); if (o) { a.rx = o.rx; a.ry = o.ry; a.x = o.x; a.y = o.y; } } refreshChest(); }
+  else if (d.t === 'ps') {
+    W.time = d.time; W.money = d.money;
+    const seen = {};
+    for (const p of d.ps) {
+      if (p.id === me.id) continue; seen[p.id] = 1;
+      const o = others[p.id]; if (o) { if (o.map !== p.map) { o.rx = p.x; o.ry = p.y; } Object.assign(o, p); } else others[p.id] = { ...p, rx: p.x, ry: p.y };
+    }
+    for (const id in others) if (!seen[id]) delete others[id];
+    for (const [id, x, y, dir, h] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { a.x = x; a.y = y; a.dir = dir; a.h = h; } }
+    if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
+    for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
+  }
+  else if (d.t === 'res') { applyRes(d); refreshChest(); }
+  else if (d.t === 'day') onNewDay(d);
+  else if (d.t === 'chat') { if (d.id !== me.id) showChat(d.id, d.name, d.text); }
+  else if (d.t === 'revive') doRevive(d.by);
+  else if (d.t === 'hurt') hurtMe(d.dmg, d.x, d.y);
+}
+function cleanupNet() { try { peer && peer.destroy(); } catch (e) { } peer = null; conns = []; hostConn = null; others = {}; if (!running) role = 'none'; }
+const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: selId(), tlv: inv[selIdx] && inv[selIdx].lv || 0, sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint });
+function act(a) {
+  a.map = me.map;
+  if (role === 'host') { applyRes(performAction('host', a)); refreshChest(); }
+  else if (hostConn && hostConn.open) { rid++; hostConn.send({ t: 'act', rid, a }); }
+}
+function applyRes(r) {
+  addInv(r.give); if (r.msg) toast(r.msg); if (r.dlg) showDialog(r.dlg);
+  if (r.up) { const s = inv.find(q => q && q.id === r.up.tool); if (s) { s.lv = r.up.lv; buildHotbar(); saveInv(); if (!$('smithModal').classList.contains('hidden')) openSmith(); } }
+  if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 8.5, y: 7.6, dir: 1 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} 💰)` : ''}`); }
+}
+function doRevive(by) { if (!me.faint) return; me.faint = false; energy = Math.max(energy, 30); me.hp = Math.max(me.hp, 40); $('faintBox').classList.add('hidden'); toast(`🤝 ${by} seni ayağa kaldırdı!`); }
+function hurtMe(dmg, fx0, fy0) {
+  if (me.faint || (me.inv && Date.now() < me.inv)) return;
+  me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 1000; vibrate(60);
+  if (fx0 !== undefined) { const dx = me.x - fx0, dy = me.y - fy0, d = Math.hypot(dx, dy) || 1, nx = me.x + dx / d * .5, ny = me.y + dy / d * .5; if (!collides(nx, me.y)) me.x = nx; if (!collides(me.x, ny)) me.y = ny; }
+  if (me.hp <= 0) { faint(); toast('😵 Canın bitti, bayıldın!'); }
+}
+function mineLadder(m, x, y, force) {
+  if (!m.mine || m.mine >= MINE_MAX) return; const objs = O(m.id);
+  if (Object.values(objs).some(o => o.k === 'ladder')) return;
+  const rocks = Object.values(objs).filter(o => o.k === 'rock' || o.k === 'ore').length;
+  if (force || rocks <= 3 || Math.random() < .09) { objs[K(x, y)] = { k: 'ladder' }; dirty = true; }
+}
+function genMineFloor(n) {
+  const m = buildMineFloor(n), id = m.id, objs = W.objs[id] = {}; W.mons = W.mons || {}; const mons = W.mons[id] = [];
+  W.mineDay[n] = W.day;
+  const open = m.open.slice().sort(() => Math.random() - .5), take = () => open.pop();
+  const rocks = 22 + ri(0, 10);
+  for (let i = 0; i < rocks && open.length; i++) {
+    const [x, y] = take(), r = Math.random();
+    let ore = null;
+    if (r < .06 + n * .002 && n >= 28) ore = 'elmas'; else if (r < .1 && n >= 12) ore = 'gem'; else if (r < .2 && n >= 18) ore = 'gold'; else if (r < .32 && n >= 6) ore = 'iron'; else if (r < .42) ore = 'copper';
+    objs[K(x, y)] = ore ? { k: 'ore', hp: 3 + Math.floor(n / 10), o: ore } : { k: 'rock', hp: 2 + Math.floor(n / 12) };
+  }
+  if (n % 5 === 0 || n === MINE_MAX) {
+    const [x, y] = take(), loot = [[n >= 20 ? 'gold' : 'iron', ri(3, 6)], ['gem', ri(1, 2 + (n >> 4))], [n >= 30 ? 'elmas' : 'copper', n >= 30 ? 1 : ri(5, 9)]];
+    objs[K(x, y)] = { k: 'mchest', loot, gold: n * 40 };
+    if (n < MINE_MAX) { const [lx, ly] = take(); objs[K(lx, ly)] = { k: 'ladder' }; }
+  } else {
+    const cnt = Math.min(9, 3 + Math.floor(n / 6)), tier = n >= 20 ? 2 : n >= 10 ? 1 : 0, sc = 1 + n * .08, dsc = 1 + n * .04;
+    for (let i = 0; i < cnt && open.length; i++) {
+      const [x, y] = take(), r = Math.random(), k = n >= 15 && r < .3 ? 'crab' : n >= 5 && r < .6 ? 'bat' : 'slime', M = MONS[k];
+      mons.push({ id: W.nid++, k, tier, x: x + .5, y: y + .5, hp: Math.round(M.hp * sc), max: Math.round(M.hp * sc), dmg: Math.round(M.dmg * dsc), cd: 0, wait: 0 });
+    }
+  }
+  dirty = true;
+}
+function monsterUpdate(dt) {
+  if (!W.mons) return;
+  const players = [me, ...Object.values(others)];
+  for (const [mapId, list] of Object.entries(W.mons)) {
+    const here = players.filter(p => p.map === mapId && !p.faint); if (!here.length) continue;
+    const m = MAPS[mapId] || buildMineFloor(+mapId.split('_')[1]);
+    for (const mo of list) {
+      const M = MONS[mo.k]; mo.cd = Math.max(0, mo.cd - dt);
+      let tgt = null, bd = 7; for (const p of here) { const d = Math.hypot(p.x - mo.x, p.y - mo.y); if (d < bd) { bd = d; tgt = p; } }
+      let tx, ty, sp = M.sp * dt;
+      if (tgt) { tx = tgt.x; ty = tgt.y - .2; } else { if ((mo.wait -= dt) <= 0) { mo.wait = 1 + Math.random() * 3; mo.wx = mo.x + (Math.random() - .5) * 4; mo.wy = mo.y + (Math.random() - .5) * 4; } tx = mo.wx ?? mo.x; ty = mo.wy ?? mo.y; sp *= .5; }
+      if (mo.k === 'slime') sp *= .6 + Math.abs(Math.sin(Date.now() / 260 + mo.id)) * .9;
+      const dx = tx - mo.x, dy = ty - mo.y, d = Math.hypot(dx, dy);
+      if (d > .05) { const nx = mo.x + dx / d * Math.min(sp, d), ny = mo.y + dy / d * Math.min(sp, d); if (M.fly || walkableFor(m, Math.floor(nx), Math.floor(mo.y))) mo.x = nx; if (M.fly || walkableFor(m, Math.floor(mo.x), Math.floor(ny))) mo.y = ny; }
+      if (tgt && bd < .65 && mo.cd <= 0) { mo.cd = 1.2; if (tgt === me) hurtMe(mo.dmg, mo.x, mo.y); else { const c = conns.find(c => c.peer === tgt.id); c && c.send({ t: 'hurt', dmg: mo.dmg, x: mo.x, y: mo.y }); } }
+    }
+  }
+}
+function faint() {
+  if (me.faint) return; me.faint = true; me.emote = null; fish = null; faintT = Date.now(); energy = 0;
+  $('faintBox').classList.remove('hidden'); $('faintDoc').classList.add('hidden');
+  toast('😵 Bayıldın! Enerjin bitti.');
+}
+function onNewDay(d) {
+  energy = ENERGYMAX; me.hp = HPMAX; can = canMax(); fish = null; me.sleep = false; me.emote = null;
+  me.faint = false; $('faintBox').classList.add('hidden'); const hm = houseMap(), wk = MAPS[hm].wake; Object.assign(me, { map: hm, x: wk[0] + (role === 'guest' ? -1 : 0), y: wk[1], dir: 2 }); refreshEditBtn(); camX = null; particles.length = 0;
+  $('sleepBox').classList.add('hidden');
+  if (d.weather) { W.weather = d.weather; W.tomorrow = d.tomorrow; }
+  const sz = seasonOf(d.day), wt = WEATHER[d.weather || 'sun'], tw = WEATHER[d.tomorrow || 'sun'];
+  $('dayText').innerHTML = `${SEASONS[sz].e} ${SEASONS[sz].n} ${seasonDay(d.day)} · ${yearOf(d.day)}. yıl<br><span style="font-size:15px">Bugün: ${wt.e} ${wt.n} · Yarın: ${tw.e} ${tw.n}</span>${d.seasonMsg ? `<br><br><b>${d.seasonMsg}</b>` : ''}<br><br>${d.earned ? `Satışlardan kazanılan: <b>+${d.earned} 💰</b>` : 'Dün hiçbir şey satılmadı.'}${d.built ? `<br><br>🏗️ <b>${d.built}</b> tamamlandı!` : ''}`;
+  $('dayScreen').classList.remove('hidden');
+  setTimeout(() => $('dayScreen').classList.add('hidden'), d.built ? 3500 : 2600);
+  buildHotbar();
+}
+
+// ---------- Girdi ----------
+const keys = {};
+addEventListener('keydown', e => {
+  if (!running || document.activeElement.tagName === 'INPUT') return;
+  const k = e.key.toLowerCase(); keys[k] = true;
+  if (e.key === ' ' || k === 'e' || e.key === 'Enter') { e.preventDefault(); doAction(); }
+  const n = parseInt(e.key); if (n >= 1 && n <= 9) selectSlot(n - 1);
+  if (k === 't') { e.preventDefault(); openChat(); }
+  if (k === 'i' || k === 'tab') { e.preventDefault(); toggleInv(); }
+  if (e.key === 'Escape') togglePause();
+});
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
+const cv = $('c'), ctx = cv.getContext('2d');
+cv.addEventListener('pointerdown', e => { if (!running || joy.id !== null) return; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => {
+  if (e.pointerId !== joy.id) return;
+  let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const L = Math.hypot(dx, dy), M = 55;
+  if (L > M) { joy.ox += dx * (1 - M / L); joy.oy += dy * (1 - M / L); dx *= M / L; dy *= M / L; }
+  joy.dx = dx / M; joy.dy = dy / M;
+});
+const endJoy = e => { if (e.pointerId === joy.id) { joy.id = null; joy.dx = joy.dy = 0; } };
+cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
+$('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); doAction(); });
+
+// ---------- Etkileşim ----------
+function front() { const d = DIRS[me.dir]; return { x: Math.floor(me.x) + d[0], y: Math.floor(me.y) + d[1] }; }
+function animalAt(f) { if (me.map !== 'farm') return null; return W.animals.find(a => Math.abs((a.rx ?? a.x) - (f.x + .5)) < .85 && Math.abs((a.ry ?? a.y) - (f.y + .5)) < .85); }
+function useEnergy(n) { if (me.faint) return false; energy -= n; if (energy <= 0) { energy = 0; faint(); } else if (energy < 15) toast('Çok yorgunsun 😩 Bir şey ye ya da uyu'); return true; }
+function shopOpen() { const s = W.npcs.fatma; return s.map === 'in_shop' && W.time >= 540 && W.time < 1020; }
+function builderOpen() { const s = W.npcs.ahmet; return s.map === 'in_workshop' && W.time >= 540 && W.time < 1020; }
+function furnAt(m, x, y) { const o = O(m.id), a = o[K(x, y)]; if (a && a.k.startsWith('f_')) return [K(x, y), a]; const b = o[K(x - 1, y)]; if (b && b.fw === 2 && b.k.startsWith('f_')) return [K(x - 1, y), b]; return null; }
+function rugAt(m, x, y) { const rg = (W.rugs && W.rugs[m.id]) || {}; for (const k of Object.keys(rg)) { const [rx, ry] = k.split(',').map(Number); if (x >= rx && x <= rx + 1 && y >= ry && y <= ry + 1) return k; } return null; }
+function faintedAt(f) { return Object.values(others).find(o => o.faint && o.map === me.map && Math.abs(o.x - (f.x + .5)) < 1 && Math.abs(o.y - (f.y + .5)) < 1); }
+function sitAt(x, y) { me.sitFrom = { x: me.x, y: me.y }; me.x = x + .5; me.y = y + .97; me.dir = 0; me.emote = { k: 'sit', t: Date.now(), seat: 1 }; }
+function smithOpen() { const z = W.npcs.zeynep; return z && z.map === 'in_purple' && ((W.time >= 480 && W.time < 780) || (W.time >= 900 && W.time < 1080)); }
+function innOpen() { const k = W.npcs.kemal; return k && k.map === 'in_inn' && W.time >= 660 && W.time < 1380; }
+function toolTiles(f, lv) {
+  const [dx, dy] = DIRS[me.dir];
+  if (lv <= 0) return [[f.x, f.y]];
+  if (lv >= 3) { const cx = f.x + dx, cy = f.y + dy, t = []; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) t.push([cx + i, cy + j]); return t; }
+  const n = lv === 1 ? 3 : 5, t = []; for (let i = 0; i < n; i++) t.push([f.x + dx * i, f.y + dy * i]); return t;
+}
+function eat(id) {
+  const it = IT[id]; if (energy >= ENERGYMAX && me.hp >= HPMAX) return toast('Karnın tok 😊');
+  energy = Math.min(ENERGYMAX, energy + it.food); me.hp = Math.min(HPMAX, me.hp + Math.round(it.food / 2)); invRemove(id, 1); buildHotbar(); saveInv(); toast(`😋 ${it.n} yedin (+${it.food} enerji)`);
+}
+function ctxAction() {
+  if (me.faint) return { e: '😵', fn: () => { } };
+  if (fish) return { e: fish.st === 'bite' ? '❗' : '🎣', fn: fishTap };
+  const m = MAPS[me.map], f = front(), key = K(f.x, f.y), tt = tget(m, f.x, f.y), ak = m.acts[key];
+  const s = m.id === 'farm' ? W.soil[key] : null, id = selId(), it = id ? IT[id] : null, o = O(m.id)[key], lv = (inv[selIdx] && inv[selIdx].lv) || 0;
+  const fp = faintedAt(f); if (fp) return { e: '🤝', fn: () => act({ k: 'revive', target: fp.id }) };
+  if (ak === 'bed') return { e: '🛏️', fn: () => { me.sleep = true; $('sleepBox').classList.remove('hidden'); } };
+  if (ak === 'seat') return { e: '🪑', fn: () => sitAt(f.x, f.y) };
+  if (ak === 'shop') return { e: '🛒', fn: () => { if (shopOpen()) openShop(); else toast(W.time < 540 || W.time >= 1020 ? 'Dükkan kapalı (09:00 – 17:00)' : 'Fatma Teyze tezgahta değil'); } };
+  if (ak === 'build') return { e: '🔨', fn: () => { if (builderOpen() || W.build) openBuild(); else toast(W.time < 540 || W.time >= 1020 ? 'Atölye kapalı (09:00 – 17:00)' : 'Usta Ahmet tezgahta değil'); } };
+  if (ak === 'cook') return { e: '🍳', fn: openCook };
+  if (ak === 'elevator') return { e: '🛗', fn: openElevator };
+  if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
+  if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
+  if (ak === 'inn') return { e: '🍲', fn: () => { if (innOpen()) openInn(); else toast('Han mutfağı kapalı (11:00 – 23:00)'); } };
+  if (ak === 'bin') return { e: '📦', fn: () => { if (it && it.sell) act({ k: 'ship', item: id, n: inv[selIdx].n }); else toast('Satmak için alttan bir ürün seç'); } };
+  if (m.house) {
+    const fa = furnAt(m, f.x, f.y), rk = !fa && rugAt(m, f.x, f.y);
+    if (editMode && (fa || rk)) return { e: '📤', fn: () => { if (!canFit((fa ? fa[1] : W.rugs[m.id][rk]).k, 1)) return toast('🎒 Envanterde yer yok'); act({ k: 'unplace', x: f.x, y: f.y }); } };
+    if (it && it.furn) return { e: '📍', fn: () => act({ k: 'place', item: id, x: f.x, y: f.y }) };
+    if (fa && FURN[fa[1].k].act === 'wardrobe') return { e: '👕', fn: () => openCreator(true) };
+    if (fa && FURN[fa[1].k].sit) return { e: '🪑', fn: () => sitAt(f.x, f.y) };
+    if (fa) return { e: '🛋️', fn: () => toast('Mobilyayı taşımak için üstteki 🛋️ Düzenle tuşunu aç') };
+  }
+  if (it && it.furn) return { e: '📍', fn: () => toast('Mobilyaları evinin içine yerleştirebilirsin') };
+  if (o && o.k === 'p_chest' && id !== 'axe' && id !== 'pick') return { e: '🗃️', fn: () => openChest(key) };
+  if (o && o.k === 'forage') return { e: '🤲', fn: () => act({ k: 'forage', x: f.x, y: f.y }) };
+  const np = npcAt(f);
+  if (np) return it && it.sell ? { e: '🎁', fn: () => act({ k: 'gift', npc: np, item: id, have: invCount(id) }) } : { e: '💬', fn: () => act({ k: 'talk', npc: np }) };
+  const an = animalAt(f);
+  if (an) return id === 'hay' ? { e: '🌾', fn: () => act({ k: 'feed', id: an.id }) } : { e: '❤️', fn: () => act({ k: 'pet', id: an.id }) };
+  if (s && s.c && s.c.dead) return { e: '🧹', fn: () => act({ k: 'clearCrop', x: f.x, y: f.y }) };
+  if (s && s.c && cropReady(s.c)) return { e: '🧺', fn: () => { fx('harvest', f.x, f.y); act({ k: 'harvest', x: f.x, y: f.y }); } };
+  if (!it) return { e: '✋', fn: () => { } };
+  if (it.seed) return { e: '🌱', fn: () => { const cs = CROPS[it.seed].s, sz = seasonOf(W.day); if (m.id !== 'farm') toast('Tohumları çiftliğine ek'); else if (!cs.includes(sz)) toast(sz === 3 ? '❄️ Kışın dışarıda bir şey yetişmez' : `${CROPS[it.seed].n} ${cs.map(i => SEASONS[i].n).join(' / ')} mevsiminde yetişir`); else if (!s) toast('Önce çapayla toprağı sür 🪏'); else if (s.c) toast('Burada zaten bir şey ekili'); else act({ k: 'plant', x: f.x, y: f.y, seed: id }); } };
+  if (it.place) return { e: '📍', fn: () => { if (m.id !== 'farm') toast('Bunu çiftliğine yerleştirebilirsin'); else act({ k: 'place', item: id, x: f.x, y: f.y }); } };
+  if (id === 'fert') return { e: '🟤', fn: () => { if (!s) toast('Gübreyi sürülmüş toprağa ser'); else act({ k: 'fert', x: f.x, y: f.y }); } };
+  if (it.food) return { e: '🍽️', fn: () => eat(id) };
+  switch (id) {
+    case 'hoe': return { e: '🪏', fn: () => { const tiles = toolTiles(f, lv); if (useEnergy(1 + tiles.length)) { me.sw = .3; tiles.forEach(([x, y]) => fx('till', x, y)); act({ k: 'till', x: f.x, y: f.y, tiles }); } } };
+    case 'can':
+      if (tt === TT.W) return { e: '💧', fn: () => { can = canMax(); toast(`Kova doldu 💧 (${can})`); buildHotbar(); } };
+      return { e: '💧', fn: () => {
+        const tiles = toolTiles(f, lv).filter(([x, y]) => m.id === 'farm' && W.soil[K(x, y)]);
+        if (!tiles.length) return toast('Sadece sürülmüş toprak sulanır'); if (can <= 0) return toast('Kova boş! Sudan doldur');
+        const use = tiles.slice(0, can); if (useEnergy(1 + Math.floor(use.length / 2))) { can -= use.length; me.sw = .3; use.forEach(([x, y]) => fx('water', x, y)); act({ k: 'water', x: f.x, y: f.y, tiles: use }); buildHotbar(); }
+      } };
+    case 'scythe': return { e: '✂️', fn: () => { const tiles = lv >= 1 ? toolTiles(f, 3) : [[f.x, f.y]]; if (useEnergy(1)) { me.sw = .3; tiles.forEach(([x, y]) => fx('cut', x, y)); act({ k: 'cut', x: f.x, y: f.y, tiles }); } } };
+    case 'pick': return { e: '⛏️', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { me.sw = .3; fx('mine', f.x, f.y); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv }); } } };
+    case 'axe': return { e: '🪓', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { me.sw = .3; fx('chop', f.x, f.y); act({ k: 'chop', x: f.x, y: f.y, pow: 1 + lv }); } } };
+    case 'sword': return { e: '🗡️', fn: () => { me.sw = .3; act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow: SWORD_DMG[lv] }); } };
+    case 'rod': return { e: '🎣', fn: () => { if (tt !== TT.W) return toast('Suya bakarak oltayı at 🎣'); if (useEnergy(Math.max(2, 4 - lv))) fish = { st: 'wait', t: 1.5 + Math.random() * 3.5, x: f.x, y: f.y, lv }; } };
+  }
+  return { e: '✋', fn: () => toast(it.sell ? `${it.n}: çiftlikteki 📦 kutuya koyarak sat` : it.n) };
+}
+let sel = null; // eski kodla uyum için (seçili eşya kimliği)
+function anyModalOpen() { return ['shop', 'invModal', 'creator', 'buildModal', 'chestModal', 'pause', 'smithModal', 'innModal', 'cookModal', 'liftModal', 'worldMap'].some(id => !$(id).classList.contains('hidden')); }
+function doAction() {
+  if (!running || actCD > 0 || fade.dir || anyModalOpen() || chatOpen) return;
+  if (dialogAdvance()) { actCD = .2; return; }
+  actCD = .22;
+  if (me.sleep || me.faint) return;
+  sel = selId(); ctxAction().fn();
+}
+function fishTap() {
+  if (fish.st === 'wait') { toast('Çok erken çektin!'); fish = null; return; }
+  const lv = fish.lv || 0, tab = (FISH[MAPS[me.map].fish] || FISH.river).map(([f, w], i) => [f, i >= 3 ? w * (1 + lv * .6) : w]);
+  if (isWet()) tab.forEach(t => { if (tab.indexOf(t) >= 3) t[1] *= 1.6; });
+  let tot = tab.reduce((a, f) => a + f[1], 0), r = Math.random() * tot, id = tab[0][0];
+  for (const [f, w] of tab) { if ((r -= w) < 0) { id = f; break; } }
+  fish = null; addInv({ [id]: 1 }); vibrate(30);
+}
+
+// ---------- Güncelleme ----------
+function blockedTile(tx, ty) { const m = MAPS[me.map]; if (mapSolid(m, tx, ty)) return true; if (m.id === 'farm' && plotSolid(tx, ty)) return true; const ob = O(m.id), o = ob[K(tx, ty)]; if (o && o.k !== 'grass' && o.k !== 'ladder' && !(FURN[o.k] && FURN[o.k].wall)) return true; const l = ob[K(tx - 1, ty)]; return !!(l && l.fw === 2); }
+function collides(x, y) {
+  const rx = .3, ry = .2;
+  return blockedTile(Math.floor(x - rx), Math.floor(y - ry)) || blockedTile(Math.floor(x + rx), Math.floor(y - ry)) || blockedTile(Math.floor(x - rx), Math.floor(y + ry)) || blockedTile(Math.floor(x + rx), Math.floor(y + ry));
+}
+function goMine(n) {
+  if (fade.dir) return; buildMineFloor(n); act({ k: 'mineEnter', n });
+  startFade(() => { const mm = MAPS['mine_' + n]; Object.assign(me, { map: mm.id, x: mm.arrive[0] + .5, y: mm.arrive[1] + .6, dir: 0 }); camX = null; fish = null; particles.length = 0; showMapName(); refreshEditBtn(); });
+}
+function checkWarp() {
+  const m = MAPS[me.map], tx0 = Math.floor(me.x), ty0 = Math.floor(me.y), w = m.warps[K(tx0, ty0)];
+  if (fade.dir) return;
+  if (m.down && tx0 === m.down[0] && ty0 === m.down[1]) return goMine(1);
+  if (m.mine) {
+    const o = O(m.id)[K(tx0, ty0)];
+    if (o && o.k === 'ladder' && m.mine < MINE_MAX) return goMine(m.mine + 1);
+    if (m.up && tx0 === m.up[0] && ty0 === m.up[1]) return startFade(() => { Object.assign(me, { map: 'mine', x: 14.5, y: 7.6, dir: 0 }); camX = null; showMapName(); });
+  }
+  if (!w) return;
+  if (w.to === 'mine' && !hasTool('sword')) { addInv({ sword: 1 }); toast('🗡️ Madenin girişinde paslı bir kılıç buldun! Aşağısı tehlikeli olabilir.'); }
+  let to = w.to, tx = w.tx, ty = w.ty; if (to === 'in_house') { to = houseMap(); [tx, ty] = MAPS[to].arrive; }
+  startFade(() => { Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir }); camX = null; fish = null; particles.length = 0; editMode = false; showMapName(); refreshEditBtn(); });
+}
+const pickPending = {};
+let lastAct = '', saveT = 0;
+function update(dt) {
+  actCD = Math.max(0, actCD - dt); dialogTick(dt); me.sw = Math.max(0, (me.sw || 0) - dt);
+  let mx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
+  let my = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
+  if (joy.id !== null && Math.hypot(joy.dx, joy.dy) > .25) { mx = joy.dx; my = joy.dy; }
+  const L = Math.hypot(mx, my);
+  me.moving = L > 0 && !dlg && !fade.dir && !anyModalOpen() && !chatOpen && !me.faint;
+  if (me.emote && (me.moving || (EMOTES[me.emote.k].dur && Date.now() - me.emote.t > EMOTES[me.emote.k].dur))) { if (me.emote.seat && me.sitFrom) { me.x = me.sitFrom.x; me.y = me.sitFrom.y; me.sitFrom = null; } me.emote = null; }
+  if (me.faint) {
+    const alone = role === 'host' && !Object.keys(others).length, waited = Date.now() - faintT;
+    if (alone && waited > 4000 && !me.docCalled) { me.docCalled = 1; act({ k: 'doctor' }); }
+    if (!alone && waited > 20000) $('faintDoc').classList.remove('hidden');
+  } else me.docCalled = 0;
+  if (me.moving) {
+    if (me.sleep) { me.sleep = false; $('sleepBox').classList.add('hidden'); }
+    if (fish) { fish = null; toast('Olta toplandı'); }
+    const sp = 4.2 * Math.min(1, L) * dt; mx /= L; my /= L;
+    me.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
+    const nx = me.x + mx * sp, ny = me.y + my * sp;
+    if (!collides(nx, me.y)) me.x = nx;
+    if (!collides(me.x, ny)) me.y = ny;
+    me.anim += dt * 8;
+    checkWarp();
+  }
+  // yerdeki eşyaları topla
+  for (const d of W.drops) if ((d.map || 'farm') === me.map && !pickPending[d.id] && Math.abs(me.x - d.x) < .6 && Math.abs(me.y - d.y) < .6 && canFit(d.item, d.n || 1)) { pickPending[d.id] = 1; act({ k: 'pickup', id: d.id }); }
+  if (fish) { fish.t -= dt; if (fish.t <= 0) { if (fish.st === 'wait') { fish.st = 'bite'; fish.t = .85 + (fish.lv || 0) * .3; vibrate(80); } else { toast('Balık kaçtı! 🐟💨'); fish = null; } } }
+  const k = Math.min(1, dt * 12), lerp = o => { o.rx = (o.rx ?? o.x) + (o.x - (o.rx ?? o.x)) * k; o.ry = (o.ry ?? o.y) + (o.y - (o.ry ?? o.y)) * k; };
+  for (const o of Object.values(others)) { lerp(o); if (o.moving) o.anim = (o.anim || 0) + dt * 8; }
+  if (role === 'host') hostUpdate(dt);
+  for (const a of W.animals) lerp(a);
+  for (const l of Object.values(W.mons || {})) for (const mo of l) lerp(mo);
+  for (const s of Object.values(W.npcs)) { lerp(s); if (s.moving) s.anim = (s.anim || 0) + dt * 7; }
+  if (role === 'guest' && hostConn && hostConn.open && (sendT -= dt) <= 0) { sendT = .08; hostConn.send({ t: 'p', p: pubMe() }); }
+  $('dayV').textContent = SEASONS[seasonOf(W.day)].e + ' ' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][(W.day - 1) % 7] + '. ' + seasonDay(W.day);
+  $('timeV').textContent = (WEATHER[W.weather || 'sun'].e) + ' ' + fmtTime(W.time);
+  $('moneyV').textContent = W.money; $('shopMoney').textContent = W.money; $('smithMoney').textContent = W.money;
+  $('energyFill').style.height = (energy / ENERGYMAX * 100) + '%'; $('hpFill').style.height = (me.hp / HPMAX * 100) + '%';
+  sel = selId(); const a = ctxAction().e; if (a !== lastAct) { $('actBtn').textContent = a; lastAct = a; }
+}
+function hostUpdate(dt) {
+  W.time += dt * 10 / 7;
+  npcUpdate(dt);
+  monsterUpdate(dt);
+  for (const a of W.animals) {
+    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) { const pen = roamOf(a.k); a.tx = ri(pen.x0, pen.x1) + .5; a.ty = ri(pen.y0, pen.y1) + .5; } continue; }
+    const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = ((ANIMALS[a.k] || ANIMALS.chicken).sp) * dt;
+    if (d < sp || !(d > 0)) { a.wait = 1 + Math.random() * 4; continue; }
+    a.x += dx / d * sp; a.y += dy / d * sp; a.dir = dx < 0 ? 1 : 2;
+  }
+  const players = [me, ...Object.values(others)];
+  if (W.time >= DAY_END || players.every(p => p.sleep)) { if (W.time >= DAY_END) toast('Saat 02:00… yorgunluktan uyuyakaldın'); hostNewDay(); }
+  if ((sendT -= dt) <= 0 && conns.length) {
+    sendT = .08;
+    broadcast({ t: 'ps', time: W.time, money: W.money,
+      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint }),
+      an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0]),
+      np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
+      mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0])) });
+  }
+  if (dirty && (wT -= dt) <= 0) flushWorld();
+  if ((saveT -= dt) <= 0) { saveT = 20; saveWorld(); }
+}
+function flushWorld() {
+  if (!dirty) return;
+  wT = .1; dirty = false;
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+}
+
+// ---------- Döngü ----------
+let last = performance.now();
+function frame(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  if (running && W) { update(dt); render(dt); }
+  requestAnimationFrame(frame);
+}
+setInterval(() => {
+  const t = performance.now();
+  if (!running || !W || t - last < 200) return;
+  const dt = Math.min(.25, (t - last) / 1000); last = t;
+  update(dt);
+  if (fade.dir) { if (fade.dir === 1 && fade.cb) { const cb = fade.cb; fade.cb = null; cb(); } fade.dir = 0; fade.a = 0; }
+}, 100);
+addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
+addEventListener('pagehide', saveWorld);
+
+initGfx(); resize(); initUI();
+requestAnimationFrame(frame);
