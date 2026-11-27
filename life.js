@@ -54,7 +54,7 @@ function lifeItems() {
     lahmacun: { n: 'Lahmacun', e: '🍕', food: 65, price: 95, d: 'İncecik, bol yeşillikli. +65 enerji.' },
     iksir: { n: 'Can İksiri', e: '🧪', food: 5, heal: 60, price: 150, d: 'Savaşçı Bahattin\'in iksiri. +60 can.' },
   });
-  lifeItems2();
+  lifeItems2(); storyItems();
   INN_LIST.push('kahve', 'bira', 'ayran', 'salep', 'limonata', 'tost', 'lahmacun');
   for (const [k, w] of Object.entries(WEAPONS)) { if (!IT[k]) continue; if (!IT[k].price && HUNT_PRICE[k]) IT[k].price = HUNT_PRICE[k]; if (!IT[k].sell) IT[k].sell = Math.round((IT[k].price || w.dmg * 120) / 4); }
   for (const k of Object.keys(ARMOR)) if (IT[k] && !IT[k].price && HUNT_PRICE[k]) { IT[k].price = HUNT_PRICE[k]; IT[k].sell = Math.round(HUNT_PRICE[k] / 4); }
@@ -606,6 +606,7 @@ function lifeTick(dt) {
   // sarhoşluk
   if (drunk() && (buffs.hic -= dt) <= 0) { buffs.hic = 4 + Math.random() * 4; me.say = { text: 'Hık! 🥴', until: Date.now() + 1100 }; }
   if (me.map === 'in_hall' && !localStorage.getItem('dc_cc_tip')) { localStorage.setItem('dc_cc_tip', '1'); toast('📜 Duvardaki Köy Defteri panosuna bak: kasabayı birlikte canlandırın!'); }
+  storyTick(); storyClientTick();
   // av görevleri
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }

@@ -61,7 +61,7 @@ function machineAction(m, objs, key, o, a, r, add) {
   if (!o || !MACHINES[o.k]) return;
   if (a.k === 'mcollect') {
     if (!o.out || o.done > absMin()) return;
-    add(o.out, o.n || 1); r.msg = `🧺 ${IT[o.out].n} aldın!`; r.ok = true;
+    add(o.out, o.n || 1); W.stats = W.stats || {}; W.stats.art = (W.stats.art || 0) + (o.n || 1); r.msg = `🧺 ${IT[o.out].n} aldın!`; r.ok = true;
     if (o.k === 'p_hive') { o.done = absMin() + 3 * 1440; } else { delete o.out; delete o.done; delete o.n; }
     return;
   }

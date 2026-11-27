@@ -261,7 +261,7 @@ function performAction(pid, a) {
     case 'water': if (s) { s.w = 1; r.ok = true; } break;
     case 'fert': if (s && !s.f) { s.f = 1; add('fert', -1); r.msg = 'Gübre serildi 🟤'; r.ok = true; } else if (s) r.msg = 'Burası zaten gübreli'; break;
     case 'clearCrop': if (s && s.c && s.c.dead) { s.c = null; r.ok = true; } break;
-    case 'plant': if (s && !s.c && IT[a.seed] && IT[a.seed].seed && CROPS[IT[a.seed].seed].s.includes(seasonOf(W.day))) { s.c = { t: IT[a.seed].seed, g: 0 }; add(a.seed, -1); r.ok = true; } break;
+    case 'plant': if (s && !s.c && IT[a.seed] && IT[a.seed].seed && CROPS[IT[a.seed].seed].s.includes(seasonOf(W.day))) { s.c = { t: IT[a.seed].seed, g: 0 }; add(a.seed, -1); r.ok = true; W.stats = W.stats || {}; W.stats.plant = (W.stats.plant || 0) + 1; } break;
     case 'harvest':
       if (s && s.c && cropReady(s.c)) { const cd = CROPS[s.c.t]; add(s.c.t, Math.random() < .15 ? 2 : 1); if (cd.regrow) s.c.g = cd.days - cd.regrow; else s.c = null; r.ok = true; }
       break;
@@ -326,7 +326,7 @@ function performAction(pid, a) {
     }
     case 'drop': { const p = playerById(pid); if (p && IT[a.item]) { W.drops.push({ id: W.nid++, map: p.map, x: p.x, y: p.y + .3, item: a.item, n: a.n }); r.ok = true; } break; }
     case 'pickup': { const i = W.drops.findIndex(d => d.id === a.id); if (i >= 0) { const d = W.drops[i]; W.drops.splice(i, 1); add(d.item, d.n || 1); r.ok = true; } break; }
-    case 'ship': { const it = IT[a.item]; if (it && it.sell && a.n > 0) { W.bin += it.sell * a.n; W.binItems = W.binItems || {}; W.binItems[a.item] = (W.binItems[a.item] || 0) + a.n; add(a.item, -a.n); r.msg = `📦 ${a.n} ${it.n} kutuya kondu (+${it.sell * a.n} sabah)`; r.ok = true; } break; }
+    case 'ship': { const it = IT[a.item]; if (it && it.sell && a.n > 0) { W.bin += it.sell * a.n; W.stats = W.stats || {}; W.stats.ship = (W.stats.ship || 0) + a.n; W.binItems = W.binItems || {}; W.binItems[a.item] = (W.binItems[a.item] || 0) + a.n; add(a.item, -a.n); r.msg = `📦 ${a.n} ${it.n} kutuya kondu (+${it.sell * a.n} sabah)`; r.ok = true; } break; }
     case 'buy': {
       const it = IT[a.item], n = a.n || 1; if (!it || !it.price) break;
       const cost = it.price * n;
@@ -971,7 +971,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------

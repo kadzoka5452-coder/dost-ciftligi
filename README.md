@@ -249,3 +249,9 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 ## Köy Defteri ve zanaat (v25)
 - Zanaat makineleri (Üretim sekmesinden yapılır, çiftliğe konur): Kavanoz (reçel/turşu), Fıçı (meyve-sebze suyu), Peynir Makinesi, Mayonez Makinesi, Dokuma Tezgahı (kumaş), Eritme Fırını (külçe), Arı Kovanı (bal).
 - Muhtarlıktaki Köy Defteri: 5 oda, 16 paket. Her paket ödül verir, her oda kasabaya kalıcı bir nimet açar (bereketli toprak, otomatik yemlik, usta balıkçı, maden vagonu ile hızlı yolculuk, bereketli sofra). Hepsi bitince 10.000 altın.
+
+## Hikaye: Dedenin Mirası (v29)
+- Açılış sahnesi: şehirdeki ofis hayatı, dedenin mektubu, köye yolculuk, Muhtar Hasan'ın karşılaması.
+- 7 bölümlük ana görev zinciri, sol üstte görev kartı, dokununca Hikaye Defteri.
+- MegaMarket'ten Kerem Bey köyü satın almak istiyor; Köy Defteri tamamlanınca vazgeçiyor.
+- Madenin 10/20/30. katlarında dedenin günlük sayfaları, 40. katta Kayıp Pınar ve final.
