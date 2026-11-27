@@ -656,6 +656,7 @@ function render(dt) {
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
   ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
+  drawWalkMark(g, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {
     const X0 = 24 * T - 6, X1 = 32 * T + 6, Y0 = 4 * T - 20, Y1 = 10 * T, u = HOUSE_UPG[W.build.lvl];
     g.fillStyle = OUTC; for (let x = X0; x <= X1; x += 22) g.fillRect(x - 1, Y0, 4, Y1 - Y0);
@@ -730,7 +731,7 @@ function render(dt) {
     else if (fade.dir === -1 && fade.a <= 0) { fade.a = 0; fade.dir = 0; }
   }
   if (fade.a > 0) { g.fillStyle = `rgba(0,0,0,${fade.a})`; g.fillRect(0, 0, cv.width, cv.height); }
-  if (joy.id !== null) {
+  if (joy.id !== null && joy.drag) {
     const dpr = cv.width / innerWidth;
     g.fillStyle = '#ffffff30'; g.beginPath(); g.arc(joy.ox * dpr, joy.oy * dpr, 55 * dpr, 0, 7); g.fill();
     g.fillStyle = '#ffffff90'; g.beginPath(); g.arc((joy.ox + joy.dx * 55) * dpr, (joy.oy + joy.dy * 55) * dpr, 24 * dpr, 0, 7); g.fill();

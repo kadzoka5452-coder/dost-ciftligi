@@ -277,3 +277,23 @@ img.inl { width: 16px; height: 16px; vertical-align: middle; image-rendering: pi
 .ccNames { font-size: 11px; opacity: .75; }
 #wmTravel { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; margin: 8px 0; } #wmTravel b { width: 100%; }
 #wmTravel button { flex: 1; padding: 7px 4px; font-weight: 700; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; } #wmTravel button:disabled { opacity: .5; }
+
+/* yatay telefon düzeni */
+body.land .slot { width: 36px; height: 36px; } body.land .slot img { width: 26px; height: 26px; } body.land .slot .cnt { font-size: 11px; }
+body.land #hotbar { padding: 4px; gap: 2px; bottom: calc(env(safe-area-inset-bottom) + 4px); max-width: calc(100vw - 240px); }
+body.land #actBtn { width: 76px; height: 76px; font-size: 32px; right: calc(env(safe-area-inset-right) + 18px); bottom: calc(env(safe-area-inset-bottom) + 12px); }
+body.land #energyBox, body.land #hpBox { bottom: calc(env(safe-area-inset-bottom) + 98px); height: 92px; }
+body.land #clockBox { transform: scale(.82); transform-origin: top right; }
+body.land #mini { top: calc(env(safe-area-inset-top) + 76px); width: 100px; height: 72px; }
+body.land #editBtn { top: calc(env(safe-area-inset-top) + 154px) !important; }
+body.land #dlg { bottom: calc(env(safe-area-inset-bottom) + 48px); width: min(560px, calc(100vw - 230px)); }
+body.land .card { max-height: 94vh; padding: 12px 14px; }
+body.land #fishCv { height: 72vh; width: 25vh; right: 22%; }
+body.land #emoteMenu { max-height: 82vh; top: calc(env(safe-area-inset-top) + 50px); }
+body.land #chatLog { max-width: 38vw; top: calc(env(safe-area-inset-top) + 50px); }
+body.land #toast { top: 14%; font-size: 14px; }
+/* yan çevir ipucu */
+#rotTip { position: fixed; inset: 0; z-index: 80; background: #10163aee; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; }
+#rotTip .rotIc { font-size: 64px; animation: rot 1.8s ease-in-out infinite; } #rotTip b { font-size: 22px; } #rotTip span { max-width: 300px; opacity: .85; }
+#rotTip button { margin-top: 10px; padding: 10px 18px; font-weight: 800; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; }
+@keyframes rot { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }

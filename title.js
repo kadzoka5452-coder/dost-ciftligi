@@ -11,6 +11,7 @@ function applySettings() {
   document.body.classList.toggle('ui-l', SETTINGS.ui === 'l');
   const mini = document.getElementById('mini'); if (mini) mini.classList.toggle('off', !SETTINGS.minimap);
   if (typeof resize === 'function' && typeof cv !== 'undefined') resize();
+  if (typeof lockLandscape === 'function') { lockLandscape(); orientCheck(); }
 }
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function toggleFullscreen() {
@@ -32,6 +33,7 @@ function openSettings() {
   const tog = (key, onT = 'Açık', offT = 'Kapalı') => { const b = document.createElement('button'); b.className = 'tg' + (SETTINGS[key] ? ' on' : ''); b.textContent = SETTINGS[key] ? onT : offT; b.onclick = () => { SETTINGS[key] = !SETTINGS[key]; saveSettings(); applySettings(); openSettings(); }; return b; };
   const fs = document.createElement('button'); fs.className = 'tg' + (isFull() ? ' on' : ''); fs.textContent = isFull() ? 'Açık' : 'Kapalı'; fs.onclick = toggleFullscreen;
   row('🖥️ Tam ekran', fs, 'iPhone\'da "Ana ekrana ekle" kullan');
+  row('📱 Yatay ekran kilidi', tog('land'), 'Tam ekranda telefonu yan tutunca döndürmeyi kilitler');
   const zw = document.createElement('div'); zw.className = 'zoomBox';
   const zl = document.createElement('span'); zl.className = 'zv';
   const zs = document.createElement('input'); zs.type = 'range'; zs.min = -3; zs.max = 3; zs.step = 1; zs.value = SETTINGS.zoom;

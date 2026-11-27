@@ -1,0 +1,9 @@
+{
+  "name": "Dost Çiftliği",
+  "short_name": "Dost Çiftliği",
+  "start_url": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#2d5a27",
+  "theme_color": "#2d5a27"
+}

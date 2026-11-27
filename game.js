@@ -756,19 +756,19 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const cv = $('c'), ctx = cv.getContext('2d');
-cv.addEventListener('pointerdown', e => { if (!running || joy.id !== null) return; joy.id = e.pointerId; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointerdown', e => { if (!running || joy.id !== null) return; joyDown(e); cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
-  if (e.pointerId !== joy.id) return;
+  if (e.pointerId !== joy.id || !joyMove(e)) return;
   let dx = e.clientX - joy.ox, dy = e.clientY - joy.oy; const L = Math.hypot(dx, dy), M = 55;
   if (L > M) { joy.ox += dx * (1 - M / L); joy.oy += dy * (1 - M / L); dx *= M / L; dy *= M / L; }
   joy.dx = dx / M; joy.dy = dy / M;
 });
-const endJoy = e => { if (e.pointerId === joy.id) { joy.id = null; joy.dx = joy.dy = 0; } };
+const endJoy = e => { if (e.pointerId === joy.id) { if (e.type === 'pointerup') joyUp(e); joy.id = null; joy.dx = joy.dy = 0; joy.drag = false; } };
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 $('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); doAction(); });
 
 // ---------- Etkileşim ----------
-function front() { const d = DIRS[me.dir]; return { x: Math.floor(me.x) + d[0], y: Math.floor(me.y) + d[1] }; }
+function front() { const ct = ctrlTarget(); if (ct) return ct; const d = DIRS[me.dir]; return { x: Math.floor(me.x) + d[0], y: Math.floor(me.y) + d[1] }; }
 function animalAt(f) { if (me.map !== 'farm') return null; return W.animals.find(a => Math.abs((a.rx ?? a.x) - (f.x + .5)) < .85 && Math.abs((a.ry ?? a.y) - (f.y + .5)) < .85); }
 function useEnergy(n) { if (me.faint) return false; energy -= n; if (energy <= 0) { energy = 0; faint(); } else if (energy < 15) toast('Çok yorgunsun 😩 Bir şey ye ya da uyu'); return true; }
 function shopOpen() { const s = W.npcs.fatma; return s.map === 'in_shop' && W.time >= 540 && W.time < 1020; }
@@ -903,6 +903,7 @@ function update(dt) {
   let mx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
   let my = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
   if (joy.id !== null && Math.hypot(joy.dx, joy.dy) > .25) { mx = joy.dx; my = joy.dy; }
+  if (mx || my) me.walk = null; else if (me.walk) [mx, my] = walkStep();
   const L = Math.hypot(mx, my);
   me.moving = L > 0 && !dlg && !fade.dir && !anyModalOpen() && !chatOpen && !me.faint && !fishGame && !(me.emote && (me.emote.k === 'carried' || me.emote.k === 'arm'));
   if (me.emote && ((me.moving && !EMOTES[me.emote.k].keep) || (EMOTES[me.emote.k].dur && Date.now() - me.emote.t > EMOTES[me.emote.k].dur))) { if (me.emote.seat && me.sitFrom) { me.x = me.sitFrom.x; me.y = me.sitFrom.y; me.sitFrom = null; } me.emote = null; }
@@ -988,5 +989,5 @@ setInterval(() => {
 addEventListener('visibilitychange', () => { if (document.hidden) saveWorld(); });
 addEventListener('pagehide', saveWorld);
 
-initGfx(); resize(); initUI(); initTitle();
+initGfx(); resize(); initUI(); initTitle(); initControls(); orientCheck();
 requestAnimationFrame(frame);
