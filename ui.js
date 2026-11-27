@@ -7,9 +7,12 @@ const SKINS = ['#f8dcc0', '#f3c391', '#e0a878', '#c98c5a', '#9a6440', '#6e4428']
 const HAIRC = ['#1f1410', '#4a2f1a', '#7a4a24', '#c4472a', '#e8c56a', '#b9b4ad', '#3d6fc4', '#e84393', '#2f8f6a'];
 const CLOTH = ['#e74c3c', '#3498db', '#9b59b6', '#f39c12', '#1abc9c', '#e84393', '#2c3e50', '#6a8a3a', '#f6f0e2', '#8a5a2e', '#f4d03f', '#111111'];
 const PANTC = ['#3d5a8a', '#2c3e50', '#5a4a3a', '#6e4a2a', '#8e5aa8', '#c0392b', '#3f7a5a', '#f6f0e2', '#e84393', '#111111'];
-const HSTY = [['short', 'Kısa'], ['long', 'Uzun'], ['pony', 'At kuyruğu'], ['bun', 'Topuz'], ['spiky', 'Dikenli'], ['bald', 'Kel']];
-const HATS = [[null, 'Yok'], ['straw', 'Hasır şapka'], ['cap', 'Kep'], ['beanie', 'Bere'], ['bow', 'Kurdele'], ['helmet', 'Baret']];
-const HATC = [null, '#c0392b', '#2f5d8a', '#f2c230', '#ff6b8b', '#2c3e50', '#6a8a3a', '#f6f0e2'];
+const HSTY = [['short', 'Kısa'], ['long', 'Uzun'], ['pony', 'At kuyruğu'], ['bun', 'Topuz'], ['spiky', 'Dikenli'], ['wavy', 'Dalgalı'], ['braid', 'Örgü'], ['pig', 'İki örgü'], ['bob', 'Küt'], ['curly', 'Kıvırcık'], ['afro', 'Afro'], ['side', 'Yan ayrık'], ['mohawk', 'Mohikan'], ['bald', 'Kel']];
+const HATS = [[null, 'Yok'], ['scarf', 'Eşarp'], ['bandana', 'Bandana'], ['straw', 'Hasır şapka'], ['cap', 'Kep'], ['beanie', 'Bere'], ['beret', 'Fransız bere'], ['flower', 'Çiçek taç'], ['bow', 'Kurdele'], ['helmet', 'Baret']];
+const BEARDS = [[null, 'Yok'], ['stubble', 'Kirli sakal'], ['mus', 'Bıyık'], [true, 'Sakal']];
+const GLASSES = [[null, 'Yok'], ['round', 'Yuvarlak'], ['sun', 'Güneş']];
+const EYES = ['#1d1d1d', '#5a3a1a', '#2f6db0', '#3f8f4a', '#8a6a2a', '#7a4ab0'];
+const HATC = [null, '#c0392b', '#2f5d8a', '#f2c230', '#ff6b8b', '#2c3e50', '#6a8a3a', '#f6f0e2', '#c0587a', '#8a5ab0', '#2a9d8f', '#1d1d1d'];
 
 const EMOTES = {
   sit: { e: '🪑', n: 'Otur' }, lie: { e: '🛌', n: 'Yat' }, laugh: { e: '😂', n: 'Gül', dur: 3500 }, hug: { e: '🤗', n: 'Sarıl', dur: 4000 },
@@ -50,6 +53,14 @@ function openSmith() {
       bt.textContent = 'Yükselt'; bt.disabled = W.money < nx.price || have < nx.q;
       bt.onclick = () => act({ k: 'upgrade', tool: t, lv: lv + 1, have: invCount(nx.mat) });
     }
+    row.appendChild(bt); L.appendChild(row);
+  }
+  const hd = document.createElement('h3'); hd.className = 'smithH'; hd.textContent = '⚔️ Silahlar ve zırhlar'; L.appendChild(hd);
+  for (const id of ['w_dg1', 'w_dg2', 'w_bow1', 'w_bow2', 'w_sw2', 'ok', 'a_h1', 'a_c1', 'a_b1', 'a_h2', 'a_c2', 'a_b2', 'r_cop']) {
+    const it = IT[id]; if (!it || !it.price) continue; const n = id === 'ok' ? 10 : 1, cost = it.price * n, row = document.createElement('div'); row.className = 'shopRow';
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n}${n > 1 ? ' ×' + n : ''} — ${cost} 💰</b>${it.d || ''}</div>`;
+    const bt = document.createElement('button'); bt.textContent = 'Satın al'; bt.disabled = W.money < cost;
+    bt.onclick = () => { if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); setTimeout(openSmith, 400); };
     row.appendChild(bt); L.appendChild(row);
   }
   $('smithModal').classList.remove('hidden');
@@ -188,8 +199,8 @@ function selectSlot(i) {
 let invPick = null, invTab = 'inv';
 function toggleInv() { const m = $('invModal'); if (m.classList.contains('hidden')) { invPick = null; m.classList.remove('hidden'); showInvTab(invTab); } else m.classList.add('hidden'); }
 function showInvTab(t) {
-  invTab = t; $('tabInv').classList.toggle('on', t === 'inv'); $('tabCraft').classList.toggle('on', t === 'craft');
-  $('invPane').classList.toggle('hidden', t !== 'inv'); $('craftPane').classList.toggle('hidden', t !== 'craft');
+  invTab = t; $('tabInv').classList.toggle('on', t === 'inv'); $('tabCraft').classList.toggle('on', t === 'craft'); $('tabGear').classList.toggle('on', t === 'gear');
+  $('invPane').classList.toggle('hidden', t !== 'inv'); $('craftPane').classList.toggle('hidden', t !== 'craft'); $('gearPane').classList.toggle('hidden', t !== 'gear');
   refreshInvUI();
 }
 function itemInfo(s) {
@@ -199,6 +210,7 @@ function itemInfo(s) {
 }
 function refreshInvUI() {
   if ($('invModal').classList.contains('hidden')) return;
+  if (invTab === 'gear') return renderGearTab();
   if (invTab === 'inv') {
     const g = $('invGrid'); g.innerHTML = '';
     for (let i = 0; i < INV_N; i++) {
@@ -333,11 +345,14 @@ function buildCreator() {
   row('Ten', sw(SKINS, 'skin'));
   row('Saç', cyc(HSTY, 'hs'));
   row('Saç rengi', sw(HAIRC, 'hair'));
+  row('Göz', sw(EYES, 'eye'));
+  row('Sakal / bıyık', cyc(BEARDS, 'beard'));
+  row('Gözlük', cyc(GLASSES, 'glasses'));
   row('Üst', sw(CLOTH, 'shirt'));
   row('Alt', tog([[false, '👖 Pantolon'], [true, '👗 Etek']], 'dress'));
   row('Alt rengi', sw(PANTC, 'pants'));
   row('Şapka', cyc(HATS, 'hat'));
-  if (crLook.hat) row('Şapka rengi', sw(HATC, 'hatCol'));
+  if (crLook.hat && crLook.hat !== 'flower') row(crLook.hat === 'scarf' ? 'Eşarp rengi' : 'Şapka rengi', sw(HATC, 'hatCol'));
   drawCreatorPreview();
 }
 function drawCreatorPreview() {
@@ -420,7 +435,7 @@ function initUI() {
     const text = `Dost Çiftliği'ne gel! Oda kodu: ${roomCode()}\n${location.href.split('?')[0]}?oda=${roomCode()}`;
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Kopyalandı!'); } } catch (e) { }
   };
-  $('tabInv').onclick = () => showInvTab('inv'); $('tabCraft').onclick = () => showInvTab('craft');
+  $('tabInv').onclick = () => showInvTab('inv'); $('tabCraft').onclick = () => showInvTab('craft'); $('tabGear').onclick = () => showInvTab('gear');
   $('invClose').onclick = () => $('invModal').classList.add('hidden');
   $('trashBtn').onclick = () => { if (invPick === null || !inv[invPick] || IT[inv[invPick].id].tool) return; const s = inv[invPick]; inv[invPick] = null; invPick = null; toast(`🗑️ ${s.n} ${IT[s.id].n} atıldı`); buildHotbar(); saveInv(); refreshInvUI(); };
   $('buildClose').onclick = () => $('buildModal').classList.add('hidden');

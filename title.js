@@ -3,7 +3,7 @@
    Başlangıç ekranı (animasyonlu), ayarlar ve yapımcı
    ========================================================= */
 const SET_KEY = 'dc_set_v1';
-const SETTINGS = { zoom: 0, ui: 'n', minimap: true, names: true, weather: true, vibe: true };
+const SETTINGS = { zoom: 0, ui: 'n', minimap: true, names: true, weather: true, vibe: true, auto: false };
 try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch (e) { }
 function saveSettings() { localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); }
 function applySettings() {
@@ -48,6 +48,7 @@ function openSettings() {
   const vol = (key, label) => { const b = document.createElement('div'); b.className = 'zoomBox'; const s = document.createElement('input'); s.type = 'range'; s.min = 0; s.max = 1; s.step = .05; s.value = SETTINGS[key]; const v = document.createElement('span'); v.className = 'zv'; v.textContent = Math.round(SETTINGS[key] * 100) + '%'; s.oninput = () => { SETTINGS[key] = +s.value; v.textContent = Math.round(SETTINGS[key] * 100) + '%'; saveSettings(); if (typeof setVolumes === 'function') setVolumes(); }; s.onchange = () => { if (typeof sfx === 'function') sfx(key === 'sfx' ? 'pickup' : 'click'); }; b.append(s, v); row(label, b); };
   vol('sfx', '🔊 Efekt sesi'); vol('amb', '🌿 Ortam sesi');
   row('📳 Titreşim', tog('vibe'));
+  row('⚔️ Otomatik saldırı', tog('auto'), 'Silahın varsa yakındaki canavara kendiliğinden vurur');
   document.getElementById('settings').classList.remove('hidden');
 }
 

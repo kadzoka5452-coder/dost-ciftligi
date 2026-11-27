@@ -9,7 +9,7 @@
 <title>Dost Çiftliği</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 </head>
 <body>
@@ -143,13 +143,14 @@
 <!-- Envanter + Üretim -->
 <div id="invModal" class="modal hidden">
   <div class="card wide">
-    <div class="tabs"><button id="tabInv" class="on">🎒 Envanter</button><button id="tabCraft">🔨 Üretim</button></div>
+    <div class="tabs"><button id="tabInv" class="on">🎒 Envanter</button><button id="tabCraft">🔨 Üretim</button><button id="tabGear">🛡️ Karakter</button></div>
     <div id="invPane">
       <div id="invGrid" class="grid"></div>
       <div class="invFoot"><div id="invInfo"></div><button id="trashBtn" class="small">🗑️ At</button></div>
       <p class="hint">İlk satır alt çubuğundur. Bir eşyaya dokun, sonra başka bir kareye dokunarak yer değiştir.</p>
     </div>
     <div id="craftPane" class="hidden"><div id="craftList"></div></div>
+    <div id="gearPane" class="hidden"></div>
     <button class="big" id="invClose">Kapat</button>
   </div>
 </div>
@@ -178,7 +179,7 @@
 <div id="smithModal" class="modal hidden">
   <div class="card">
     <h2>⚒️ Demirci Zeynep <span class="money">💰 <span id="smithMoney"></span></span></h2>
-    <p class="hint">Aletleri buradan al ve geliştir: Temel → Bakır → Demir → Ametist.</p>
+    <p class="hint">Aletleri geliştir; hançer, yay, kılıç ve zırh satın al.</p>
     <div id="smithList"></div>
     <button class="big" id="smithClose">Kapat</button>
   </div>
@@ -249,17 +250,19 @@
 
 <div id="dayScreen" class="modal hidden"><div class="card center" id="dayText"></div></div>
 
-<script src="sprites.js?v=18"></script>
-<script src="animals.js?v=18"></script>
-<script src="items.js?v=18"></script>
-<script src="decor.js?v=18"></script>
-<script src="props.js?v=18"></script>
-<script src="maps.js?v=18"></script>
-<script src="render.js?v=18"></script>
-<script src="npc.js?v=18"></script>
-<script src="title.js?v=18"></script>
-<script src="sound.js?v=18"></script>
-<script src="ui.js?v=18"></script>
-<script src="game.js?v=18"></script>
+<script src="sprites.js?v=19"></script>
+<script src="animals.js?v=19"></script>
+<script src="items.js?v=19"></script>
+<script src="decor.js?v=19"></script>
+<script src="content.js?v=19"></script>
+<script src="props.js?v=19"></script>
+<script src="maps.js?v=19"></script>
+<script src="render.js?v=19"></script>
+<script src="npc.js?v=19"></script>
+<script src="title.js?v=19"></script>
+<script src="sound.js?v=19"></script>
+<script src="combat.js?v=19"></script>
+<script src="ui.js?v=19"></script>
+<script src="game.js?v=19"></script>
 </body>
 </html>

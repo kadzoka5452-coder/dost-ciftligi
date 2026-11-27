@@ -203,3 +203,12 @@ h3 { margin: 12px 0 6px; }
 body.ui-s #hud, body.ui-s #hotbar, body.ui-s #actBtn, body.ui-s #selName { zoom: .82; }
 body.ui-l #hud, body.ui-l #hotbar, body.ui-l #actBtn, body.ui-l #selName { zoom: 1.2; }
 #settings, #credits { z-index: 60; }
+
+/* ekipman */
+.gearTop { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; margin-bottom: 8px; }
+.gearPrev { width: 64px; height: 96px; image-rendering: pixelated; background: #cfe9f7; border: 2px solid #a8642a; border-radius: 4px; }
+.gearSlots { display: grid; grid-template-columns: repeat(3, 48px); gap: 5px; }
+.gslot { width: 48px; height: 48px; position: relative; }
+.gslot .gl { font-size: 10px; color: #8a5a2a; }
+.gearStats { font-size: 13px; line-height: 1.45; text-align: left; }
+.smithH { margin: 12px 0 6px; font-size: 16px; }

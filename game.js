@@ -112,6 +112,16 @@ Object.assign(IT, {
   kabuk: { n: 'Yengeç Kabuğu', e: '🦀', sell: 60, d: 'Taş yengeçlerinden düşer.' }, gold: { n: 'Altın', e: '🟡', sell: 70, d: 'Madenin derinlerinde bulunur.' },
   elmas: { n: 'Elmas', e: '💎', sell: 750, d: 'Çok nadir! Madenin en derinlerinde.' },
 });
+for (const [k, o] of Object.entries(ORES2)) IT[k] = { n: o.n, e: o.gem ? '💎' : '🪨', sell: o.sell, d: `Madenin ${o.min}. katından itibaren bulunur.` };
+for (const [k, f] of Object.entries(FISH2)) IT[k] = { n: f.n, e: '🐟', sell: f.sell };
+for (const [k, w] of Object.entries(WEAPONS)) IT[k] = { n: w.n, e: w.type === 'bow' ? '🏹' : w.type === 'dagger' ? '🔪' : '🗡️', tool: 1, weapon: 1, price: w.price, d: `${w.type === 'bow' ? 'Yay (ok harcar)' : w.type === 'dagger' ? 'Hançer (çok hızlı)' : 'Kılıç (3\'lü kombo)'} · hasar ${w.dmg}` };
+for (const [k, a] of Object.entries(ARMOR)) IT[k] = { n: a.n, e: a.slot === 'ring' ? '💍' : '🛡️', armor: 1, price: a.price, sell: Math.round((a.price || 800) / 4), d: a.d || `${({ head: 'Kask', chest: 'Göğüslük', feet: 'Ayakkabı' })[a.slot]} · savunma ${a.def}${a.spd ? ` · hız +${Math.round(a.spd * 100)}%` : ''}` };
+IT.ok = { n: 'Ok', e: '➶', price: 4, d: 'Yay ile atılır. 10 tane: 2 odun + 1 taş.' };
+IT.kemik = { n: 'Kemik', e: '🦴', sell: 40, d: 'İskeletlerden düşer.' }; IT.kor = { n: 'Kor', e: '🔥', sell: 70, d: 'Ateş ruhlarından düşer.' };
+function pickOre(n) {
+  const L = [['copper', n < 20 ? 10 : 4], ['coal', 8], ['iron', n >= 6 ? 8 : 0], ['silver', n >= 8 ? 6 : 0], ['gold', n >= 18 ? 5 : 0], ['gem', n >= 12 ? 3 : 0], ['ruby', n >= 16 ? 2 : 0], ['emerald', n >= 22 ? 2 : 0], ['obsidian', n >= 30 ? 2.5 : 0], ['elmas', n >= 28 ? .7 : 0]];
+  let tot = L.reduce((a, x) => a + x[1], 0), r = Math.random() * tot; for (const [id, w] of L) if ((r -= w) < 0) return id; return 'copper';
+}
 const INN_LIST = ['cay', 'corba', 'borek', 'kofte'];
 const HPMAX = 100, MINE_MAX = 40;
 const TIERS = [{ n: 'Temel' }, { n: 'Bakır', mat: 'copper', q: 5, price: 500 }, { n: 'Demir', mat: 'iron', q: 5, price: 1500 }, { n: 'Ametist', mat: 'gem', q: 3, price: 4000 }];
@@ -140,6 +150,9 @@ const FISH = {
   river: [['f_hamsi', 40], ['f_sazan', 35], ['f_alabalik', 20], ['f_levrek', 5]],
   lake: [['f_hamsi', 20], ['f_sazan', 25], ['f_levrek', 25], ['f_alabalik', 15], ['f_balon', 10], ['f_ahtapot', 5]],
 };
+FISH.river.push(['f_turna', 12], ['f_yayin', 6], ['f_somon', 8]);
+FISH.lake.push(['f_istavrit', 18], ['f_cipura', 14], ['f_lufer', 10], ['f_kalkan', 5], ['f_mersin', 1.5]);
+RECIPES.push({ id: 'ok', out: 10, need: { wood: 2, stone: 1 } });
 
 // ---------- Yardımcılar ----------
 const $ = id => document.getElementById(id);
@@ -261,7 +274,7 @@ function performAction(pid, a) {
     case 'mine':
       if (o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble')) {
         o.mx = o.mx || o.hp || 1; o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
-        if (o.hp <= 0) { delete objs[key]; add('stone', o.k === 'pebble' ? 1 : ri(1, 3)); if (o.k === 'ore') add(o.o, o.o === 'gem' || o.o === 'elmas' ? 1 : ri(1, 2)); else if (o.k === 'rock' && Math.random() < .05) add('gem', 1); if (m.mine) mineLadder(m, a.x, a.y, false); }
+        if (o.hp <= 0) { delete objs[key]; add('stone', o.k === 'pebble' ? 1 : ri(1, 3)); if (o.k === 'ore') { const gemmy = o.o === 'gem' || o.o === 'elmas' || (ORES2[o.o] && ORES2[o.o].gem); add(o.o, gemmy ? 1 : ri(1, 2)); if (a.luck && Math.random() < a.luck) add(o.o, 1); } else if (o.k === 'rock' && Math.random() < .05) add('gem', 1); if (m.mine) mineLadder(m, a.x, a.y, false); }
       } else if (o && o.k.startsWith('p_')) pickUpPlaced(); else if (s && !s.c) { delete W.soil[key]; r.ok = true; }
       break;
     case 'chop':
@@ -357,21 +370,19 @@ function performAction(pid, a) {
     }
     case 'attack': {
       const list = W.mons && W.mons[m.id]; if (!list) break;
-      const [dx0, dy0] = DIRS[a.dir];
+      const [dx0, dy0] = DIRS[a.dir], range = a.range || 1.7, arc = a.arc ?? .15;
       for (let i = list.length - 1; i >= 0; i--) {
         const mo = list[i], dx = mo.x - a.x, dy = mo.y - (a.y - .3), d = Math.hypot(dx, dy);
-        if (d > 1.7 || (d > .6 && (dx * dx0 + dy * dy0) / d < .15)) continue;
-        mo.hp -= Math.round(a.pow * (.85 + Math.random() * .3)); mo.hit = Date.now();
-        const kx = mo.x + dx0 * .6, ky = mo.y + dy0 * .6; if (MONS[mo.k].fly || walkableFor(m, Math.floor(kx), Math.floor(ky))) { mo.x = kx; mo.y = ky; }
-        if (mo.hp <= 0) {
-          list.splice(i, 1); const n = m.mine || 1;
-          W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
-          if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
-          if (Math.random() < .2) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
-        }
+        if (d > range || (d > .6 && (dx * dx0 + dy * dy0) / d < arc)) continue;
+        hitMonster(m, list, i, Math.round(a.pow * (.9 + Math.random() * .2)), a.crit, dx0 * (a.kb || .7) + dx * .2, dy0 * (a.kb || .7) + dy * .2);
         r.ok = true;
       }
       break;
+    }
+    case 'shoot': {
+      W.proj = W.proj || {}; const pl = W.proj[m.id] || (W.proj[m.id] = []);
+      pl.push({ id: W.nid++, k: 'arrow', own: 'p', x: a.x, y: a.y, vx: Math.cos(a.ang) * 11, vy: Math.sin(a.ang) * 11, dmg: a.pow, crit: a.crit, life: .9 });
+      r.ok = true; break;
     }
     case 'openChest': {
       if (!o || o.k !== 'mchest') break;
@@ -453,7 +464,7 @@ function hostNewDay() {
     W.build = null; } }
   npcNewDay();
   for (const k of Object.keys(W.objs)) if (k.startsWith('mine_')) delete W.objs[k];
-  W.mons = {}; W.mineDay = {}; W.drops = W.drops.filter(d => !(d.map || '').startsWith('mine_'));
+  W.mons = {}; W.mineDay = {}; W.proj = {}; W.drops = W.drops.filter(d => !(d.map || '').startsWith('mine_'));
   const earned = W.bin;
   W.money += W.bin; W.bin = 0; W.day++; W.time = 360;
   W.weather = W.tomorrow || rollWeather(W.day); W.tomorrow = rollWeather(W.day + 1);
@@ -498,14 +509,14 @@ function defaultInv() { const a = new Array(INV_N).fill(null); a[0] = { id: 'hoe
 function loadInv() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_I));
-    if (d && Array.isArray(d.inv)) { inv = d.inv.map(s => s && IT[s.id] ? s : null); while (inv.length < INV_N) inv.push(null); return; }
+    if (d && Array.isArray(d.inv)) { inv = d.inv.map(s => s && IT[s.id] ? s : null); while (inv.length < INV_N) inv.push(null); gear = Object.assign({ head: null, chest: null, feet: null, ring1: null, ring2: null }, d.gear || {}); return; }
     const old = JSON.parse(localStorage.getItem('dc_inv_v1'));
     if (old && old.inv && !Array.isArray(old.inv)) { inv = defaultInv(); inv[6] = null; for (const [id, n] of Object.entries(old.inv)) if (IT[id] && !IT[id].tool) invAdd(id, n); return; }
   } catch (e) { }
   inv = defaultInv();
 }
 let invSaveT = 0;
-function saveInv() { clearTimeout(invSaveT); invSaveT = setTimeout(() => localStorage.setItem(SAVE_I, JSON.stringify({ inv })), 300); }
+function saveInv() { clearTimeout(invSaveT); invSaveT = setTimeout(() => localStorage.setItem(SAVE_I, JSON.stringify({ inv, gear })), 300); }
 function saveWorld() { if (role === 'host' && W) localStorage.setItem(SAVE_W, JSON.stringify(W)); }
 function addInv(give) {
   let ch = false;
@@ -580,7 +591,8 @@ function onGuestData(d) {
     }
     for (const id in others) if (!seen[id]) delete others[id];
     for (const [id, x, y, dir, h] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { a.x = x; a.y = y; a.dir = dir; a.h = h; } }
-    if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
+    if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
+    if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
     for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
   }
   else if (d.t === 'res') { applyRes(d); refreshChest(); }
@@ -590,7 +602,7 @@ function onGuestData(d) {
   else if (d.t === 'hurt') hurtMe(d.dmg, d.x, d.y);
 }
 function cleanupNet() { try { peer && peer.destroy(); } catch (e) { } peer = null; conns = []; hostConn = null; others = {}; if (!running) role = 'none'; }
-const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: selId(), tlv: inv[selIdx] && inv[selIdx].lv || 0, sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null });
+const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: me.sw > 0 && me.atkTool ? me.atkTool : selId(), tlv: me.sw > 0 && me.atkTool ? me.atkLv : (inv[selIdx] && inv[selIdx].lv || 0), cb: me.combo || 0, gl: gearLook(), sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null });
 function act(a) {
   a.map = me.map;
   if (a.k === 'ship' || a.k === 'buy' || a.k === 'build' || a.k === 'upgrade') sfx('coin'); else if (a.k === 'harvest' || a.k === 'forage') sfx('harvest');
@@ -605,7 +617,7 @@ function applyRes(r) {
 function doRevive(by) { if (!me.faint) return; me.faint = false; energy = Math.max(energy, 30); me.hp = Math.max(me.hp, 40); $('faintBox').classList.add('hidden'); toast(`🤝 ${by} seni ayağa kaldırdı!`); }
 function hurtMe(dmg, fx0, fy0) {
   if (me.faint || (me.inv && Date.now() < me.inv)) return;
-  me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 1000; vibrate(60); sfx('hurt'); shake(2);
+  dmg = Math.max(1, Math.round(dmg - gearStats().def * .7)); me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 900; vibrate(60); sfx('hurt'); shake(2); dmgNumber(me.x, me.y - 1.3, dmg, false, '#ff6060');
   if (fx0 !== undefined) { const dx = me.x - fx0, dy = me.y - fy0, d = Math.hypot(dx, dy) || 1, nx = me.x + dx / d * .5, ny = me.y + dy / d * .5; if (!collides(nx, me.y)) me.x = nx; if (!collides(me.x, ny)) me.y = ny; }
   if (me.hp <= 0) { faint(); toast('😵 Canın bitti, bayıldın!'); }
 }
@@ -623,37 +635,82 @@ function genMineFloor(n) {
   for (let i = 0; i < rocks && open.length; i++) {
     const [x, y] = take(), r = Math.random();
     let ore = null;
-    if (r < .06 + n * .002 && n >= 28) ore = 'elmas'; else if (r < .1 && n >= 12) ore = 'gem'; else if (r < .2 && n >= 18) ore = 'gold'; else if (r < .32 && n >= 6) ore = 'iron'; else if (r < .42) ore = 'copper';
+    if (r < .45) ore = pickOre(n);
     objs[K(x, y)] = ore ? { k: 'ore', hp: 3 + Math.floor(n / 10), o: ore } : { k: 'rock', hp: 2 + Math.floor(n / 12) };
   }
   if (n % 5 === 0 || n === MINE_MAX) {
     const [x, y] = take(), loot = [[n >= 20 ? 'gold' : 'iron', ri(3, 6)], ['gem', ri(1, 2 + (n >> 4))], [n >= 30 ? 'elmas' : 'copper', n >= 30 ? 1 : ri(5, 9)]];
-    objs[K(x, y)] = { k: 'mchest', loot, gold: n * 40 };
+    objs[K(x, y)] = { k: 'mchest', loot: loot.concat(rollChestLoot(n, true)), gold: n * 40 };
     if (n < MINE_MAX) { const [lx, ly] = take(); objs[K(lx, ly)] = { k: 'ladder' }; }
+    if (n % 5 !== 0) {}
   } else {
-    const cnt = Math.min(9, 3 + Math.floor(n / 6)), tier = n >= 20 ? 2 : n >= 10 ? 1 : 0, sc = 1 + n * .08, dsc = 1 + n * .04;
+    if (Math.random() < .3) { const [cx2, cy2] = take(); objs[K(cx2, cy2)] = { k: 'mchest', loot: rollChestLoot(n, false), gold: n * 10 }; }
+    const cnt = Math.min(10, 3 + Math.floor(n / 5)), tier = n >= 20 ? 2 : n >= 10 ? 1 : 0, sc = 1 + n * .08, dsc = 1 + n * .04;
     for (let i = 0; i < cnt && open.length; i++) {
-      const [x, y] = take(), r = Math.random(), k = n >= 15 && r < .3 ? 'crab' : n >= 5 && r < .6 ? 'bat' : 'slime', M = MONS[k];
+      const [x, y] = take(), r = Math.random(), k = n >= 28 && r < .18 ? 'spirit' : n >= 20 && r < .38 ? 'skel' : n >= 15 && r < .55 ? 'crab' : n >= 5 && r < .75 ? 'bat' : 'slime', M = MONS[k];
       mons.push({ id: W.nid++, k, tier, x: x + .5, y: y + .5, hp: Math.round(M.hp * sc), max: Math.round(M.hp * sc), dmg: Math.round(M.dmg * dsc), cd: 0, wait: 0 });
     }
   }
   dirty = true;
 }
+function hurtPlayer(pl, dmg, x, y) { if (pl === me) hurtMe(dmg, x, y); else { const c = conns.find(c => c.peer === pl.id); c && c.send({ t: 'hurt', dmg, x, y }); } }
+function hitMonster(m, list, j, dmg, crit, kx, ky) {
+  const mo = list[j]; if (mo.st === 'rec' && mo.k === 'crab') dmg = Math.round(dmg * 1.5);
+  mo.hp -= dmg; mo.hit = Date.now(); mo.lh = dmg; mo.lc = crit ? 1 : 0;
+  const kl = Math.hypot(kx, ky) || 1, nx = mo.x + kx / kl * .5, ny = mo.y + ky / kl * .5;
+  if (MONS[mo.k].fly || walkableFor(m, Math.floor(nx), Math.floor(ny))) { mo.x = nx; mo.y = ny; }
+  if (mo.st === 'wind' && Math.random() < .5) { mo.st = 'rec'; mo.t = .4; }
+  if (mo.hp <= 0) {
+    list.splice(j, 1); const n = m.mine || 1;
+    W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
+    if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
+    if (Math.random() < .04) { const [[id, c]] = rollChestLoot(n, false); W.drops.push({ id: W.nid++, map: m.id, x: mo.x - .3, y: mo.y, item: id, n: c }); }
+    if (Math.random() < .2) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
+  }
+  dirty = true;
+}
 function monsterUpdate(dt) {
-  if (!W.mons) return;
+  if (!W.mons) return; W.proj = W.proj || {};
   const players = [me, ...Object.values(others)];
   for (const [mapId, list] of Object.entries(W.mons)) {
-    const here = players.filter(p => p.map === mapId && !p.faint); if (!here.length) continue;
+    const here = players.filter(p => p.map === mapId && !p.faint);
     const m = MAPS[mapId] || buildMineFloor(+mapId.split('_')[1]);
+    const pl = W.proj[mapId] || (W.proj[mapId] = []);
+    for (let i = pl.length - 1; i >= 0; i--) {
+      const pr = pl[i]; pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
+      let dead = pr.life <= 0 || mapSolid(m, Math.floor(pr.x), Math.floor(pr.y));
+      if (!dead && pr.own === 'p') { for (let j = list.length - 1; j >= 0; j--) { const mo = list[j]; if (Math.hypot(mo.x - pr.x, mo.y - .35 - pr.y) < .6) { hitMonster(m, list, j, pr.dmg, pr.crit, pr.vx, pr.vy); dead = true; break; } } }
+      else if (!dead && pr.own === 'm') { for (const pp of here) if (Math.hypot(pp.x - pr.x, pp.y - .45 - pr.y) < .45) { hurtPlayer(pp, pr.dmg, pr.x, pr.y); dead = true; break; } }
+      if (dead) pl.splice(i, 1);
+    }
+    if (!here.length) continue;
     for (const mo of list) {
-      const M = MONS[mo.k]; mo.cd = Math.max(0, mo.cd - dt);
-      let tgt = null, bd = 7; for (const p of here) { const d = Math.hypot(p.x - mo.x, p.y - mo.y); if (d < bd) { bd = d; tgt = p; } }
-      let tx, ty, sp = M.sp * dt;
-      if (tgt) { tx = tgt.x; ty = tgt.y - .2; } else { if ((mo.wait -= dt) <= 0) { mo.wait = 1 + Math.random() * 3; mo.wx = mo.x + (Math.random() - .5) * 4; mo.wy = mo.y + (Math.random() - .5) * 4; } tx = mo.wx ?? mo.x; ty = mo.wy ?? mo.y; sp *= .5; }
-      if (mo.k === 'slime') sp *= .6 + Math.abs(Math.sin(Date.now() / 260 + mo.id)) * .9;
-      const dx = tx - mo.x, dy = ty - mo.y, d = Math.hypot(dx, dy);
-      if (d > .05) { const nx = mo.x + dx / d * Math.min(sp, d), ny = mo.y + dy / d * Math.min(sp, d); if (M.fly || walkableFor(m, Math.floor(nx), Math.floor(mo.y))) mo.x = nx; if (M.fly || walkableFor(m, Math.floor(mo.x), Math.floor(ny))) mo.y = ny; }
-      if (tgt && bd < .65 && mo.cd <= 0) { mo.cd = 1.2; if (tgt === me) hurtMe(mo.dmg, mo.x, mo.y); else { const c = conns.find(c => c.peer === tgt.id); c && c.send({ t: 'hurt', dmg: mo.dmg, x: mo.x, y: mo.y }); } }
+      const M = MONS[mo.k]; mo.cd = Math.max(0, (mo.cd || 0) - dt); mo.tc = Math.max(0, (mo.tc || 0) - dt); mo.st = mo.st || 'idle';
+      let tgt = null, bd = 9; for (const pp of here) { const d = Math.hypot(pp.x - mo.x, pp.y - mo.y); if (d < bd) { bd = d; tgt = pp; } }
+      const move = (vx, vy) => { const nx = mo.x + vx * dt, ny = mo.y + vy * dt; if (M.fly || walkableFor(m, Math.floor(nx), Math.floor(mo.y))) mo.x = nx; else mo.vx = 0; if (M.fly || walkableFor(m, Math.floor(mo.x), Math.floor(ny))) mo.y = ny; else mo.vy = 0; };
+      const toT = (spd) => { const dx = tgt.x - mo.x, dy = tgt.y - .2 - mo.y, d = Math.hypot(dx, dy) || 1; return [dx / d * spd, dy / d * spd]; };
+      if (mo.st === 'wind') { mo.t -= dt; if (mo.t <= 0) {
+          if (mo.k === 'skel' || mo.k === 'spirit') { if (tgt) { const base = Math.atan2(tgt.y - .45 - (mo.y - .4), tgt.x - mo.x); for (const off of mo.k === 'spirit' ? [-.28, 0, .28] : [0]) { const a = base + off, sp2 = mo.k === 'spirit' ? 4.8 : 7; pl.push({ id: W.nid++, k: mo.k === 'spirit' ? 'fire' : 'arrow', own: 'm', x: mo.x, y: mo.y - .4, vx: Math.cos(a) * sp2, vy: Math.sin(a) * sp2, dmg: mo.dmg, life: 2.2 }); } } mo.st = 'rec'; mo.t = .5; mo.cd = mo.k === 'spirit' ? 2.6 : 2; }
+          else { const spd = mo.k === 'slime' ? 6.5 : mo.k === 'bat' ? 7.5 : 5.5; if (tgt) [mo.vx, mo.vy] = toT(spd); mo.st = 'atk'; mo.t = mo.k === 'crab' ? .55 : .3; }
+        } continue; }
+      if (mo.st === 'atk') { mo.t -= dt; move(mo.vx || 0, mo.vy || 0); if (tgt && bd < .7 && mo.tc <= 0) { mo.tc = .8; hurtPlayer(tgt, Math.round(mo.dmg * 1.3), mo.x, mo.y); } if (mo.t <= 0) { mo.st = 'rec'; mo.t = mo.k === 'crab' ? .9 : .6; mo.cd = mo.k === 'crab' ? 2.4 : mo.k === 'bat' ? 1.7 : 1.4; } continue; }
+      if (mo.st === 'rec') { mo.t -= dt; if (mo.t <= 0) mo.st = 'idle'; continue; }
+      if (!tgt) { if ((mo.wait -= dt) <= 0) { mo.wait = 1 + Math.random() * 3; mo.wx = mo.x + (Math.random() - .5) * 4; mo.wy = mo.y + (Math.random() - .5) * 4; } const dx = (mo.wx ?? mo.x) - mo.x, dy = (mo.wy ?? mo.y) - mo.y, d = Math.hypot(dx, dy); if (d > .1) move(dx / d * M.sp * .5, dy / d * M.sp * .5); continue; }
+      // kovalama ve saldırı başlatma
+      if (mo.k === 'skel' || mo.k === 'spirit') {
+        const want = mo.k === 'spirit' ? 4 : 4.5; let [vx, vy] = toT(M.sp);
+        if (bd < want - 1.2) { vx = -vx; vy = -vy; } else if (bd < want + 1.2) { const t2 = vx; vx = -vy * .6; vy = t2 * .6; }
+        if (mo.k === 'spirit') vy += Math.sin(Date.now() / 300 + mo.id) * .8;
+        move(vx, vy);
+        if (mo.cd <= 0 && bd < 8) { mo.st = 'wind'; mo.t = .45; }
+      } else {
+        let [vx, vy] = toT(M.sp * (mo.k === 'slime' ? .6 + Math.abs(Math.sin(Date.now() / 260 + mo.id)) * .9 : 1));
+        if (mo.k === 'bat') { vx += Math.sin(Date.now() / 180 + mo.id) * 1.4; vy += Math.cos(Date.now() / 210 + mo.id) * 1.4; }
+        move(vx, vy);
+        const reach = mo.k === 'slime' ? 2.3 : mo.k === 'bat' ? 3 : 4.5;
+        if (mo.cd <= 0 && bd < reach) { mo.st = 'wind'; mo.t = mo.k === 'crab' ? .55 : mo.k === 'bat' ? .3 : .45; }
+      }
+      if (bd < .6 && mo.tc <= 0) { mo.tc = 1; hurtPlayer(tgt, mo.dmg, mo.x, mo.y); }
     }
   }
 }
@@ -760,6 +817,8 @@ function ctxAction() {
   if (it.place) return { e: '📍', fn: () => { if (m.id !== 'farm') toast('Bunu çiftliğine yerleştirebilirsin'); else act({ k: 'place', item: id, x: f.x, y: f.y }); } };
   if (id === 'fert') return { e: '🟤', fn: () => { if (!s) toast('Gübreyi sürülmüş toprağa ser'); else act({ k: 'fert', x: f.x, y: f.y }); } };
   if (it.food) return { e: '🍽️', fn: () => eat(id) };
+  if (isWeapon(id)) { const wt = weaponOf(id).type; return { e: wt === 'bow' ? '🏹' : wt === 'dagger' ? '🔪' : '🗡️', fn: () => attackWith(selIdx) }; }
+  if (it.armor) return { e: '🛡️', fn: () => equip(id) };
   switch (id) {
     case 'hoe': return { e: '🪏', fn: () => { const tiles = toolTiles(f, lv); if (useEnergy(1 + tiles.length)) { swing(() => { tiles.forEach(([x, y]) => fx('till', x, y)); sfx('hoe'); shake(1); }); act({ k: 'till', x: f.x, y: f.y, tiles }); } } };
     case 'can':
@@ -770,9 +829,9 @@ function ctxAction() {
         const use = tiles.slice(0, can); if (useEnergy(1 + Math.floor(use.length / 2))) { can -= use.length; swing(() => { use.forEach(([x, y]) => pour(x, y)); sfx('water'); }); act({ k: 'water', x: f.x, y: f.y, tiles: use }); buildHotbar(); }
       } };
     case 'scythe': return { e: '✂️', fn: () => { const tiles = lv >= 1 ? toolTiles(f, 3) : [[f.x, f.y]]; if (useEnergy(1)) { swing(() => { tiles.forEach(([x, y]) => fx('cut', x, y)); sfx('swish'); }); act({ k: 'cut', x: f.x, y: f.y, tiles }); } } };
-    case 'pick': return { e: '⛏️', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { const hitRock = o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble'); swing(() => { if (hitRock) { fx('mine', f.x, f.y); sparks(f.x, f.y, o.k === 'ore'); sfx('pick'); shake(1.6); } else { fx('till', f.x, f.y); sfx('hoe'); } }); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv }); } } };
+    case 'pick': return { e: '⛏️', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { const hitRock = o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble'); swing(() => { if (hitRock) { fx('mine', f.x, f.y); sparks(f.x, f.y, o.k === 'ore'); sfx('pick'); shake(1.6); } else { fx('till', f.x, f.y); sfx('hoe'); } }); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv, luck: gearStats().luck }); } } };
     case 'axe': return { e: '🪓', fn: () => { if (useEnergy(Math.max(1, 3 - lv))) { const hitWood = o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig'); swing(() => { if (hitWood) { fx('chop', f.x, f.y); sfx('chop'); shake(1.6); } else sfx('whoosh'); }); act({ k: 'chop', x: f.x, y: f.y, pow: 1 + lv }); } } };
-    case 'sword': return { e: '🗡️', fn: () => { const [dx0, dy0] = DIRS[me.dir], near = ((W.mons && W.mons[me.map]) || []).some(mo => Math.hypot(mo.x - me.x, mo.y - me.y + .3) < 1.7); swing(() => { sfx('whoosh'); if (near) { sfx('squish'); shake(1); } }); act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow: SWORD_DMG[lv] }); } };
+    case '__oldsword': return { e: '🗡️', fn: () => { const [dx0, dy0] = DIRS[me.dir], near = ((W.mons && W.mons[me.map]) || []).some(mo => Math.hypot(mo.x - me.x, mo.y - me.y + .3) < 1.7); swing(() => { sfx('whoosh'); if (near) { sfx('squish'); shake(1); } }); act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow: SWORD_DMG[lv] }); } };
     case 'rod': return { e: '🎣', fn: () => { if (tt !== TT.W) return toast('Suya bakarak oltayı at 🎣'); if (useEnergy(Math.max(2, 4 - lv))) { const [dx0, dy0] = DIRS[me.dir], d = 2 + lv * .5; let bx = f.x, by = f.y; for (let i = 2; i <= d; i++) { const tx = Math.floor(me.x) + dx0 * i, ty = Math.floor(me.y) + dy0 * i; if (tget(m, tx, ty) === TT.W) { bx = tx; by = ty; } else break; } fish = { st: 'cast', t: .45, wait: 1.5 + Math.random() * 3.5, x: bx, y: by, lv, t0: performance.now() }; me.sw = TOOL_DUR; sfx('cast'); } } };
   }
   return { e: '✋', fn: () => toast(it.sell ? `${it.n}: çiftlikteki 📦 kutuya koyarak sat` : it.n) };
@@ -784,7 +843,7 @@ function doAction() {
   if (dialogAdvance()) { actCD = .2; return; }
   actCD = .22;
   if (me.sleep || me.faint) return;
-  sel = selId(); ctxAction().fn();
+  sel = selId(); const swBefore = me.sw; ctxAction().fn(); if (!(me.sw > 0) && !(swBefore > 0) && selId() && !dlg && !anyModalOpen()) me.sw = .26;
 }
 function fishTap() {
   if (fish.st === 'cast') return;
@@ -824,7 +883,7 @@ function checkWarp() {
 const pickPending = {};
 let lastAct = '', saveT = 0;
 function update(dt) {
-  actCD = Math.max(0, actCD - dt); dialogTick(dt); me.sw = Math.max(0, (me.sw || 0) - dt);
+  actCD = Math.max(0, actCD - dt); dialogTick(dt); me.sw = Math.max(0, (me.sw || 0) - dt); if (me.sw <= 0) me.atkTool = null; combatTick(dt);
   let mx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
   let my = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
   if (joy.id !== null && Math.hypot(joy.dx, joy.dy) > .25) { mx = joy.dx; my = joy.dy; }
@@ -839,7 +898,7 @@ function update(dt) {
   if (me.moving) {
     if (me.sleep) { me.sleep = false; $('sleepBox').classList.add('hidden'); }
     if (fish) { fish = null; toast('Olta toplandı'); }
-    const sp = 4.2 * Math.min(1, L) * dt; mx /= L; my /= L;
+    const sp = 4.2 * (1 + gearStats().spd) * Math.min(1, L) * dt; mx /= L; my /= L;
     me.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     const nx = me.x + mx * sp, ny = me.y + my * sp;
     if (!collides(nx, me.y)) me.x = nx;
@@ -880,10 +939,11 @@ function hostUpdate(dt) {
   if ((sendT -= dt) <= 0 && conns.length) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money,
-      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb }),
+      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
-      mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0])) });
+      mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),
+      pr: Object.entries(W.proj || {}).flatMap(([map, l]) => l.map(q => [map, q.id, q.k, q.x, q.y, q.vx, q.vy])) });
   }
   if (dirty && (wT -= dt) <= 0) flushWorld();
   if ((saveT -= dt) <= 0) { saveT = 20; saveWorld(); }
