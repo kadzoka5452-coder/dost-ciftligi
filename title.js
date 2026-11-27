@@ -102,7 +102,7 @@ function titleFrame(t) {
     // ürünler
     for (let i = 0; i < 6; i++) { const cs = SPR.crop[['carrot', 'pumpkin', 'straw', 'corn', 'carrot', 'potato'][i]][4]; draw(cs, W2 * .6 + i * 15 * S, groundY + 30 * S); }
     // tavuklar
-    for (let i = 0; i < 3; i++) { const fx = W2 * .42 + i * 22 * S + Math.sin(tAnim * .8 + i * 2) * 10 * S, fr = Math.floor(tAnim * 6 + i) % 2, dirR = Math.cos(tAnim * .8 + i * 2) > 0; draw((dirR ? SPR.chickenR : SPR.chicken)[fr], fx, groundY + 44 * S); }
+    for (let i = 0; i < 3; i++) { const fx = W2 * .42 + i * 22 * S + Math.sin(tAnim * .8 + i * 2) * 10 * S, fr = Math.floor(tAnim * 6 + i) % 2, dirR = Math.cos(tAnim * .8 + i * 2) > 0; draw((dirR ? SPR.chickenR : SPR.chicken)[fr], fx, groundY + 24 * S); }
     // yürüyen çiftçi
     const walkX = ((tAnim * 22 * S) % (W2 + 60 * S)) - 30 * S, fr = [0, 1, 0, 2][Math.floor(tAnim * 8) % 4];
     const look = (typeof prof !== 'undefined' && prof.look) || (typeof DEFAULT_LOOK !== 'undefined' ? DEFAULT_LOOK : { shirt: '#3498db', hat: 'straw' });
