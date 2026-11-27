@@ -921,7 +921,7 @@ function update(dt) {
   if (joy.id !== null && Math.hypot(joy.dx, joy.dy) > .25) { mx = joy.dx; my = joy.dy; }
   if (mx || my) me.walk = null; else if (me.walk) [mx, my] = walkStep();
   const L = Math.hypot(mx, my);
-  me.moving = L > 0 && !dlg && !fade.dir && !anyModalOpen() && !chatOpen && !me.faint && !fishGame && !(me.emote && (me.emote.k === 'carried' || me.emote.k === 'arm'));
+  me.moving = L > 0 && !dlg && !fade.dir && !anyModalOpen() && !chatOpen && !me.faint && !fishGame && !(me.emote && (me.emote.k === 'carried' || me.emote.k === 'arm' || me.emote.k === 'passout'));
   if (me.emote && ((me.moving && !EMOTES[me.emote.k].keep) || (EMOTES[me.emote.k].dur && Date.now() - me.emote.t > EMOTES[me.emote.k].dur))) { if (me.emote.seat && me.sitFrom) { me.x = me.sitFrom.x; me.y = me.sitFrom.y; me.sitFrom = null; } me.emote = null; }
   if (me.faint) {
     const alone = role === 'host' && !Object.keys(others).length, waited = Date.now() - faintT;
@@ -969,7 +969,8 @@ function hostUpdate(dt) {
     a.x += dx / d * sp; a.y += dy / d * sp; a.dir = dx < 0 ? 1 : 2;
   }
   const players = [me, ...Object.values(others)];
-  if (W.time >= DAY_END || players.every(p => p.sleep)) { if (W.time >= DAY_END) toast('Saat 01:00… yorgunluktan uyuyakaldın'); hostNewDay(); }
+  if (W.time >= DAY_END) { W.time = DAY_END; hostUpdate.po = hostUpdate.po || Date.now(); if (Date.now() - hostUpdate.po > 3000) { hostUpdate.po = 0; hostNewDay(); } }
+  else if (players.every(p => p.sleep)) hostNewDay();
   if ((sendT -= dt) <= 0 && conns.length) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money,

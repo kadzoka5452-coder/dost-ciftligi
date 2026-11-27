@@ -81,6 +81,7 @@ Object.assign(EMOTES, {
   prank: { e: '🤡', n: 'Şaka yap', dur: 2500 }, tickled: { e: '😂', n: '', dur: 2600 }, blush: { e: '😳', n: '', dur: 2600 },
   boo: { e: '👻', n: 'Korkut', dur: 1300 }, halay: { e: '🪘', n: 'Halay', dur: 15000 }, arm: { e: '💪', n: 'Bilek güreşi', keep: 1 },
 });
+Object.assign(EMOTES, { passout: { e: '😵', n: '', keep: 1 } });
 const EMO_CAT = { mood: ['laugh', 'happy', 'love', 'surprised', 'scared', 'sad', 'cry', 'angry', 'question', 'wave'], move: ['sit', 'lie', 'dance', 'twerk', 'pushup', 'situp', 'handstand'], social: ['hug', 'carry', 'punch', 'prank', 'boo', 'halay', 'arm'] };
 const SOCIAL = new Set(EMO_CAT.social);
 function buildEmoteMenu() {
@@ -106,12 +107,27 @@ function setEmote(k) {
     if (k === 'punch') { me.emote = { k, t: Date.now() }; sfx('whoosh'); setTimeout(() => ixSend(o.id, { k: 'punch' }), 180); return; }
     if (k === 'prank') { me.emote = { k: 'prank', t: Date.now() }; ixSend(o.id, { k: 'prank', v: Math.random() < .5 ? 'tickle' : 'fart' }); return; }
     if (k === 'boo') { me.emote = { k, t: Date.now() }; ixSend(o.id, { k: 'boo' }); return; }
-    if (k === 'halay') { me.emote = { k, t: Date.now(), lead: 1 }; for (const f of Object.values(others)) if (f.map === me.map && Math.hypot(f.x - me.x, f.y - me.y) < 6) ixSend(f.id, { k: 'halayReq' }); toast('🪘 Halay başladı! Arkadaşın katılabilir'); return; }
+    if (k === 'halay') { me.dir = 0; me.emote = { k, t: Date.now(), lead: 1 }; for (const f of Object.values(others)) if (f.map === me.map && Math.hypot(f.x - me.x, f.y - me.y) < 6) ixSend(f.id, { k: 'halayReq' }); toast('🪘 Halay başladı! Arkadaşın katılabilir'); return; }
     if (k === 'arm') { if (aw) return; ixSend(o.id, { k: 'armReq' }); return toast(`💪 ${o.name} arkadaşına bilek güreşi teklif edildi…`); }
   }
   if (k === 'lie' || k === 'sit' || k === 'pushup' || k === 'situp' || k === 'handstand') me.dir = 0;
   if (k === 'twerk') me.dir = 3;
   me.emote = { k, t: Date.now() };
+}
+
+// halay sırası: mendilli baş en sağda, katılanlar soluna yan yana dizilir
+function halayLine(lead) {
+  const lx = lead.rx ?? lead.x, ly = lead.ry ?? lead.y, used = [me, ...Object.values(others)].filter(p => p !== lead && p !== me && p.map === me.map && p.emote && p.emote.k === 'halay').map(p => Math.round((lx - (p.rx ?? p.x)) / .95));
+  for (let n = 1; n < 8; n++) { if (used.includes(n)) continue; const nx = lx - n * .95; if (!collides(nx, ly)) { me.x = nx; me.y = ly; return; } }
+  faceTo(lead);
+}
+// bayılma: sendeler, yıldızlar döner, yere yığılır
+function drawFall(g, look, X, Y, t, now) {
+  const spr = charSpr(look, 0, 0);
+  if (t < 900) { const w = Math.sin(t / 85) * .16 * Math.min(1, t / 300); g.save(); g.translate(X, Y); g.rotate(w); g.drawImage(spr, -8, -24, 16, 24); g.restore(); for (let i = 0; i < 3; i++) { const a = now / 160 + i * 2.1; emoteIcon(g, '⭐', X + Math.cos(a) * 9, Y - 26 + Math.sin(a) * 3); } return; }
+  const q = Math.min(1, (t - 900) / 380), e = q * q, bounce = q >= 1 ? Math.max(0, Math.sin((t - 1280) / 90) * 2 * Math.exp(-(t - 1280) / 160)) : 0;
+  g.save(); g.translate(X + 12 * e, Y - bounce); g.rotate(-Math.PI / 2 * e); g.drawImage(spr, -8, -24, 16, 24); g.restore();
+  if (q >= 1) emoteIcon(g, '💫', X - 10, Y - 12 + Math.sin(now / 400) * 2);
 }
 
 // ---------------- Arkadaş etkileşimleri (ağ) ----------------
@@ -137,7 +153,7 @@ function onIx(m) {
     }
     case 'prank': if (m.v === 'tickle') { me.emote = { k: 'tickled', t: Date.now() }; toast(`🤣 ${who} seni gıdıkladı!`); } else { me.emote = { k: 'blush', t: Date.now() }; toast(`🤡 ${who} altına osuruk minderi koydu!`); } break;
     case 'boo': me.emote = { k: 'scared', t: Date.now(), jump: 1 }; vibrate(120); sfx('hurt', .5); shake(1.5); toast(`👻 ${who} seni korkuttu!`); break;
-    case 'halayReq': ixAsk(`🪘 ${who} halaya başladı! Katılıyor musun?`, ok => { if (ok) { if (o) faceTo(o); me.emote = { k: 'halay', t: Date.now() }; } }); break;
+    case 'halayReq': ixAsk(`🪘 ${who} halaya başladı! Katılıyor musun?`, ok => { if (ok) { if (o) halayLine(o); me.dir = 0; me.emote = { k: 'halay', t: Date.now() }; } }); break;
     case 'armReq': if (aw) { ixSend(from, { k: 'no' }); break; } ixAsk(`💪 ${who} sana bilek güreşi teklif ediyor!`, ok => { if (ok && !aw) { ixSend(from, { k: 'armOk' }); startAW(from, who, false); } else ixSend(from, { k: 'no' }); }); break;
     case 'armOk': if (!aw) startAW(from, who, true); break;
     case 'awTap': if (aw && aw.with === from) aw.theirs = m.n; break;
@@ -194,7 +210,16 @@ function drawEmote2(g, p, em, look, X, Y, now) {
   const say = () => { if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 50); };
   const skin = look.skin || '#f3c391';
   const txt = (s, x, y, col = '#fff', size = 8) => { g.font = `${size}px ${PFONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 2; g.strokeStyle = '#000'; g.strokeText(s, x, y); g.fillStyle = col; g.fillText(s, x, y); };
+  const noArm = (dir, fr = 0) => charSpr(Object.assign({}, look, { noArm: 1 }), dir, fr);
+  const sleeve = look.armC || look.shirt || '#3498db';
+  const limb = (x0, y0, x1, y1, col = sleeve) => { g.lineCap = 'round'; g.strokeStyle = OUTC; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = col; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.fillStyle = OUTC; g.fillRect(x1 - 1.5, y1 - 1.5, 3, 3); g.fillStyle = skin; g.fillRect(x1 - 1, y1 - 1, 2, 2); g.lineCap = 'butt'; };
   switch (k) {
+    case 'wave': {
+      g.drawImage(noArm(0), X - 8, Y - 23, 16, 24); limb(X - 4.3, Y - 11, X - 4.6, Y - 5.5);
+      const b = .55 + Math.sin(now / 120) * .45; limb(X + 4.3, Y - 11, X + 4.3 + Math.sin(b) * 6, Y - 11 - Math.cos(b) * 6);
+      tag(); icon('👋'); say(); return true;
+    }
+    case 'passout': { drawFall(g, look, X, Y, t, now); tag(8); return true; }
     case 'happy': { body(0, 0, 0, -Math.abs(Math.sin(now / 150)) * 2); if (Math.floor(now / 300) % 2) { g.fillStyle = '#ffd84a'; g.fillRect(X - 10, Y - 26, 2, 2); g.fillRect(X + 9, Y - 21, 2, 2); } tag(); icon('😊'); say(); return true; }
     case 'surprised': { const j = t < 380 ? -Math.sin(t / 380 * Math.PI) * 7 : 0; body(0, 0, 0, j); txt('!', X + 9, Y - 30 + j, '#ffd23a', 10); tag(); icon('😮'); say(); return true; }
     case 'scared': {
@@ -220,9 +245,9 @@ function drawEmote2(g, p, em, look, X, Y, now) {
       tag(); icon('🍑'); say(); return true;
     }
     case 'pushup': {
-      const ph = (Math.sin(now / 330) + 1) / 2, b = ph * 3.2, spr = charSpr(look, 2, 0);
-      g.save(); g.translate(X - 2, Y - 7 - b); g.rotate(Math.PI / 2); g.drawImage(spr, -8, -12, 16, 24); g.restore();
-      g.fillStyle = OUTC; g.fillRect(X + 4, Y - 6 - b, 3, 6 + b); g.fillStyle = skin; g.fillRect(X + 5, Y - 5 - b, 1, 5 + b);
+      const ph = (Math.sin(now / 330) + 1) / 2, a = .03 + ph * .3, px = X + 11, py = Y - 3, th = -Math.PI / 2 + a;
+      g.save(); g.translate(px, py); g.rotate(th); g.drawImage(noArm(1), -8, -24, 16, 24); g.restore();
+      const sx = px - 10.5 * Math.cos(a), sy = py - 10.5 * Math.sin(a) + 1; limb(sx, sy, sx - .5, Y - .5, shade(sleeve, -32));
       txt('💪 ' + Math.floor(t / 2070), X, Y - 22, '#ffd23a'); tag(4); say(); return true;
     }
     case 'situp': {
@@ -233,7 +258,9 @@ function drawEmote2(g, p, em, look, X, Y, now) {
       txt('🔥 ' + Math.floor(t / 1250), X, Y - 26, '#ffd23a'); tag(4); say(); return true;
     }
     case 'handstand': {
-      g.save(); g.translate(X, Y - 12); g.rotate(Math.PI + Math.sin(now / 240) * .07); g.drawImage(charSpr(look, 0, 0), -8, -12, 16, 24); g.restore();
+      const s = Math.sin(now / 240) * .07, ph = Math.PI + s, cy = Y - 9.5;
+      g.save(); g.translate(X, cy); g.rotate(ph); g.drawImage(noArm(0), -8, -12, 16, 24); g.restore();
+      for (const sx of [-4.3, 4.3]) limb(X + sx * Math.cos(ph), cy + sx * Math.sin(ph), X - Math.sign(sx) * 5.5, Y - .5);
       tag(4); icon('🤸', 4); say(); return true;
     }
     case 'carry': {
@@ -272,9 +299,10 @@ function drawEmote2(g, p, em, look, X, Y, now) {
     }
     case 'halay': {
       const beat = Math.floor(now / 380), dx = Math.round(Math.sin(now / 380 * Math.PI / 2) * 2), dip = Math.floor(now / 190) % 2;
-      body(0, beat % 2 ? 1 : 2, dx, dip);
-      g.fillStyle = OUTC; g.fillRect(X - 12 + dx, Y - 13 + dip, 5, 3); g.fillRect(X + 7 + dx, Y - 13 + dip, 5, 3); g.fillStyle = skin; g.fillRect(X - 11 + dx, Y - 12 + dip, 3, 1); g.fillRect(X + 8 + dx, Y - 12 + dip, 3, 1);
-      if (em.lead) { g.save(); g.translate(X + 11 + dx, Y - 13 + dip); g.rotate(-1.2 + Math.sin(now / 110) * .9); g.fillStyle = '#d0202a'; g.fillRect(-1, -9, 5, 8); g.fillStyle = '#fff'; g.fillRect(0, -7, 1, 1); g.fillRect(2, -4, 1, 1); g.restore(); }
+      g.drawImage(noArm(0, beat % 2 ? 1 : 2), Math.round(X - 8 + dx), Math.round(Y - 23 + dip), 16, 24);
+      const shY = Y - 11 + dip; limb(X - 4.3 + dx, shY, X - 7.6 + dx, shY - 3);
+      if (em.lead) { const hx = X + 7 + dx + Math.sin(now / 110) * 1.5, hy = shY - 7; limb(X + 4.3 + dx, shY, hx, hy); g.save(); g.translate(hx, hy - 1); g.rotate(-.4 + Math.sin(now / 110) * .9); g.fillStyle = '#d0202a'; g.fillRect(-1, -9, 5, 8); g.fillStyle = '#fff'; g.fillRect(0, -7, 1, 1); g.fillRect(2, -4, 1, 1); g.restore(); }
+      else limb(X + 4.3 + dx, shY, X + 7.6 + dx, shY - 3);
       tag(); if (Math.floor(now / 600) % 2) icon('🪘'); say(); return true;
     }
     case 'arm': {
@@ -597,6 +625,7 @@ function lifeTick(dt) {
   const halay = [me, ...Object.values(others)].some(p => p.map === me.map && p.emote && p.emote.k === 'halay' && Math.hypot((p.rx ?? p.x) - me.x, (p.ry ?? p.y) - me.y) < 10);
   if (halay) { hb.t += dt; if (hb.t >= .21) { hb.t -= .21; hb.i = (hb.i + 1) % 16; const c = 'D.tDD.t.D.tDD.tt'[hb.i]; if (c === 'D') sfx('davul', .8); else if (c === 't') sfx('tek', .7); if (hb.i % 2 === 0) zurna(ZURNA[(hb.i / 2 + hb.bar * 8) % 16]); if (hb.i === 15) hb.bar ^= 1; } }
   // uykusuzluk
+  if (W.time >= DAY_END && !me.sleep && !me.faint && !(me.emote && me.emote.k === 'passout')) { me.emote = { k: 'passout', t: Date.now() }; me.walk = null; if (fish) { endFishGame(false, true); fish = null; } toast('😵 Gözlerin karardı… yorgunluktan bayıldın'); sfx('hurt', .4); vibrate(120); }
   if (!me.sleep && !me.faint && W.time >= 1440) {
     energy = Math.max(1, energy - dt * .5);
     if (!me._mid) { me._mid = 1; toast('🥱 Gece yarısı! Uykusuzluk enerjini emiyor. 01:00\'de uyuyakalırsın!'); }

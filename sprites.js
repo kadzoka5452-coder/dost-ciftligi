@@ -236,7 +236,7 @@ function charSpr(look, dir, frame) {
     else { r(9, 24, 14, 9, a); r(10, 25, 5, 1, aL); r(20, 25, 2, 8, aD); if (!back) { r(15, 25, 2, 7, aD); r(11, 28, 3, 1, aD); r(18, 28, 3, 1, aD); } r(6, 22, 5, 4, a); r(21, 22, 5, 4, a); r(6, 22, 5, 1, aL); r(21, 22, 5, 1, aL); r(9, 32, 14, 2, '#5a3a1a'); r(15, 32, 2, 2, '#e8bf62'); }
   }
   const sw = frame === 1 ? 1 : frame === 2 ? -1 : 0;
-  if (side) { const ax = 14 - sw * 2; r(ax, 24, 4, 10, shD); r(ax, 24, 1, 10, sh); r(ax, 33, 4, 1, shDD); r(ax, 34, 4, 2, skin); r(ax, 35, 4, 1, skinD); }
+  if (look.noArm) { } else if (side) { const ax = 14 - sw * 2; r(ax, 24, 4, 10, shD); r(ax, 24, 1, 10, sh); r(ax, 33, 4, 1, shDD); r(ax, 34, 4, 2, skin); r(ax, 35, 4, 1, skinD); }
   else { arm(6, 24 + sw, sh, shD, skin); arm(23, 24 - sw, shD, shDD, skin); }
 
   // ---------- kafa ----------
