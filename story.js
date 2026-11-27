@@ -82,7 +82,7 @@ function storySeen() { try { return JSON.parse(localStorage.getItem(seenKey()) |
 function storyClientTick() {
   if (!W || !W.story || storyPlaying || !running || fade.dir || anyModalOpen() || dlg) return;
   const seen = storySeen(), next = W.story.ev.find(e => !seen.includes(e));
-  if (next && SCENES[next]) playStory(next);
+  if (next && (SCENES[next] || dynScene(next))) playStory(next);
   updateStoryBox();
 }
 function playStory(id) {

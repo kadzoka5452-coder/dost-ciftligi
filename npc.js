@@ -360,7 +360,7 @@ function npcAction(pid, a, r) {
   const d = NPCS[a.npc], s = W.npcs[a.npc]; if (!d || !s) return;
   const p = pid === 'host' ? me : others[pid]; const pname = (p && p.name) || 'Çiftçi';
   const fr = W.friend[pname] || (W.friend[pname] = {}), key = pname + '|' + a.npc, before = fr[a.npc] || 0;
-  const addF = n => { fr[a.npc] = Math.max(0, Math.min(MAXF, (fr[a.npc] || 0) + n)); };
+  const addF = n => { fr[a.npc] = Math.max(0, Math.min(Math.max(heartCap(pname, a.npc), fr[a.npc] || 0), (fr[a.npc] || 0) + n)); };
   s.talk = Date.now() + 4500;
   if (p) { const dx = p.x - s.x, dy = p.y - s.y; s.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); }
   const wish = W.wish && W.wish[a.npc], h = hearts(before);
@@ -371,14 +371,15 @@ function npcAction(pid, a, r) {
     if (!again) { W.talked[key] = W.day; addF(15); }
     if (npcAsleep(a.npc)) text = pick(['Zzz... Ha? Gecenin bu saatinde mi? Yarın konuşalım...', 'Mmm... uykum var evlat, sabah gel...', 'Zzz... (derin uykuda, horluyor)']);
     else {
-      text = talkLine(a.npc, pname, h, again);
+      text = romanceTalk(a.npc, pname, talkLine(a.npc, pname, h, again));
       if (a.npc === 'ahmet' && W.build) text = `${W.build.b === 'house' ? 'Evinin tadilatı' : PLOTS[W.build.b].n + ' inşaatı'} sürüyor! ${W.build.left} gün sonra bitecek. Her sabah çalışmaya geliyorum.`;
       if (wish && !wish.done && !again) text += `\n\n❗ Bugün ${wish.n} tane ${IT[wish.item].n} arıyorum. Getirirsen karşılığını veririm!`;
     }
   } else {
-    const item = a.item, it = IT[item];
-    if (!it || !it.sell) return;
-    if (wish && !wish.done && wish.item === item) {
+    const item = a.item, it = IT[item], rg = romanceGift(pname, a, add, fr);
+    if (rg) text = rg;
+    else if (!it || !it.sell) return;
+    else if (wish && !wish.done && wish.item === item) {
       if ((a.have || 0) >= wish.n) {
         const pay = it.sell * wish.n * 3 + 50; add(item, -wish.n); W.money += pay; wish.done = 1; addF(60);
         text = pick([`Harikasın! Tam da bunu arıyordum. Al bakalım, ${pay} altın senin! 🙏`, `Aaa, getirmişsin! Çok teşekkürler, ${pay} altın senin.`, `Sen bir tanesin! Şu ${pay} altını al, hak ettin.`]);

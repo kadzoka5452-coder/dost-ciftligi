@@ -336,3 +336,6 @@ body.land #storyCv { max-height: 58vh; } body.land #storyTxt { min-height: 64px;
 .frTags span.ok { background: #bfe8a8; opacity: 1; } .frTags span.wish { background: #ffd8a0; opacity: 1; font-weight: 700; }
 .frMore { background: #f2e2b8; border: 2px solid #c98a4a; border-top: none; border-radius: 0 0 4px 4px; margin: -6px 0 6px; padding: 8px 9px 6px; font-size: 12px; line-height: 1.55; }
 .frMore .dim, #frPane .dim { opacity: .6; }
+
+.frTags span.rom { background: #ffb0c8; opacity: 1; font-weight: 800; } .frTags span.single { background: #ffe0ec; opacity: 1; }
+.frTop .jRe { padding: 2px 6px; margin: 0 0 0 4px; }

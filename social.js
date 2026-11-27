@@ -16,7 +16,7 @@ function renderFriendsTab() {
   const P = $('frPane'); if (!P) return;
   const fr = (W.friend && W.friend[me.name]) || {}, day = W.day;
   const known = Object.keys(NPCS).filter(id => (fr[id] || 0) > 0 || W.talked[me.name + '|' + id]).length;
-  let h = `<div class="frTop">❤️ Tanıştığın kişi: <b>${known}/${Object.keys(NPCS).length}</b> · Her gün konuşmak ve sevdikleri hediyeleri vermek kalpleri artırır.</div>`;
+  let h = `<div class="frTop">❤️ Tanıştığın kişi: <b>${known}/${Object.keys(NPCS).length}</b> · Her gün konuşmak ve sevdikleri hediyeleri vermek kalpleri artırır.${romanceSummary()}</div>`;
   for (const f of FAMILIES) {
     h += `<div class="famHead">🏠 ${f.n}</div>`;
     for (const id of f.ids) {
@@ -29,7 +29,7 @@ function renderFriendsTab() {
       h += `<div class="frCard${frOpen === id ? ' open' : ''}${met ? '' : ' unknown'}" data-id="${id}">
         <img class="frPic" src="${portraitURL(id)}">
         <div class="frInfo"><b>${met ? d.n : '???'}</b><div class="frHearts">${heartsH}</div>
-          <div class="frTags"><span class="${talked ? 'ok' : ''}">💬 ${talked ? 'Konuştun' : 'Konuşmadın'}</span><span class="${gifted ? 'ok' : ''}">🎁 ${gifted ? 'Hediye verdin' : 'Hediye yok'}</span>${w && !w.done ? `<span class="wish">❗ ${w.n} ${IT[w.item].n}</span>` : ''}</div></div></div>`;
+          <div class="frTags">${romTag(id)}<span class="${talked ? 'ok' : ''}">💬 ${talked ? 'Konuştun' : 'Konuşmadın'}</span><span class="${gifted ? 'ok' : ''}">🎁 ${gifted ? 'Hediye verdin' : 'Hediye yok'}</span>${w && !w.done ? `<span class="wish">❗ ${w.n} ${IT[w.item].n}</span>` : ''}</div></div></div>`;
       if (frOpen === id) {
         const lovesK = hh >= 3, likesK = hh >= 1, it = k => IT[k] ? `<img class="inl" src="${ICON_URL[k] || ''}">${IT[k].n}` : k;
         const famN = (d.fam || []).filter(x => NPCS[x]).map(x => NPCS[x].n).join(', ');
@@ -37,10 +37,11 @@ function renderFriendsTab() {
           <div>❤️ Çok sever: ${lovesK ? d.loves.map(it).join(', ') : '<span class="dim">3 kalpte öğrenirsin</span>'}</div>
           <div>🙂 Sever: ${likesK ? d.likes.map(it).join(', ') : '<span class="dim">1 kalpte öğrenirsin</span>'}</div>
           <div>😖 Sevmez: ${lovesK ? d.hates.map(it).join(', ') : '<span class="dim">???</span>'}</div>
-          <div class="dim">${hh >= 10 ? '💖 En yakın dostun!' : `Sonraki kalbe: ${HEART - (pts % HEART)} puan`}</div></div>`;
+          ${romMore(id)}<div class="dim">${hh >= 10 ? '💖 En yakın dostun!' : `Sonraki kalbe: ${HEART - (pts % HEART)} puan`}</div></div>`;
       }
     }
   }
   P.innerHTML = h;
+  romBind(P);
   for (const c of P.querySelectorAll('.frCard')) c.onclick = () => { frOpen = frOpen === c.dataset.id ? null : c.dataset.id; renderFriendsTab(); };
 }

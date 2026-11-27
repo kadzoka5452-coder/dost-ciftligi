@@ -154,7 +154,7 @@ const FISH = {
 FISH.river.push(['f_turna', 12], ['f_yayin', 6], ['f_somon', 8]);
 FISH.lake.push(['f_istavrit', 18], ['f_cipura', 14], ['f_lufer', 10], ['f_kalkan', 5], ['f_mersin', 1.5]);
 RECIPES.push({ id: 'ok', out: 10, need: { wood: 2, stone: 1 } });
-lifeRecipes();
+lifeRecipes(); SHOP_LIST.push('buket', 'yuzuk');
 
 // ---------- Yardımcılar ----------
 const $ = id => document.getElementById(id);
@@ -370,6 +370,7 @@ function performAction(pid, a) {
     case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
     case 'donate': ccAction(pid, a, r); break;
     case 'fmove': fmoveAction(m, objs, a, r); break;
+    case 'pcouple': case 'breakup': romanceAction(pid, a, r); break;
     case 'mineEnter': {
       const n = a.n | 0; if (n < 1 || n > MINE_MAX) break;
       W.mineDay = W.mineDay || {}; if (W.mineDay[n] !== W.day) genMineFloor(n);
@@ -971,7 +972,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------

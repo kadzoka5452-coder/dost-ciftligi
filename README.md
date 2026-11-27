@@ -255,3 +255,9 @@ Her mevsim 28 gün sürer: 🌸 İlkbahar → 🌻 Yaz → 🍂 Sonbahar → ⛄
 - 7 bölümlük ana görev zinciri, sol üstte görev kartı, dokununca Hikaye Defteri.
 - MegaMarket'ten Kerem Bey köyü satın almak istiyor; Köy Defteri tamamlanınca vazgeçiyor.
 - Madenin 10/20/30. katlarında dedenin günlük sayfaları, 40. katta Kayıp Pınar ve final.
+
+## Flört ve evlilik (v31)
+- Bekar köylüler: Ressam Ece, Gitarist Kaan, Veteriner Deniz, Çiçekçi Burak.
+- 8 kalpte Çiçek Buketi → sevgili; 10 kalpte Nişan Yüzüğü → 3 gün sonra meydanda düğün (ev büyütülmüş olmalı).
+- Eş eve taşınır, çiftlikte vakit geçirir, sabahları kahvaltı hazırlar.
+- Oyuncular ifade menüsünden birbirine çıkma ve evlenme teklif edebilir.
