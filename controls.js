@@ -30,6 +30,7 @@ function useTile(x, y) { faceTile(x, y); me.tgt = { x, y, t: Date.now() }; actCD
 function tapAt(clientX, clientY) {
   if (!running || me.sleep || fade.dir || anyModalOpen() || chatOpen) return;
   if (dlg) { dialogAdvance(); return; }
+  if (plc.on) { placeTap(screenTile(clientX, clientY)); return; }
   if (editMode && MAPS[me.map].house) { editTap(screenTile(clientX, clientY)); return; }
   if (fish || fishGame || aw) { doAction(); return; }
   if (me.faint) return;

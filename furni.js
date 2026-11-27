@@ -86,15 +86,16 @@ function updateEditBar() {
   let b = $('editBar'); const show = editMode && running && MAPS[me.map] && MAPS[me.map].house;
   if (!b) {
     b = document.createElement('div'); b.id = 'editBar'; b.className = 'wood hidden';
-    b.innerHTML = '<span id="edTxt"></span><button id="edBag">🎒 Çantaya kaldır</button><button id="edCancel">✖ Vazgeç</button>';
+    b.innerHTML = '<span id="edTxt"></span><button id="edFlip">↻ Çevir</button><button id="edBag">🎒 Çantaya kaldır</button><button id="edCancel">✖ Vazgeç</button>';
     document.body.appendChild(b);
     $('edBag').onclick = () => { const s = ed.sel; if (!s) return; if (!canFit(s.k, 1)) return toast('🎒 Envanterde yer yok'); act({ k: 'unplace', x: s.x, y: s.y }); ed.sel = null; updateEditBar(); };
     $('edCancel').onclick = () => { ed.sel = null; updateEditBar(); };
+    $('edFlip').onclick = () => { const s = ed.sel; if (!s || s.rug) return; act({ k: 'fflip', x: s.x, y: s.y }); sfx('click'); };
   }
   if (!show) ed.sel = null;
   b.classList.toggle('hidden', !show);
   $('edTxt').textContent = ed.sel ? `✋ ${IT[ed.sel.k] ? IT[ed.sel.k].n : 'Eşya'} seçildi — yeni yerine dokun` : '🛋️ Taşımak istediğin eşyaya dokun · Çantadan mobilya seçip zemine dokunarak koy';
-  $('edBag').classList.toggle('hidden', !ed.sel); $('edCancel').classList.toggle('hidden', !ed.sel);
+  $('edBag').classList.toggle('hidden', !ed.sel); $('edFlip').classList.toggle('hidden', !ed.sel || !!ed.sel.rug || !!(FURN[ed.sel.k] && FURN[ed.sel.k].wall)); $('edCancel').classList.toggle('hidden', !ed.sel);
 }
 function drawEditOverlay(g, m, now) {
   if (!editMode || !m.house) return;

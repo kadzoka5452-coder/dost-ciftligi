@@ -374,7 +374,6 @@ function npcAction(pid, a, r) {
       text = romanceTalk(a.npc, pname, talkLine(a.npc, pname, h, again));
       if (isBday(a.npc)) text = '🎂 Bugün benim doğum günüm! ' + text;
       if (a.npc === 'ahmet' && W.build) text = `${W.build.b === 'house' ? 'Evinin tadilatı' : PLOTS[W.build.b].n + ' inşaatı'} sürüyor! ${W.build.left} gün sonra bitecek. Her sabah çalışmaya geliyorum.`;
-      if (wish && !wish.done && !again) text += `\n\n❗ Bugün ${wish.n} tane ${IT[wish.item].n} arıyorum. Getirirsen karşılığını veririm!`;
     }
   } else {
     const item = a.item, it = IT[item], rg = romanceGift(pname, a, add, fr);

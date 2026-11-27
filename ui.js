@@ -302,7 +302,7 @@ function openBuild() {
     const icon = k === 'silo' ? PSPR.silo : PSPR['bld_' + k];
     row.innerHTML = `<div class="e"><img src="${icon.toDataURL()}" alt=""></div><div class="info"><b>${p.n} — ${p.price} 💰 · ${p.days} gün</b>${p.info}<div class="need">${Object.entries(p.need).map(([id, n]) => `<span class="${invCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${invCount(id)}/${n}</span>`).join('')}</div></div>`;
     const bt = document.createElement('button');
-    if (done) { bt.textContent = '✓ Yapıldı'; bt.disabled = true; }
+    if (done) { bt.textContent = '🔀 Taşı'; bt.onclick = () => { plc.want = k; $('buildModal').classList.add('hidden'); toast(`🔀 Çiftliğine git ve "📍 ${p.n} için yer seç" düğmesine bas`); }; }
     else if (cur) { bt.textContent = `${W.build.left} gün`; bt.disabled = true; }
     else {
       bt.textContent = 'İnşa Et'; bt.disabled = !!W.build || W.money < p.price || !Object.entries(p.need).every(([id, n]) => invCount(id) >= n);

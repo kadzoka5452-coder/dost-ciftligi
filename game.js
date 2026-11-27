@@ -171,7 +171,7 @@ function vibrate(ms) { try { if (SETTINGS.vibe && navigator.vibrate) navigator.v
 // ---------- Dünya ----------
 let W = null, dirty = false;
 const O = map => W.objs[map] || (W.objs[map] = {});
-function plotSolid(x, y) { if (!W) return false; for (const [k, p] of Object.entries(PLOTS)) if ((W.built && W.built[k] || (W.build && W.build.b === k)) && inPlot(p, x, y)) return true; return false; }
+function plotSolid(x, y) { if (!W) return false; for (const [k, p] of Object.entries(PLOTS)) if ((W.built && W.built[k] || (W.build && W.build.b === k && W.build.placed !== false)) && inPlot(p, x, y)) return true; return false; }
 function nearPlot(x, y) { return Object.values(PLOTS).some(p => x >= p.x - 1 && x <= p.x + p.w && y >= p.y - p.h && y <= p.y + 1); }
 function newWorld() {
   const w = { v: 2, day: 1, time: 360, money: 500, bin: 0, soil: {}, objs: { farm: {}, mine: {}, forest: {} }, animals: [], drops: [], nid: 1, code: randCode(), built: {}, build: null, silo: 0 };
@@ -254,7 +254,7 @@ function performAction(pid, a) {
   const freeSpot = () => m.id === 'farm' && (tget(m, a.x, a.y) === TT.G || tget(m, a.x, a.y) === TT.D) && !mapSolid(m, a.x, a.y) && !plotSolid(a.x, a.y) && !m.warps[key] && !m.acts[key] && !o && !s;
   switch (a.k) {
     case 'till':
-      if (m.id !== 'farm' || tget(m, a.x, a.y) !== TT.G || mapSolid(m, a.x, a.y) || inRect(m.pen, a.x, a.y) || Object.values(PLOTS).some(p => inPlot(p, a.x, a.y)) || m.warps[key] || m.acts[key]) { r.msg = 'Burası sürülemez'; break; }
+      if (m.id !== 'farm' || !TILLABLE().includes(tget(m, a.x, a.y)) || mapSolid(m, a.x, a.y) || plotSolid(a.x, a.y) || m.warps[key] || m.acts[key]) { r.msg = 'Burası sürülemez'; break; }
       if (o) { r.msg = o.k === 'grass' ? 'Önce otu biç ✂️' : 'Önce engeli temizle'; break; }
       if (!s) { W.soil[key] = { w: isWet() ? 1 : 0, c: null }; r.ok = true; }
       break;
@@ -358,10 +358,8 @@ function performAction(pid, a) {
       if (W.money < p.price) { r.msg = 'Yeterli paran yok! 💸'; break; }
       for (const [id, n] of Object.entries(p.need)) if ((a.have && a.have[id] || 0) < n) { r.msg = `Eksik malzeme: ${IT[id].n}`; return r; }
       W.money -= p.price; for (const [id, n] of Object.entries(p.need)) add(id, -n);
-      const op = O('farm'); for (const k of Object.keys(op)) { const [x, y] = k.split(',').map(Number); if (inPlot(p, x, y)) delete op[k]; }
-      for (const k of Object.keys(W.soil)) { const [x, y] = k.split(',').map(Number); if (inPlot(p, x, y)) delete W.soil[k]; }
-      W.build = { b: a.b, left: p.days };
-      r.msg = `🔨 ${p.n} siparişi alındı! Usta Ahmet ${p.days} gün içinde bitirecek.`; r.ok = true; break;
+      W.build = { b: a.b, left: p.days, placed: false };
+      r.msg = `🔨 ${p.n} siparişi alındı! Çiftliğine git ve "📍 Yer seç" düğmesiyle binanın yerini belirle. Usta ${p.days} gün içinde bitirecek.`; r.ok = true; break;
     }
     case 'feed': { const an = W.animals.find(q => q.id === a.id); if (an && ANIMALS[an.k] && ANIMALS[an.k].home === 'pet') { an.h = Date.now() + 1500; r.msg = 'Evcil hayvanlar saman yemez, sadece sevgi ister ❤️'; r.ok = true; } else if (an && !an.fed) { an.fed = 1; an.h = Date.now() + 1500; add('hay', -1); r.msg = 'Afiyet olsun! Yarın ürün verecek'; r.ok = true; } else if (an) r.msg = 'Bugün zaten doydu'; break; }
     case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'; r.ok = true; } break; }
@@ -370,6 +368,8 @@ function performAction(pid, a) {
     case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
     case 'donate': ccAction(pid, a, r); break;
     case 'fmove': fmoveAction(m, objs, a, r); break;
+    case 'fflip': if (m.house) fflipAction(m, objs, a, r); break;
+    case 'placeBuild': placeBuildAction(a, r); break;
     case 'pcouple': case 'breakup': romanceAction(pid, a, r); break;
     case 'festPrize': case 'festFriend': case 'buyFest': festAction(pid, a, r); break;
     case 'mineEnter': {
@@ -472,7 +472,7 @@ function hostNewDay() {
   refillForest();
   const fr = O('forest'); for (const o of Object.values(fr)) if (o.k === 'stump' && --o.d <= 0) { o.k = 'tree'; o.hp = 3; delete o.d; }
   let built = null;
-  if (W.build) { W.build.left--; if (W.build.left <= 0) {
+  if (W.build && W.build.placed !== false) { W.build.left--; if (W.build.left <= 0) {
     if (W.build.b === 'house') { const from = houseMap(); W.houseLvl = W.build.lvl; seedHouseFurn(houseMap()); moveFurniture(from, houseMap()); built = HOUSE_UPG[W.build.lvl].n; }
     else { W.built = W.built || {}; W.built[W.build.b] = true; built = PLOTS[W.build.b].n; }
     W.build = null; } }
@@ -809,6 +809,7 @@ function ctxAction() {
   if (ak === 'build') return { e: '🔨', fn: () => { if (builderOpen() || W.build) openBuild(); else toast(W.time < 540 || W.time >= 1020 ? 'Atölye kapalı (09:00 – 17:00)' : 'Usta Ahmet tezgahta değil'); } };
   if (ak === 'cook') return { e: '🍳', fn: openCook };
   if (ak === 'bundles') return { e: '📜', fn: openCC };
+  if (ak === 'board') return { e: '📋', fn: openBoard };
   if (ak === 'elevator') return { e: '🛗', fn: openElevator };
   if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
   if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
@@ -933,7 +934,7 @@ function update(dt) {
   }
   // yerdeki eşyaları topla
   for (const d of W.drops) if ((d.map || 'farm') === me.map && !pickPending[d.id] && Math.abs(me.x - d.x) < .6 && Math.abs(me.y - d.y) < .6 && canFit(d.item, d.n || 1)) { pickPending[d.id] = 1; act({ k: 'pickup', id: d.id }); }
-  if (fish && fish.st !== 'game') { fish.t -= dt; if (fish.t <= 0) { if (fish.st === 'cast') { fish.st = 'wait'; fish.t = fish.wait; sfx('plop'); splash(fish.x + .5, fish.y + .5, 8); } else if (fish.st === 'wait') { fish.st = 'bite'; fish.t = .85 + (fish.lv || 0) * .3; vibrate(80); sfx('bite'); splash(fish.x + .5, fish.y + .5, 5); } else { toast('Balık kaçtı! 🐟💨'); fish = null; } } }
+  if (fish && fish.st !== 'game') { fish.t -= dt; if (fish.t <= 0) { if (fish.st === 'cast') { fish.st = 'wait'; fish.t = fish.wait; sfx('plop'); splash(fish.x + .5, fish.y + .5, 8); } else if (fish.st === 'wait') { fish.st = 'bite'; fish.t = 1.6 + (fish.lv || 0) * .3; vibrate(80); sfx('bite'); splash(fish.x + .5, fish.y + .5, 5); } else { toast('Balık kaçtı! 🐟💨'); fish = null; } } }
   const k = Math.min(1, dt * 12), lerp = o => { o.rx = (o.rx ?? o.x) + (o.x - (o.rx ?? o.x)) * k; o.ry = (o.ry ?? o.y) + (o.y - (o.ry ?? o.y)) * k; };
   for (const o of Object.values(others)) { lerp(o); if (o.moving) { o.anim = (o.anim || 0) + dt * 8; const fr = Math.floor(o.anim); if (fr !== o._st && fr % 2 === 1) { o._st = fr; sfx('step_' + surfaceAt(o.map, o.x, o.y), .5, o.x, o.y, o.map); } } }
   ambientTick(dt);
@@ -975,7 +976,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------

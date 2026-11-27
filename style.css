@@ -360,3 +360,13 @@ body.land #storyCv { max-height: 58vh; } body.land #storyTxt { min-height: 64px;
 .calDay b { width: 100%; } .calDay img { width: 20px; height: 20px; image-rendering: pixelated; border-radius: 3px; } .calE { font-size: 18px; }
 .calDay.today { border-color: #d6301f; background: #fff3d1; box-shadow: 0 0 0 2px #ff6a4a55; } .calDay.past { opacity: .55; } .calDay.fest { background: #ffe0ec; }
 #calList { font-size: 12px; line-height: 1.6; max-height: 22vh; overflow-y: auto; }
+
+/* bina yerleştirme */
+#placeBtn { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 60px); z-index: 26; padding: 9px 14px; font-weight: 800; font-size: 15px; background: #ffe08a; border: 3px solid #a8642a; border-radius: 6px; box-shadow: 0 3px 0 #0005; animation: ccPulse 1.2s infinite; }
+#placeBar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top) + 60px); z-index: 26; display: flex; gap: 6px; align-items: center; padding: 6px 10px; color: #fff3d1; font-weight: 700; font-size: 13px; max-width: 94vw; flex-wrap: wrap; justify-content: center; text-shadow: 1px 1px 0 #5b2f12; }
+#placeBar button { padding: 7px 10px; font-weight: 800; background: #fff3d1; border: 2px solid #a8642a; border-radius: 4px; font-size: 13px; } #placeBar button:disabled { opacity: .5; }
+body.land #placeBtn, body.land #placeBar { top: calc(env(safe-area-inset-top) + 50px); }
+/* ilan panosu */
+.bdCard { display: flex; gap: 8px; align-items: center; background: #f2e2b8; border: 2px dashed #a8642a; border-radius: 4px; padding: 6px 8px; margin-bottom: 5px; font-size: 13px; transform: rotate(-.4deg); }
+.bdCard:nth-child(even) { transform: rotate(.5deg); } .bdCard.done { opacity: .55; } .bdInfo { flex: 1; } .bdInfo small { opacity: .8; }
+#placeBar button, #editBar button, #ixAsk button { color: #3b1d08; text-shadow: none; }

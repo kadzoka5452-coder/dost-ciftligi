@@ -573,7 +573,7 @@ function render(dt) {
     else if (o.k.startsWith('f_')) {
       const sp = FSPR[o.k], F2 = FURN[o.k] || {};
       if (F2.wall) ents.push({ y: y + .1, f: () => g.drawImage(sp, X + ((T - sp.width) >> 1), Y + 2) });
-      else ents.push({ y: y + .95, f: () => { g.drawImage(sp, X + (((o.fw || 1) * T - sp.width) >> 1), Y + T - sp.height); if (o.k === 'f_radio') emoteIcon(g, '🎵', X + 8 + Math.sin(now / 300) * 4, Y - 6 - (now / 40) % 8); if (editMode && me.map === m.id) { g.strokeStyle = '#ffe08a'; g.lineWidth = .7; g.strokeRect(X + .5, Y + .5, (o.fw || 1) * T - 1, T - 1); } } });
+      else ents.push({ y: y + .95, f: () => { g.drawImage(o.flip ? flipSpr(o.k, sp) : sp, X + (((o.fw || 1) * T - sp.width) >> 1), Y + T - sp.height); if (o.k === 'f_radio') emoteIcon(g, '🎵', X + 8 + Math.sin(now / 300) * 4, Y - 6 - (now / 40) % 8); if (editMode && me.map === m.id) { g.strokeStyle = '#ffe08a'; g.lineWidth = .7; g.strokeRect(X + .5, Y + .5, (o.fw || 1) * T - 1, T - 1); } } });
     }
     else if (o.k === 'ladder') ents.push({ y: y + .05, f: () => { g.drawImage(SPR.mladder, X, Y); if (Math.floor(now / 400) % 2) { g.fillStyle = '#ffe08a'; g.fillRect(X + 7, Y - 4, 2, 2); } } });
     else if (o.k === 'mchest') ents.push({ y: y + .8, f: () => { g.drawImage(SPR.mchest, X, Y + 2); if (Math.floor(now / 300) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y, 1, 3); g.fillRect(X + 11, Y + 1, 3, 1); } } });
@@ -583,7 +583,7 @@ function render(dt) {
     else { const sp = o.k === 'ore' ? SPR.ore[o.o] : SPR[o.k]; ents.push({ y: y + .8, f: () => { g.drawImage(sp, X + Math.round(sh), Y); if (o.mx && o.hp < o.mx && (o.k === 'rock' || o.k === 'ore')) { const fr = 1 - o.hp / o.mx; g.strokeStyle = '#2a2a2a'; g.lineWidth = .8; g.beginPath(); g.moveTo(X + 8, Y + 5); g.lineTo(X + 6, Y + 9); g.lineTo(X + 9, Y + 12); if (fr > .4) { g.moveTo(X + 6, Y + 9); g.lineTo(X + 3, Y + 10); g.moveTo(X + 9, Y + 8); g.lineTo(X + 12, Y + 7); g.lineTo(X + 13, Y + 10); } if (fr > .7) { g.moveTo(X + 9, Y + 12); g.lineTo(X + 12, Y + 14); g.moveTo(X + 4, Y + 7); g.lineTo(X + 5, Y + 4); } g.stroke(); } } }); }
   }
   if (m.id === 'farm') for (const [k, p] of Object.entries(PLOTS)) {
-    if (W.built && W.built[k]) { const s2 = k === 'silo' ? PSPR.silo : PSPR['bld_' + k]; const dx = p.x * T + (p.w * T - s2.width) / 2, dy = (p.y + 1) * T - s2.height; ents.push({ y: p.y + .95, f: () => g.drawImage(s2, dx, dy) }); }
+    if (W.built && W.built[k]) { const s2 = k === 'silo' ? PSPR.silo : PSPR['bld_' + k]; const dx = p.x * T + (p.w * T - s2.width) / 2, dy = (p.y + 1) * T - s2.height; ents.push({ y: p.y + .95, f: () => g.drawImage(p.flip ? flipSpr('b_' + k, s2) : s2, dx, dy) }); }
     else if (W.build && W.build.b === k) ents.push({ y: p.y + .95, f: () => drawSite(g, p, W.build) });
   }
   for (const d of W.drops) if ((d.map || 'farm') === m.id) ents.push({ y: d.y, f: () => {
@@ -657,7 +657,7 @@ function render(dt) {
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
   ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
-  drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now);
+  drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now); drawPlacement(g, m, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {
     const X0 = 24 * T - 6, X1 = 32 * T + 6, Y0 = 4 * T - 20, Y1 = 10 * T, u = HOUSE_UPG[W.build.lvl];
     g.fillStyle = OUTC; for (let x = X0; x <= X1; x += 22) g.fillRect(x - 1, Y0, 4, Y1 - Y0);

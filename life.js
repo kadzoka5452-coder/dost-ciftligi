@@ -70,9 +70,7 @@ function drinkFx(id) {
 const USE_ANIM = new Set(['✋', '🍽️', '📍', '🌱', '🟤', '🛡️']);
 
 // ---------------- Enerji: boşa alet sallamak enerji harcamaz ----------------
-function canTill(m, x, y) {
-  return m.id === 'farm' && tget(m, x, y) === TT.G && !mapSolid(m, x, y) && !inRect(m.pen, x, y) && !Object.values(PLOTS).some(p => inPlot(p, x, y)) && !m.warps[K(x, y)] && !m.acts[K(x, y)] && !O(m.id)[K(x, y)] && !W.soil[K(x, y)];
-}
+function canTill(m, x, y) { return canTillAny(m, x, y); }
 
 // ---------------- İfadeler ----------------
 Object.assign(EMOTES, {
@@ -296,7 +294,7 @@ addEventListener('pointerup', () => { fishPtr = false; }, true);
 addEventListener('pointercancel', () => { fishPtr = false; }, true);
 function startFishGame(id) {
   const sell = (IT[id] && IT[id].sell) || 50, lv = (fish && fish.lv) || 0;
-  fishGame = { id, diff: Math.min(1, .2 + sell / 450) * fishDiffMul(), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.21 + lv * .035) * (unlocked('balik') ? 1.3 : 1) * fishBarMul(), prog: .3, perfect: true, t: 0 };
+  fishGame = { id, diff: Math.min(1, .2 + sell / 450) * fishDiffMul(), beh: FISH_BEH[id] || 'mixed', fy: .25, fv: 0, tgt: .5, tt: 0, by: 0, bv: 0, bh: (.3 + lv * .04) * (unlocked('balik') ? 1.3 : 1) * fishBarMul(), prog: .4, perfect: true, t: 0 };
   fish.st = 'game'; fishPtr = false; vibrate(50);
   let c = $('fishCv'); if (!c) { c = document.createElement('canvas'); c.id = 'fishCv'; c.width = 60; c.height = 170; document.body.appendChild(c); }
   c.classList.remove('hidden');
@@ -306,19 +304,19 @@ function fishGameTick(dt) {
   const G = fishGame; if (!G) return; if (!fish) { endFishGame(false, true); return; }
   dt = Math.min(dt, .05); G.t += dt;
   const hold = fishPtr || keys[' '] || keys.e || keys.enter;
-  G.bv = Math.max(-1.05, Math.min(1.05, G.bv * (1 - dt * 1.2) + (hold ? 2.5 : -2.1) * dt)); G.by += G.bv * dt;
+  G.bv = Math.max(-1.05, Math.min(1.05, G.bv * (1 - dt * 2) + (hold ? 2.2 : -1.8) * dt)); G.by += G.bv * dt;
   if (G.by < 0) { G.by = 0; G.bv = -G.bv * .35; } if (G.by > 1 - G.bh) { G.by = 1 - G.bh; G.bv = -G.bv * .3; }
   const d = G.diff; G.tt -= dt;
   if (G.tt <= 0) {
-    G.tt = (G.beh === 'dart' ? .35 : G.beh === 'smooth' ? 1.1 : .7) * (1.4 - d) + Math.random() * .5;
+    G.tt = (G.beh === 'dart' ? .6 : G.beh === 'smooth' ? 1.5 : 1) * (1.5 - d * .6) + Math.random() * .6;
     let r = Math.random(); if (G.beh === 'sinker') r *= r; if (G.beh === 'floater') r = 1 - r * r;
     G.tgt = G.beh === 'dart' && Math.random() < .5 ? (G.fy > .5 ? Math.random() * .3 : .7 + Math.random() * .3) : r;
   }
-  G.fv += ((G.tgt - G.fy) * (2 + d * 9) - G.fv * (2.3 - d)) * dt; G.fy += G.fv * dt;
-  if (G.beh !== 'smooth') G.fy += (Math.random() - .5) * d * .02;
+  G.fv += ((G.tgt - G.fy) * (1.2 + d * 4.5) - G.fv * 2.4) * dt; G.fy += G.fv * dt;
+  if (G.beh !== 'smooth') G.fy += (Math.random() - .5) * d * .01;
   if (G.fy < 0) { G.fy = 0; G.fv = 0; } if (G.fy > 1) { G.fy = 1; G.fv = 0; }
-  const inZ = G.fy >= G.by - .04 && G.fy <= G.by + G.bh + .04;
-  if (inZ) G.prog += (.24 - d * .07) * dt; else { G.prog -= (.15 + d * .13) * dt; G.perfect = false; }
+  const inZ = G.fy >= G.by - .06 && G.fy <= G.by + G.bh + .06;
+  if (inZ) G.prog += (.3 - d * .06) * dt; else { G.prog -= (.09 + d * .07) * dt; G.perfect = false; }
   if (inZ && Math.floor(G.t * 9) !== G._rk) { G._rk = Math.floor(G.t * 9); sfx('reel', .6); }
   if (G.prog >= 1) endFishGame(true); else if (G.prog <= 0) endFishGame(false); else drawFishGame(inZ);
 }
@@ -607,7 +605,7 @@ function lifeTick(dt) {
   // sarhoşluk
   if (drunk() && (buffs.hic -= dt) <= 0) { buffs.hic = 4 + Math.random() * 4; me.say = { text: 'Hık! 🥴', until: Date.now() + 1100 }; }
   if (me.map === 'in_hall' && !localStorage.getItem('dc_cc_tip')) { localStorage.setItem('dc_cc_tip', '1'); toast('📜 Duvardaki Köy Defteri panosuna bak: kasabayı birlikte canlandırın!'); }
-  storyTick(); romanceTick(); pfrTick(); festTick(); festMorningToast(); fishContestTick(); storyClientTick();
+  applyPlotPos(); updatePlaceBar(); storyTick(); romanceTick(); pfrTick(); festTick(); festMorningToast(); fishContestTick(); storyClientTick();
   // av görevleri
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }
