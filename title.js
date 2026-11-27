@@ -106,7 +106,7 @@ function titleFrame(t) {
     // yürüyen çiftçi
     const walkX = ((tAnim * 22 * S) % (W2 + 60 * S)) - 30 * S, fr = [0, 1, 0, 2][Math.floor(tAnim * 8) % 4];
     const look = (typeof prof !== 'undefined' && prof.look) || (typeof DEFAULT_LOOK !== 'undefined' ? DEFAULT_LOOK : { shirt: '#3498db', hat: 'straw' });
-    draw(charSpr(look, 2, fr), walkX, groundY + 36 * S - (fr ? S : 0));
+    g.drawImage(charSpr(look, 2, fr), Math.round(walkX), Math.round(groundY + 36 * S - (fr ? S : 0) - 24 * S), 16 * S, 24 * S);
     draw(SPR.dog && SPR.dogR[Math.floor(tAnim * 8) % 2], walkX - 22 * S, groundY + 36 * S);
   }
   // uçuşan çiçek yaprakları

@@ -416,7 +416,7 @@ function showDialog(d) {
   for (let i = 0; i < 10; i++) { const s = document.createElement('span'); s.textContent = i < h ? '♥' : '♡'; s.className = i < h ? 'on' : ''; hb.appendChild(s); }
   const pc = $('dlgPortrait'), g = pc.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, pc.width, pc.height);
   g.fillStyle = '#cfe9f7'; g.fillRect(0, 0, pc.width, pc.height); g.fillStyle = '#9fd17a'; g.fillRect(0, 70, pc.width, 26);
-  g.drawImage(charSpr(def.look, 0, 0), 0, 0, 16, 17, 0, 0, 96, 102);
+  g.drawImage(charSpr(def.look, 0, 0), 0, 0, 32, 34, 0, 0, 96, 102);
   $('dlgText').textContent = ''; $('dlg').classList.remove('hidden');
 }
 function dialogTick(dt) {

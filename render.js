@@ -280,15 +280,15 @@ function drawPlayer(g, p, x, y) {
   g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, em && em.k === 'lie' ? 9 : 5, 2, 0, 0, 7); g.fill();
   if (em) {
     const look = LK;
-    if (em.k === 'lie') { g.save(); g.translate(X, Y - 2); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8); g.restore(); nameTag(g, p.name, X, Y + 8, '#fff'); emoteIcon(g, em.faint ? '💫' : '💤', X + 10, Y - 14 + Math.sin(now / 400) * 2); if (em.faint && p !== me) emoteIcon(g, '🆘', X - 10, Y - 16); return; }
-    if (em.k === 'sit') { if (em.seat) Y -= 7; g.drawImage(charSpr(look, p.dir, 0), 0, 0, 16, 18, X - 8, Y - 18, 16, 18); g.fillStyle = shade(look.pants || '#3d5a8a', 0); g.fillRect(X - 4, Y - 2, 8, 2); nameTag(g, p.name, X, Y + 5, '#fff'); if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 31); return; }
+    if (em.k === 'lie') { g.save(); g.translate(X, Y - 2); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8, 16, 24); g.restore(); nameTag(g, p.name, X, Y + 8, '#fff'); emoteIcon(g, em.faint ? '💫' : '💤', X + 10, Y - 14 + Math.sin(now / 400) * 2); if (em.faint && p !== me) emoteIcon(g, '🆘', X - 10, Y - 16); return; }
+    if (em.k === 'sit') { if (em.seat) Y -= 7; g.drawImage(charSpr(look, p.dir, 0), 0, 0, 32, 36, X - 8, Y - 18, 16, 18); g.fillStyle = shade(look.pants || '#3d5a8a', 0); g.fillRect(X - 4, Y - 2, 8, 2); nameTag(g, p.name, X, Y + 5, '#fff'); if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 31); return; }
     if (drawEmote2(g, p, em, look, X, Y, now)) return;
     let dir = p.dir, hop = 0;
     if (em.k === 'dance') { dir = [0, 2, 3, 1][Math.floor(now / 250) % 4]; hop = Math.abs(Math.sin(now / 125)) * -3; }
     if (em.k === 'laugh') hop = Math.abs(Math.sin(now / 90)) * -1.5;
     if (em.k === 'angry') X += Math.round(Math.sin(now / 30));
     if (em.k === 'hug') { const o = em.with === me.id ? me : others[em.with] || (em.with === 'host' ? (role === 'host' ? me : others.host) : null); if (o) { const ox = (o === me ? o.x : o.rx) * T; X += Math.sign(ox - X) * 3; } }
-    g.drawImage(charSpr(look, dir, em.k === 'dance' ? (Math.floor(now / 250) % 2 ? 1 : 2) : 0), X - 8, Y - 23 + Math.round(hop));
+    g.drawImage(charSpr(look, dir, em.k === 'dance' ? (Math.floor(now / 250) % 2 ? 1 : 2) : 0), X - 8, Y - 23 + Math.round(hop), 16, 24);
     if (em.k === 'wave') { g.save(); g.translate(X + (dir === 1 ? -6 : 6), Y - 14); g.rotate(Math.sin(now / 120) * .5); g.fillStyle = OUTC; g.fillRect(-1.5, -7, 3, 7); g.fillStyle = (look.skin || '#f3c391'); g.fillRect(-1, -6, 2, 6); g.restore(); }
     nameTag(g, p.name, X, Y, '#fff');
     const icon = { laugh: '😂', wave: '👋', dance: '🎵', love: '❤️', cry: '😢', angry: '💢', hug: '💕' }[em.k];
@@ -302,7 +302,7 @@ function drawPlayer(g, p, x, y) {
   let lean = 0; if (swing && IT[p.tool].tool) { const ss = 1 - p.sw / TOOL_DUR; if (ss > .42 && ss < .72) lean = 1; }
   const LX = X + DIRS[p.dir][0] * lean, LY = Y + DIRS[p.dir][1] * lean;
   if ((swing || holdRod) && p.dir === 3) drawTool(g, p, LX, LY, holdRod);
-  g.drawImage(charSpr(LK, p.dir, swing ? (lean ? 2 : 1) : frame), LX - 8, LY - 23 + (p.moving && frame ? -1 : 0));
+  g.drawImage(charSpr(LK, p.dir, swing ? (lean ? 2 : 1) : frame), LX - 8, LY - 23 + (p.moving && frame ? -1 : 0), 16, 24);
   if (!swing && !holdRod && p.dir !== 3 && p.tool && IT[p.tool] && !IT[p.tool].tool && ICON[p.tool]) g.drawImage(ICON[p.tool], LX + (p.dir === 1 ? -10 : 1), LY - 15 + (p.moving && frame ? -1 : 0), 9, 9);
   if ((swing || holdRod) && p.dir !== 3) drawTool(g, p, LX, LY, holdRod);
   nameTag(g, p.name, X, Y, '#fff');
@@ -632,7 +632,7 @@ function render(dt) {
     ents.push({ y: ny, f: () => {
       const X = Math.round(nx * T), Y = Math.round(ny * T) + 3, frame = s.moving ? [0, 1, 0, 2][Math.floor(s.anim || 0) % 4] : 0;
       g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
-      g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0));
+      g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0), 16, 24);
       if (s.work) { g.save(); g.translate(X + 3, Y - 10); g.rotate(-1.3 + ((now / 350) % 1) * 2); g.drawImage(ICON.hammer, -3, -13); g.restore(); }
       nameTag(g, d.n, X, Y, '#ffe9a8');
       if (s.say && s.say.until > Date.now()) bubble(g, s.say.text, X, Y - 36);

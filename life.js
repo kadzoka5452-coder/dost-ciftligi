@@ -188,7 +188,7 @@ function endAW(won) {
 // ---------------- İfade çizimleri ----------------
 function drawEmote2(g, p, em, look, X, Y, now) {
   const k = em.k, t = Date.now() - (em.t || 0);
-  const body = (dir, fr, dx = 0, dy = 0) => g.drawImage(charSpr(look, dir, fr || 0), Math.round(X - 8 + dx), Math.round(Y - 23 + dy));
+  const body = (dir, fr, dx = 0, dy = 0) => g.drawImage(charSpr(look, dir, fr || 0), Math.round(X - 8 + dx), Math.round(Y - 23 + dy), 16, 24);
   const icon = (e, dy = 0, dx = 0) => emoteIcon(g, e, X + dx, Y - 42 + Math.sin(now / 300) * 2 + dy);
   const tag = (dy = 0) => nameTag(g, p.name, X, Y + dy, '#fff');
   const say = () => { if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 50); };
@@ -209,31 +209,31 @@ function drawEmote2(g, p, em, look, X, Y, now) {
       tag(); say(); return true;
     }
     case 'question': {
-      g.save(); g.translate(X, Y - 12); g.rotate(Math.sin(now / 500) * .14); g.drawImage(charSpr(look, 0, 0), -8, -11); g.restore();
+      g.save(); g.translate(X, Y - 12); g.rotate(Math.sin(now / 500) * .14); g.drawImage(charSpr(look, 0, 0), -8, -11, 16, 24); g.restore();
       txt('?', X + 8 + Math.sin(now / 200), Y - 30, '#ffd23a', 10); tag(); icon('🤔', -4); say(); return true;
     }
     case 'twerk': {
       const spr = charSpr(look, 3, 0), w = Math.round(Math.sin(now / 65) * 1.6), b = Math.round(Math.abs(Math.sin(now / 65)) * 1.5), base = Y - 21;
-      g.drawImage(spr, 0, 13, 16, 11, X - 8 + w, base + 13 - b, 16, 11);
-      g.drawImage(spr, 0, 0, 16, 13, X - 8, base + 1, 16, 13);
+      g.drawImage(spr, 0, 26, 32, 22, X - 8 + w, base + 13 - b, 16, 11);
+      g.drawImage(spr, 0, 0, 32, 26, X - 8, base + 1, 16, 13);
       if (Math.floor(now / 500) % 2) emoteIcon(g, '🎵', X + 11, Y - 30 + Math.sin(now / 200) * 3);
       tag(); icon('🍑'); say(); return true;
     }
     case 'pushup': {
       const ph = (Math.sin(now / 330) + 1) / 2, b = ph * 3.2, spr = charSpr(look, 2, 0);
-      g.save(); g.translate(X - 2, Y - 7 - b); g.rotate(Math.PI / 2); g.drawImage(spr, -8, -12); g.restore();
+      g.save(); g.translate(X - 2, Y - 7 - b); g.rotate(Math.PI / 2); g.drawImage(spr, -8, -12, 16, 24); g.restore();
       g.fillStyle = OUTC; g.fillRect(X + 4, Y - 6 - b, 3, 6 + b); g.fillStyle = skin; g.fillRect(X + 5, Y - 5 - b, 1, 5 + b);
       txt('💪 ' + Math.floor(t / 2070), X, Y - 22, '#ffd23a'); tag(4); say(); return true;
     }
     case 'situp': {
       const q = (1 - Math.cos(t / 1250 * Math.PI * 2)) / 2, spr = charSpr(look, 0, 0);
       g.save(); g.translate(X - 1, Y - 3);
-      g.save(); g.rotate(-Math.PI / 2); g.drawImage(spr, 0, 13, 16, 11, -8, 0, 16, 11); g.restore();
-      g.rotate(-Math.PI / 2 + (Math.PI / 2 - .35) * q); g.drawImage(spr, 0, 0, 16, 13, -8, -13, 16, 13); g.restore();
+      g.save(); g.rotate(-Math.PI / 2); g.drawImage(spr, 0, 26, 32, 22, -8, 0, 16, 11); g.restore();
+      g.rotate(-Math.PI / 2 + (Math.PI / 2 - .35) * q); g.drawImage(spr, 0, 0, 32, 26, -8, -13, 16, 13); g.restore();
       txt('🔥 ' + Math.floor(t / 1250), X, Y - 26, '#ffd23a'); tag(4); say(); return true;
     }
     case 'handstand': {
-      g.save(); g.translate(X, Y - 12); g.rotate(Math.PI + Math.sin(now / 240) * .07); g.drawImage(charSpr(look, 0, 0), -8, -12); g.restore();
+      g.save(); g.translate(X, Y - 12); g.rotate(Math.PI + Math.sin(now / 240) * .07); g.drawImage(charSpr(look, 0, 0), -8, -12, 16, 24); g.restore();
       tag(4); icon('🤸', 4); say(); return true;
     }
     case 'carry': {
@@ -243,7 +243,7 @@ function drawEmote2(g, p, em, look, X, Y, now) {
       tag(); say(); return true;
     }
     case 'carried': {
-      g.save(); g.translate(X, Y - 15 + (p.moving ? Math.sin(now / 90) : 0)); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8); g.restore();
+      g.save(); g.translate(X, Y - 15 + (p.moving ? Math.sin(now / 90) : 0)); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8, 16, 24); g.restore();
       tag(-14); icon('💕', 6); return true;
     }
     case 'punch': {

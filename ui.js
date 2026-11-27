@@ -359,7 +359,7 @@ function drawCreatorPreview() {
   const c = $('crPrev'), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, c.width, c.height); g.fillStyle = '#cfe9f7'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#9fd17a'; g.fillRect(0, 110, c.width, 34);
   g.fillStyle = '#0003'; g.beginPath(); g.ellipse(48, 124, 20, 5, 0, 0, 7); g.fill();
-  g.drawImage(charSpr(crLook, crDir, 0), 0, 0, 16, 24, 8, 6, 80, 120);
+  g.drawImage(charSpr(crLook, crDir, 0), 0, 0, 32, 48, 8, 6, 80, 120);
 }
 setInterval(() => { if (!$('creator').classList.contains('hidden')) { crDir = [0, 2, 3, 1][([0, 2, 3, 1].indexOf(crDir) + 1) % 4]; drawCreatorPreview(); } }, 1400);
 
@@ -403,7 +403,7 @@ let prof = { name: '', look: null };
 function refreshMenu() {
   $('nameIn').value = prof.name;
   const c = $('menuPrev'), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, c.width, c.height);
-  g.drawImage(charSpr(prof.look || DEFAULT_LOOK, 0, 0), 0, 0, 16, 24, 0, 0, 48, 72);
+  g.drawImage(charSpr(prof.look || DEFAULT_LOOK, 0, 0), 0, 0, 32, 48, 0, 0, 48, 72);
   const sv = localStorage.getItem(SAVE_W);
   let label = '🏡 Çiftliğimi Aç';
   if (sv) { try { label = `🏡 Çiftliğime Dön (${JSON.parse(sv).day}. Gün)`; } catch (e) { } }

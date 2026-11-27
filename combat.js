@@ -89,7 +89,7 @@ function renderGearTab() {
   const P = $('gearPane'); if (!P) return; P.innerHTML = '';
   const top = document.createElement('div'); top.className = 'gearTop';
   const cvp = document.createElement('canvas'); cvp.width = 64; cvp.height = 96; cvp.className = 'gearPrev';
-  const g = cvp.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(charSpr(lookWithGear(me.look, gearLook()), 0, 0), 0, 0, 16, 24, 0, 0, 64, 96);
+  const g = cvp.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(charSpr(lookWithGear(me.look, gearLook()), 0, 0), 0, 0, 32, 48, 0, 0, 64, 96);
   const slots = document.createElement('div'); slots.className = 'gearSlots';
   for (const s of SLOTS) {
     const b = document.createElement('button'); b.className = 'slot gslot';
