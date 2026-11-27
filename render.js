@@ -468,6 +468,7 @@ function diffWorld(m, objs) {
       sfx('rockbreak', 1, x + .5, y + .5); shake(2.2);
     } else if (!c && (kind === 'stump' || kind === 'twig')) { for (let i = 0; i < 10; i++) particles.push({ x: x * T + 8, y: y * T + 10, vx: (Math.random() - .5) * 90, vy: -40 - Math.random() * 50, l: .5, c: i % 2 ? '#a0683a' : '#d6a46c', s: 2 }); }
   }
+  if (prev) for (const [k, c] of Object.entries(cur)) if (c === 'stump' && !(k in prev)) { const [x, y] = k.split(',').map(Number), TL2 = SEASPR ? SEASPR.trees : SPR.trees; FX.push({ k: 'treefall', x, y, spr: TL2[(x * 7 + y * 13) % TL2.length], dir: me.x < x + .5 ? 1 : -1, t0: now }); sfx('treefall', 1, x + .5, y + .5); }
   prevObjs[m.id] = cur;
   const ml = (W.mons && W.mons[m.id]) || [], ids = {}; for (const mo of ml) ids[mo.id] = mo;
   const pm = diffMap === m.id ? prevMons[m.id] : null;
@@ -554,6 +555,7 @@ function render(dt) {
   for (const p of m.props) {
     if (p.plot && m.id === 'farm' && Object.values(PLOTS).some(q => q.sx === p.x && q.sy === p.y && (W.built && W.built[Object.keys(PLOTS).find(k => PLOTS[k] === q)] || (W.build && PLOTS[W.build.b] === q)))) continue;
     if (p.x + p.fw + 3 < x0 || p.x - 3 > x1 || p.y - p.fh - 4 > y1 || p.y + 4 < y0) continue;
+    if (W.felled && W.felled[m.id] && W.felled[m.id][K(p.x, p.y)]) { m.solid[p.y * m.w + p.x] = 0; continue; }
     const s = propSprite(p); if (!s) continue;
     const [dx, dy] = propPos(p, s);
     const shd = m.indoor && p.solid && !m.cave;

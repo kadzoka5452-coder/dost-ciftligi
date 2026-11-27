@@ -606,3 +606,17 @@ function lifeTick(dt) {
   if (role === 'host' && (!W.hunt || W.hunt.day !== W.day)) genHunt();
   if (huntTab && $('hunterModal') && !$('hunterModal').classList.contains('hidden') && (lifeTick.r = (lifeTick.r || 0) + dt) > 1) { lifeTick.r = 0; if (huntTab === 'q') renderHunter(); else $('hunterMoney').textContent = W.money; }
 }
+
+// ---------------- Ormandaki süs ağaçlarını kesmek ----------------
+const PROP_TREES = new Set(['pine', 'oak', 'sakura']), propHp = {};
+function propTreeAt(m, x, y) {
+  if (!m || !m.forest || tget(m, x, y) !== TT.G) return null;
+  if (W.felled && W.felled[m.id] && W.felled[m.id][K(x, y)]) return null;
+  return m.props.find(p => PROP_TREES.has(p.k) && p.x === x && p.y === y) || null;
+}
+function chopPropTree(m, x, y, pow, add) {
+  const key = K(x, y), id = m.id + '|' + key; propHp[id] = (propHp[id] ?? 3) - pow;
+  if (propHp[id] > 0) return; delete propHp[id];
+  W.felled = W.felled || {}; (W.felled[m.id] || (W.felled[m.id] = {}))[key] = W.day;
+  O(m.id)[key] = { k: 'stump', hp: 2, d: 3 }; add('wood', ri(4, 6)); dirty = true;
+}

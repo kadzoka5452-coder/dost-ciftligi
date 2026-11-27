@@ -12,7 +12,7 @@ const PEER_PREFIX = 'dostciftligi-v3-';
 const DIRS = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // aşağı, sol, sağ, yukarı
 const START = { map: 'farm', x: 27.5, y: 10.6 };
 const WAKE = { map: 'in_house', x: 8.5, y: 3.6 };
-const CANMAX = 30, ENERGYMAX = 100, DAY_END = 25 * 60;
+const CANMAX = 30, ENERGYMAX = 150, DAY_END = 25 * 60;
 const INV_N = 36, HOT_N = 12, STACK = 99;
 
 const CROPS = {
@@ -282,7 +282,8 @@ function performAction(pid, a) {
       if (o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig')) {
         o.mx = o.mx || o.hp || 1; o.hp = (o.hp || 1) - (a.pow || 1); r.ok = true;
         if (o.hp <= 0) { if (o.k === 'tree') { objs[key] = { k: 'stump', hp: 2, d: 1 }; add('wood', ri(4, 6)); } else { delete objs[key]; add('wood', o.k === 'stump' ? 2 : 1); } }
-      } else if (o && o.k.startsWith('p_')) pickUpPlaced();
+      } else if (!o && propTreeAt(m, a.x, a.y)) { r.ok = true; chopPropTree(m, a.x, a.y, a.pow || 1, add); }
+      else if (o && o.k.startsWith('p_')) pickUpPlaced();
       break;
     case 'place': {
       const it = IT[a.item]; if (!it) break;
@@ -827,7 +828,7 @@ function ctxAction() {
   if (isWeapon(id)) { const wt = weaponOf(id).type; return { e: wt === 'bow' ? '🏹' : wt === 'dagger' ? '🔪' : '🗡️', fn: () => attackWith(selIdx) }; }
   if (it.armor) return { e: '🛡️', fn: () => equip(id) };
   switch (id) {
-    case 'hoe': return { e: '🪏', fn: () => { const tiles = toolTiles(f, lv), okT = tiles.filter(([x, y]) => canTill(m, x, y)); if (!okT.length) { swing(() => sfx('whoosh')); return; } if (useEnergy(1 + okT.length)) { swing(() => { tiles.forEach(([x, y]) => fx('till', x, y)); sfx('hoe'); shake(1); }); act({ k: 'till', x: f.x, y: f.y, tiles }); } } };
+    case 'hoe': return { e: '🪏', fn: () => { const tiles = toolTiles(f, lv), okT = tiles.filter(([x, y]) => canTill(m, x, y)); if (!okT.length) { swing(() => sfx('whoosh')); return; } if (useEnergy(1 + (okT.length >> 1))) { swing(() => { tiles.forEach(([x, y]) => fx('till', x, y)); sfx('hoe'); shake(1); }); act({ k: 'till', x: f.x, y: f.y, tiles }); } } };
     case 'can':
       if (tt === TT.W) return { e: '💧', fn: () => { sfx('water'); can = canMax(); toast(`Kova doldu 💧 (${can})`); buildHotbar(); } };
       return { e: '💧', fn: () => {
@@ -836,10 +837,10 @@ function ctxAction() {
         const use = tiles.slice(0, can); if (useEnergy(1 + Math.floor(use.length / 2))) { can -= use.length; swing(() => { use.forEach(([x, y]) => pour(x, y)); sfx('water'); }); act({ k: 'water', x: f.x, y: f.y, tiles: use }); buildHotbar(); }
       } };
     case 'scythe': return { e: '✂️', fn: () => { const tiles = lv >= 1 ? toolTiles(f, 3) : [[f.x, f.y]]; if (!tiles.some(([x, y]) => { const ob = O(m.id)[K(x, y)], so = m.id === 'farm' && W.soil[K(x, y)]; return (ob && ['grass', 'twig', 'forage', 'weed'].includes(ob.k)) || (so && so.c); })) { swing(() => sfx('swish')); return; } if (useEnergy(1)) { swing(() => { tiles.forEach(([x, y]) => fx('cut', x, y)); sfx('swish'); }); act({ k: 'cut', x: f.x, y: f.y, tiles }); } } };
-    case 'pick': return { e: '⛏️', fn: () => { const hitRock = o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble'); if (!hitRock && !(o && o.k.startsWith('p_')) && !(m.id === 'farm' && W.soil[key])) { swing(() => sfx('whoosh')); return; } if (useEnergy(Math.max(1, 3 - lv))) { swing(() => { if (hitRock) { fx('mine', f.x, f.y); sparks(f.x, f.y, o.k === 'ore'); sfx('pick'); shake(1.6); } else { fx('till', f.x, f.y); sfx('hoe'); } }); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv, luck: gearStats().luck }); } } };
-    case 'axe': return { e: '🪓', fn: () => { const hitWood = o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig'); if (!hitWood && !(o && o.k.startsWith('p_'))) { swing(() => sfx('whoosh')); return; } if (useEnergy(Math.max(1, 3 - lv))) { swing(() => { if (hitWood) { fx('chop', f.x, f.y); sfx('chop'); shake(1.6); } else sfx('whoosh'); }); act({ k: 'chop', x: f.x, y: f.y, pow: 1 + lv }); } } };
+    case 'pick': return { e: '⛏️', fn: () => { const hitRock = o && (o.k === 'rock' || o.k === 'ore' || o.k === 'pebble'); if (!hitRock && !(o && o.k.startsWith('p_')) && !(m.id === 'farm' && W.soil[key])) { swing(() => sfx('whoosh')); return; } if (useEnergy(Math.max(1, 2 - (lv >> 1)))) { swing(() => { if (hitRock) { fx('mine', f.x, f.y); sparks(f.x, f.y, o.k === 'ore'); sfx('pick'); shake(1.6); } else { fx('till', f.x, f.y); sfx('hoe'); } }); act({ k: 'mine', x: f.x, y: f.y, pow: 1 + lv, luck: gearStats().luck }); } } };
+    case 'axe': return { e: '🪓', fn: () => { const hitWood = (o && (o.k === 'tree' || o.k === 'stump' || o.k === 'twig')) || (!o && propTreeAt(m, f.x, f.y)); if (!hitWood && !(o && o.k.startsWith('p_'))) { swing(() => sfx('whoosh')); return; } if (useEnergy(Math.max(1, 2 - (lv >> 1)))) { swing(() => { if (hitWood) { fx('chop', f.x, f.y); sfx('chop'); shake(1.6); } else sfx('whoosh'); }); act({ k: 'chop', x: f.x, y: f.y, pow: 1 + lv }); } } };
     case '__oldsword': return { e: '🗡️', fn: () => { const [dx0, dy0] = DIRS[me.dir], near = ((W.mons && W.mons[me.map]) || []).some(mo => Math.hypot(mo.x - me.x, mo.y - me.y + .3) < 1.7); swing(() => { sfx('whoosh'); if (near) { sfx('squish'); shake(1); } }); act({ k: 'attack', x: me.x, y: me.y, dir: me.dir, pow: SWORD_DMG[lv] }); } };
-    case 'rod': return { e: '🎣', fn: () => { if (tt !== TT.W) return toast('Suya bakarak oltayı at 🎣'); if (useEnergy(Math.max(2, 4 - lv))) { const [dx0, dy0] = DIRS[me.dir], d = 2 + lv * .5; let bx = f.x, by = f.y; for (let i = 2; i <= d; i++) { const tx = Math.floor(me.x) + dx0 * i, ty = Math.floor(me.y) + dy0 * i; if (tget(m, tx, ty) === TT.W) { bx = tx; by = ty; } else break; } fish = { st: 'cast', t: .45, wait: 1.5 + Math.random() * 3.5, x: bx, y: by, lv, t0: performance.now() }; me.sw = TOOL_DUR; sfx('cast'); } } };
+    case 'rod': return { e: '🎣', fn: () => { if (tt !== TT.W) return toast('Suya bakarak oltayı at 🎣'); if (useEnergy(Math.max(1, 2 - (lv >> 1)))) { const [dx0, dy0] = DIRS[me.dir], d = 2 + lv * .5; let bx = f.x, by = f.y; for (let i = 2; i <= d; i++) { const tx = Math.floor(me.x) + dx0 * i, ty = Math.floor(me.y) + dy0 * i; if (tget(m, tx, ty) === TT.W) { bx = tx; by = ty; } else break; } fish = { st: 'cast', t: .45, wait: 1.5 + Math.random() * 3.5, x: bx, y: by, lv, t0: performance.now() }; me.sw = TOOL_DUR; sfx('cast'); } } };
   }
   return { e: '✋', fn: () => toast(it.sell ? `${it.n}: çiftlikteki 📦 kutuya koyarak sat` : it.n) };
 }
@@ -959,7 +960,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir })) } });
 }
 
 // ---------- Döngü ----------
