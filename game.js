@@ -509,7 +509,7 @@ function hostNewDay() {
   if (isWet()) for (const s of Object.values(W.soil)) s.w = 1;
   dirty = true;
   let fee = 0; for (const _ of passOut) { const f2 = Math.min(TL(300), Math.floor(W.money * .1)); W.money -= f2; fee += f2; }
-  const d = { t: 'day', day: W.day, earned, built, weather: W.weather, tomorrow: W.tomorrow, seasonMsg, ship, passOut, fee };
+  const d = { t: 'day', day: W.day, earned, built, weather: W.weather, tomorrow: W.tomorrow, seasonMsg, ship, passOut, fee, quota: W.quota, qres: W.qres };
   broadcast(d); onNewDay(d); saveWorld(); flushWorld();
 }
 

@@ -32,8 +32,9 @@ function quotaCheck() {
   if (role !== 'host' || !W) return; quotaInit(); const Q = W.quota;
   if (W.day < Q.start + qDays(Q)) { const left = Q.start + qDays(Q) - W.day; if (left === 1 && Q.earned < Q.target) { const txt = `⚠️ Banka: Taksit için son gün! ${fmtTL(Q.earned)} / ${fmtTL(Q.target)}. Yarın sabah icra kapıda olabilir.`; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } return; }
   let txt;
+  W.qres = { day: W.day, res: Q.earned >= Q.target ? 'ok' : 'fail', target: Q.target, earned: Q.earned };
   if (Q.earned >= Q.target) { txt = `✅ Banka: ${fmtTL(Q.target)} taksit ödendi. Sonraki taksit daha yüksek: ${fmtTL(quotaTarget(Q.n + 1))}.`; W.quota = { n: Q.n + 1, start: W.day, target: quotaTarget(Q.n + 1), earned: Math.max(0, Q.earned - Q.target), fails: Q.fails }; }
-  else { const seized = icraSeize(); txt = `⚖️ İCRA! Taksit ödenmedi (${fmtTL(Q.earned)} / ${fmtTL(Q.target)}). Memurlar ${seized} haczetti.`; W.quota = { n: Q.n, start: W.day, target: quotaTarget(Q.n), earned: 0, fails: Q.fails + 1 }; W.story = W.story || { ch: 0, ev: [] }; W.story.ev.push('icra:' + W.day); }
+  else { const seized = icraSeize(); W.qres.seized = seized; txt = `⚖️ İCRA! Taksit ödenmedi (${fmtTL(Q.earned)} / ${fmtTL(Q.target)}). Memurlar ${seized} haczetti.`; W.quota = { n: Q.n, start: W.day, target: quotaTarget(Q.n), earned: 0, fails: Q.fails + 1 }; W.story = W.story || { ch: 0, ev: [] }; W.story.ev.push('icra:' + W.day); }
   showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); dirty = true;
 }
 // haciz: kasadaki paranın tamamı, sandıklardaki eşyaların yarısı ve bir çiftlik hayvanı
@@ -44,14 +45,7 @@ function icraSeize() {
   const farmA = W.animals.filter(a => ANIMALS[a.k] && ANIMALS[a.k].home !== 'pet'); if (farmA.length) { const a = pick(farmA); W.animals.splice(W.animals.indexOf(a), 1); out.push((a.name || IT[a.k].n) + ' adlı hayvanı'); }
   return out.length ? out.join(', ') : 'hiçbir şey bulamadı ama tutanak tuttu';
 }
-// HUD: taksit kutusu
-function quotaHud() {
-  let b = $('quotaBox'); const Q = W && W.quota; if (!running || !Q) { if (b) b.classList.add('hidden'); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'quotaBox'; b.className = 'wood'; document.body.appendChild(b); b.onclick = () => toast('🏦 Satış kutusuna koyduğun ürünler, Bahattin\'e satışlar ve pano ödülleri taksite sayılır. Süre dolunca ödenmezse icra gelir.'); }
-  const left = Math.max(0, Q.start + qDays(Q) - W.day), pct = Math.min(100, Math.round(Q.earned / Q.target * 100)), pend = (W.bin || 0);
-  const html = `🏦 Taksit <b>${fmtTL(Q.earned)}</b> / ${fmtTL(Q.target)}${pend ? ` <small>(+${fmtTL(pend)} kutuda)</small>` : ''}<div class="qbar"><i style="width:${pct}%;background:${pct >= 100 ? '#6ab04c' : left <= 1 ? '#e05a3a' : '#e0a83a'}"></i></div><small>${left <= 1 ? '⚠️ Son gün!' : left + ' gün kaldı'}</small>`;
-  if (b._h !== html) { b._h = html; b.innerHTML = html; } b.classList.toggle('hidden', !!anyModalOpen() || !!storyPlaying);
-}
+function quotaHud() { const b = $('quotaBox'); if (b) b.remove(); }
 // icra ara sahnesi
 const _dynSceneE = dynScene;
 dynScene = function (id) {
@@ -71,3 +65,20 @@ drawScene = function (g, sc, t, now) {
 // festival tezgâhı fiyatları da TL
 const _festShopE = festShop;
 festShop = function (f) { const r = _festShopE(f); return Array.isArray(r) ? r.map(([id, n, p]) => [id, n, TL(p)]) : r; };
+
+// gece ekranı: taksit kartı (satış defterinden önce)
+function quotaNightCard(box, d, next) {
+  const Q = d.quota; if (!Q) return next();
+  const R = d.qres && d.qres.day === d.day ? d.qres : null, left = Math.max(0, Q.start + qDays(Q) - d.day);
+  const shown = R ? R.earned : Q.earned, target = R ? R.target : Q.target, pct = Math.min(100, Math.round(shown / target * 100));
+  box.className = 'card center dayCard quotaCard';
+  box.innerHTML = `<h2>🏦 Banka Taksiti</h2><div class="qrow"><span>Bu dönem kazandığın</span><b id="qSum">0 ₺</b></div><div class="qrow"><span>Taksit tutarı</span><b>${fmtTL(target)}</b></div>
+    <div class="qbar big"><i id="qFill" style="width:0%;background:${R ? (R.res === 'ok' ? '#6ab04c' : '#d0402a') : pct >= 100 ? '#6ab04c' : left <= 1 ? '#e05a3a' : '#e0a83a'}"></i></div>
+    ${R ? (R.res === 'ok' ? `<p class="qok">✅ Taksit ödendi! Sıradaki taksit: <b>${fmtTL(Q.target)}</b> · ${qDays(Q)} gün</p>` : `<p class="warn">⚖️ Taksit ödenmedi! İcra memurları ${R.seized || 'malına'} haczetti.<br>Yeni süre: ${qDays(Q)} gün · ${fmtTL(Q.target)}</p>`)
+        : `<p class="qleft">${left <= 1 ? '⚠️ <b>Son gün!</b> Yarın akşama kadar ödenmezse icra gelir.' : `⏳ Kalan gün: <b>${left}</b>`}${pct < 100 ? ` · Eksik: <b>${fmtTL(target - shown)}</b>` : ' · ✅ Bu dönemin taksiti tamam!'}</p>`}
+    <button class="big" id="qNext">Devam ▶</button>`;
+  const t0 = performance.now(), run = () => { const q = Math.min(1, (performance.now() - t0) / 1000), el = $('qSum'), f = $('qFill'); if (!el) return; el.textContent = fmtTL(shown * q); f.style.width = (pct * q) + '%'; if (q < 1) requestAnimationFrame(run); };
+  requestAnimationFrame(run);
+  let done = false; const go = () => { if (done) return; done = true; clearTimeout(quotaNightCard.t); next(); };
+  $('qNext').onclick = go; quotaNightCard.t = setTimeout(go, 9000);
+}

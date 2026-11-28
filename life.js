@@ -413,18 +413,19 @@ function showDayScreen(d) {
   const ledger = () => {
     const sums = SHIP_CATS.map(() => 0); for (const id of ids) sums[shipCat(id)] += IT[id].sell * ship[id];
     box.className = 'card center dayCard ledger';
-    box.innerHTML = `<h2>📦 Satış Defteri</h2><div class="ledCats">${SHIP_CATS.map(([e, n], i) => sums[i] ? `<div class="lc"><span>${e} ${n}</span><b>${sums[i]} ₺</b></div>` : '').join('')}</div>
+    box.innerHTML = `<h2>📦 Satış Defteri</h2><div class="ledCats">${SHIP_CATS.map(([e, n], i) => sums[i] ? `<div class="lc"><span>${e} ${n}</span><b>${fmtTL(sums[i])}</b></div>` : '').join('')}</div>
       <div class="ledItems">${ids.map(id => `<div class="li" title="${IT[id].n}"><img src="${ICON_URL[id]}"><span>×${ship[id]}</span></div>`).join('')}</div>
       <div class="ledTot">Toplam: <b id="ledSum">0</b> ₺</div><button class="big" id="dayNext">Devam ▶</button>`;
     const total = d.earned || 0, t0 = performance.now();
-    const run = () => { const q = Math.min(1, (performance.now() - t0) / 1100); const el = $('ledSum'); if (!el) return; el.textContent = '+' + Math.round(total * q); if (q < 1) { if (Math.random() < .3) sfx('coin', .3); requestAnimationFrame(run); } else sfx('coin'); };
+    const run = () => { const q = Math.min(1, (performance.now() - t0) / 1100); const el = $('ledSum'); if (!el) return; el.textContent = '+' + Math.round(total * q).toLocaleString('tr-TR'); if (q < 1) { if (Math.random() < .3) sfx('coin', .3); requestAnimationFrame(run); } else sfx('coin'); };
     requestAnimationFrame(run);
     $('dayNext').onclick = () => { clearTimeout(showDayScreen.t); morning(); };
     showDayScreen.t = setTimeout(morning, 9000);
   };
   box.className = 'card center dayCard sleepCard';
   box.innerHTML = `<div class="moon">🌙</div><div class="zzz">${passed ? '😵 Yorgunluktan olduğun yere yığıldın…' : 'İyi uykular… <span>z</span><span>z</span><span>z</span>'}</div>`;
-  showDayScreen.t = setTimeout(() => ids.length ? ledger() : morning(), 1800);
+  const after = () => ids.length ? ledger() : morning();
+  showDayScreen.t = setTimeout(() => typeof quotaNightCard === 'function' && d.quota ? quotaNightCard(box, d, after) : after(), 1800);
 }
 
 // ---------------- Oda oda evler ----------------
