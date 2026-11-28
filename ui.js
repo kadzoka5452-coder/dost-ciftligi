@@ -422,7 +422,7 @@ function togglePause() {
   if (show) {
     const n = Object.keys(others).length;
     $('pauseRoom').innerHTML = role === 'host' ? `Oda kodun: <b class="code" style="font-size:24px">${roomCode()}</b><br>Bağlı arkadaş: ${n}` : `Arkadaşının çiftliğindesin (kod <b class="code">${roomCode()}</b>)`;
-    $('friends').innerHTML = friendsHTML();
+    $('pauseQuests').innerHTML = questsHTML();
   }
 }
 function quitToMenu() {

@@ -83,16 +83,44 @@ function drawPlacement(g, m, now) {
 }
 
 // ---------------- ilan panosu ----------------
+// kabul edilen pano ilanları (oyuncuya özel, dünya koduna göre saklanır)
+const accKey = () => 'dc_acc_' + ((W && W.code) || 'x');
+function accList() { try { return JSON.parse(localStorage.getItem(accKey()) || '{}'); } catch (e) { return {}; } }
+function accSave(o) { localStorage.setItem(accKey(), JSON.stringify(o)); }
+// geçerli kabuller: ilan hâlâ panoda ve aynı istekse
+function myAccepted() { const A = accList(), out = {}; let ch = false; for (const [id, a] of Object.entries(A)) { const w = W.wish && W.wish[id]; if (w && w.item === a.item && w.day === a.day) out[id] = w; else ch = true; } if (ch) { const k = {}; for (const id of Object.keys(out)) k[id] = A[id]; accSave(k); } return out; }
+function acceptWish(id) { const w = W.wish[id]; if (!w) return; const A = accList(); A[id] = { item: w.item, day: w.day }; accSave(A); sfx('click'); toast(`📋 ${NPCS[id].n}'in ilanını kabul ettin! ☰ Menüde görevlerin arasında.`); }
+// menü: hikaye ve görevler
+function questsHTML() {
+  if (!W) return ''; let h = '';
+  const S = W.story, C = S && STORY[S.ch];
+  h += '<h3>📖 Hikaye</h3>';
+  h += C ? `<div class="qCard"><b>Bölüm ${S.ch + 1}: ${C.t}</b>${C.steps.map(s => { const c = Math.min(storyCount(s), s.n || 1), ok = stepDone(s); return `<div class="${ok ? 'ok' : ''}">${ok ? '✅' : '▫️'} ${s.d}${(s.n || 1) > 1 ? ` (${c}/${s.n})` : ''}</div>`; }).join('')}</div>` : '<div class="qCard">🌻 Hikayeyi tamamladın!</div>';
+  h += '<h3>📋 Görevler</h3>'; let any = false;
+  for (const [id, w] of Object.entries(myAccepted())) {
+    const it = IT[w.item]; if (!it) continue; any = true; const have = invCount(w.item), left = w.exp - W.day;
+    h += `<div class="qCard${w.done ? ' ok' : ''}"><b><img class="inl" src="${ICON_URL[w.item] || ''}"> ${NPCS[id].n}: ${w.n} ${it.n}</b><div>${w.done ? '✅ Teslim edildi' : `Sende: ${have}/${w.n} · Ödül: ${wishReward(id)} 💰 · ⏳ ${left <= 0 ? 'Son gün!' : (left + 1) + ' gün'}`}</div><small>Teslim için dükkanın önündeki ilan panosuna git.</small></div>`;
+  }
+  const q = W.hunt && W.hunt.active;
+  if (q && MONS[q.k]) { any = true; h += `<div class="qCard${q.got >= q.n ? ' ok' : ''}"><b>⚔️ Bahattin: ${q.n} ${MONS[q.k].n} avla</b><div>${q.got >= q.n ? '✅ Tamam! Ödülünü madenin girişinde Bahattin\'den al' : `İlerleme: ${q.got || 0}/${q.n} · Ödül: ${q.pay} 💰`}</div></div>`; }
+  if (!any) h += '<div class="qCard dim">Aktif görevin yok. Dükkanın önündeki 📋 ilan panosundan görev kabul edebilirsin.</div>';
+  return h;
+}
 function wishReward(id) { const w = W.wish[id], it = IT[w.item]; return (it.sell || 10) * w.n * 3 + 50; }
 function openBoard() {
   let M = $('boardModal');
-  if (!M) { M = document.createElement('div'); M.id = 'boardModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide"><h2>📋 Köy İlan Panosu</h2><p class="hint">Birkaç köylü aradığını buraya asıyor (en fazla 4 ilan). İstenen eşyayı getir, ödülü kap! Süresi dolan ilan kalkar, yerine yenisi asılır.</p><div id="boardList"></div><button class="big" id="boardClose">Kapat</button></div>'; document.body.appendChild(M); $('boardClose').onclick = () => M.classList.add('hidden'); }
+  if (!M) { M = document.createElement('div'); M.id = 'boardModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide"><h2>📋 Köy İlan Panosu</h2><p class="hint">Birkaç köylü aradığını buraya asıyor (en fazla 4 ilan). Bir ilanı kabul et, istenen eşyayı getirip teslim et, ödülü kap! Kabul ettiklerin ☰ Menüde görünür. Süresi dolan ilan kalkar.</p><div id="boardList"></div><button class="big" id="boardClose">Kapat</button></div>'; document.body.appendChild(M); $('boardClose').onclick = () => M.classList.add('hidden'); }
   const L = $('boardList'); L.innerHTML = '';
   const ids = Object.keys(W.wish || {}).filter(id => NPCS[id] && IT[W.wish[id].item]).sort((a, b) => (W.wish[a].done ? 1 : 0) - (W.wish[b].done ? 1 : 0));
   for (const id of ids) {
     const w = W.wish[id], it = IT[w.item], have = invCount(w.item), card = document.createElement('div'); card.className = 'bdCard' + (w.done ? ' done' : '');
     card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${w.n} tane <b>${it.n}</b> arıyor</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} 💰 + arkadaşlık · Sende: ${have}/${w.n} · ⏳ ${w.exp - W.day <= 0 ? 'Son gün!' : (w.exp - W.day + 1) + ' gün kaldı'}`}</small></div>`;
-    if (!w.done) { const b = document.createElement('button'); b.className = 'jRe'; b.textContent = 'Teslim et'; b.disabled = have < w.n; b.onclick = () => { M.classList.add('hidden'); act({ k: 'gift', npc: id, item: w.item, have: invCount(w.item) }); }; card.appendChild(b); }
+    if (!w.done) {
+      const mine = !!myAccepted()[id], b = document.createElement('button'); b.className = 'jRe';
+      if (!mine) { b.textContent = '📋 Kabul et'; b.onclick = () => { acceptWish(id); openBoard(); }; }
+      else { b.textContent = 'Teslim et'; b.disabled = have < w.n; b.onclick = () => { M.classList.add('hidden'); act({ k: 'gift', npc: id, item: w.item, have: invCount(w.item) }); }; }
+      card.appendChild(b); if (mine) card.classList.add('acc');
+    }
     L.appendChild(card);
   }
   if (!ids.length) L.innerHTML = '<p class="hint">Panoda şu an ilan yok. Yarın tekrar bak!</p>';
