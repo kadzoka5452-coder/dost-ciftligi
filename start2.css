@@ -57,3 +57,19 @@
 .mnHow { background: rgba(0, 0, 0, .25); border: 1px solid rgba(216, 178, 90, .35); border-radius: 12px; padding: 8px 12px; margin: 0 !important; }
 .mnHow summary { color: #ffe08a; font-weight: 800; } .mnHow ul { font-size: 13px !important; color: #e8d8b8; } .mnHow li { margin: 4px 0; }
 @media (max-width: 620px) { .mnBody { flex-direction: column; } .mnChar { width: auto; flex-direction: row; flex-wrap: wrap; align-items: flex-end; } .mnChar .mnLbl { width: 100%; } .mnStage { width: 100px; height: 130px; flex: none; } .mnName { flex: 1; } .mnCharBtn { width: 100%; } }
+
+/* ---------- yeni logo ---------- */
+.tLogo { animation: tDrop .9s cubic-bezier(.2, 1.6, .4, 1) both !important; }
+.tName {
+  font-size: clamp(46px, 10vw, 96px) !important; letter-spacing: 4px !important; line-height: 1 !important; margin: 0 !important;
+  background: linear-gradient(180deg, #fffbe0 0%, #ffe78a 38%, #f2b440 62%, #d8862a 100%); -webkit-background-clip: text; background-clip: text; color: transparent !important;
+  -webkit-text-stroke: 2px #3a1e0a !important; text-shadow: none !important; filter: drop-shadow(0 3px 0 #6a3a12) drop-shadow(0 6px 0 #2a1406) drop-shadow(0 12px 14px rgba(0, 0, 0, .45)) !important;
+  animation: tShine 6s ease-in-out infinite;
+}
+@keyframes tShine { 0%, 100% { filter: drop-shadow(0 3px 0 #6a3a12) drop-shadow(0 6px 0 #2a1406) drop-shadow(0 12px 14px rgba(0, 0, 0, .45)); } 50% { filter: drop-shadow(0 3px 0 #6a3a12) drop-shadow(0 6px 0 #2a1406) drop-shadow(0 12px 14px rgba(0, 0, 0, .45)) drop-shadow(0 0 14px rgba(255, 220, 120, .55)); } }
+.tOrn { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 10px; }
+.tOrn i { width: clamp(50px, 12vw, 110px); height: 2px; background: linear-gradient(90deg, transparent, #f2c860); box-shadow: 0 1px 0 #3a1e0a; }
+.tOrn i:last-child { background: linear-gradient(90deg, #f2c860, transparent); }
+.tOrn span { color: #f2c860; font-size: 12px; text-shadow: 0 1px 0 #3a1e0a; }
+.tSun { display: none !important; }
+.tSub { margin-top: 10px !important; font-size: clamp(13px, 2.4vw, 17px) !important; letter-spacing: .5px; }
