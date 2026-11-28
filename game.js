@@ -625,7 +625,7 @@ function onGuestData(d) {
     for (const [id, x, y, dir, h, inn, mood] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; } }
     if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
-    for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
+    for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
   }
   else if (d.t === 'res') { applyRes(d); refreshChest(); }
   else if (d.t === 'day') onNewDay(d);
@@ -911,6 +911,8 @@ function goMine(n) {
   if (fade.dir) return; buildMineFloor(n); act({ k: 'mineEnter', n });
   startFade(() => { const mm = MAPS['mine_' + n]; Object.assign(me, { map: mm.id, x: mm.arrive[0] + .5, y: mm.arrive[1] + .6, dir: 0 }); camX = null; fish = null; particles.length = 0; showMapName(); refreshEditBtn(); });
 }
+const LOCKED_HOMES = new Set(['in_shop', 'in_hall', 'in_blue', 'in_purple', 'in_green', 'in_workshop', 'in_cabin', 'in_fcabin']);
+const homesLocked = () => W && (W.time >= 1200 || W.time < 360);
 function checkWarp() {
   const m = MAPS[me.map], tx0 = Math.floor(me.x), ty0 = Math.floor(me.y), w = m.warps[K(tx0, ty0)];
   if (fade.dir) return;
@@ -923,6 +925,7 @@ function checkWarp() {
   if (!w) return;
   if (w.to === 'mine' && !hasTool('sword')) { addInv({ sword: 1 }); toast('🗡️ Madenin girişinde paslı bir kılıç buldun! Aşağısı tehlikeli olabilir.'); }
   let to = w.to, tx = w.tx, ty = w.ty; if (to === 'in_house') { to = houseMap(); [tx, ty] = MAPS[to].arrive; }
+  if (LOCKED_HOMES.has(to) && !m.indoor && homesLocked()) { me.y += .45; me.walk = null; if (Date.now() - (checkWarp.lt || 0) > 2500) { checkWarp.lt = Date.now(); sfx('door', .4); toast(`🔒 ${MAPS[to].name} kapısı kilitli. Herkes evinde dinleniyor, sabah 06:00'dan sonra gel. (Han açık 🍺)`); } return; }
   if (seamlessWarp(m, to, tx, ty, w)) return;
   if (MAPS[to].indoor || m.indoor) sfx('door');
   startFade(() => { Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir }); camX = null; fish = null; particles.length = 0; editMode = false; showMapName(); refreshEditBtn(); });

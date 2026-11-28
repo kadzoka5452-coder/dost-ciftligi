@@ -634,8 +634,11 @@ function render(dt) {
   if (W.npcs) for (const [id, s] of Object.entries(W.npcs)) {
     if (s.map !== m.id) continue;
     const d = NPCS[id], nx = s.rx ?? s.x, ny = s.ry ?? s.y;
+    const bs = npcAsleep(id) && npcBedSpot(id);
+    if (bs) { ents.push({ y: bs[1] / T + 2, f: () => { const sp = charSpr(d.look, 0, 0); g.drawImage(sp, 0, 0, 32, 23, bs[0] - 8, bs[1] + 1, 16, 11.5); g.font = '7px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('z Z', bs[0] + 7, bs[1] - 2 + Math.sin(now / 400) * 2); } }); continue; }
     ents.push({ y: ny, f: () => {
       const X = Math.round(nx * T), Y = Math.round(ny * T) + 3, frame = s.moving ? [0, 1, 0, 2][Math.floor(s.anim || 0) % 4] : 0;
+      const fa = s.fx ? Math.min(1, (Date.now() - s.fx) / 450) : 1; g.globalAlpha = fa;
       g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
       g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0), 16, 24);
       if (s.work) { g.save(); g.translate(X + 3, Y - 10); g.rotate(-1.3 + ((now / 350) % 1) * 2); g.drawImage(ICON.hammer, -3, -13); g.restore(); }
@@ -643,6 +646,7 @@ function render(dt) {
       if (s.say && s.say.until > Date.now()) bubble(g, s.say.text, X, Y - 36);
       const w = W.wish && W.wish[id];
       if (npcAsleep(id)) { g.font = '7px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('z Z', X + 6, Y - 38 + Math.sin(now / 400) * 2); }
+      g.globalAlpha = 1;
     } });
   }
   if (m.id === 'forest' || m.id === 'deepforest') critters(m, g, dt, ents, now);

@@ -314,7 +314,7 @@ function npcUpdate(dt) {
       const L = s.legs[0];
       if (s.arrived) {
         s.legs.shift(); s.arrived = false;
-        if (L.warp) { s.map = L.warp.to; s.x = L.warp.ax + .5; s.y = L.warp.ay + .5; }
+        if (L.warp) { const from = s.map; s.map = L.warp.to; s.x = L.warp.ax + .5; s.y = L.warp.ay + .5; s.fx = Date.now(); if (typeof me !== 'undefined' && (me.map === s.map || me.map === from) && (MAPS[s.map].indoor || MAPS[from].indoor) && Math.hypot(me.x - s.x, me.y - s.y) < 12) sfx('door', .6); }
         else { s.wait = 1 + Math.random() * 3; s.dir = 0; }
       } else { s.path = findPath(MAPS[s.map], Math.floor(s.x), Math.floor(s.y), L.x, L.y); s.arrived = true; }
       continue;
@@ -326,7 +326,14 @@ function npcUpdate(dt) {
     }
   }
 }
-function npcAsleep(id) { const s = W.npcs[id], d = NPCS[id]; return (W.time >= 1320) && s.map === d.sched[0][1] && !s.moving; }
+function npcAsleep(id) { const s = W.npcs[id], d = NPCS[id]; return (W.time >= 1320 || W.time < 330) && s.map === d.sched[0][1] && !s.moving && !(s.legs && s.legs.length) && !(s.path && s.path.length); }
+// uyuyan köylüye evindeki yataklardan birini ayır (yatak, çift kişilik yatakta iki yer)
+function npcBedSpot(id) {
+  const home = NPCS[id].sched[0][1], m = MAPS[home]; if (!m) return null;
+  if (!m._beds) { m._beds = []; for (const p of m.props) { if (p.k === 'bed') m._beds.push([p.x * T + 8, (p.y - 1) * T]); if (p.k === 'bed2') m._beds.push([p.x * T + 9, (p.y - 1) * T], [p.x * T + 23, (p.y - 1) * T]); } }
+  const mates = Object.keys(NPCS).filter(k => NPCS[k].sched[0][1] === home), i = mates.indexOf(id);
+  return m._beds[i] || null;
+}
 const hearts = pts => Math.floor((pts || 0) / HEART);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
