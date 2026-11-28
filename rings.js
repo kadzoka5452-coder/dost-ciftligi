@@ -29,7 +29,14 @@ function windHit(pow) {
 }
 // saldırı fonksiyonuna bağlan: gerçekten saldırı yapıldıysa yük say
 const _attackWithR = attackWith;
-attackWith = function (idx, target) { const before = atkCD; _attackWithR(idx, target); if (atkCD > before && atkCD > 0) { const s = inv[idx], w = s && weaponOf(s.id, s.lv); if (w) windHit(w.dmg * (1 + gearStats().atk)); } };
+// vuruş gerçekten bir canavara değdi mi? (sunucudaki menzil/açı hesabının aynısı)
+function swingHits(w) {
+  const list = (W.mons && W.mons[me.map]) || []; if (!list.length) return false;
+  if (w.type === 'bow') { const tg = nearestMonster(8, true); return !!tg; }
+  const [dx0, dy0] = DIRS[me.dir], range = w.type === 'dagger' ? 1.35 : combo === 2 ? 2 : 1.75, arc = combo === 2 ? -.6 : w.type === 'dagger' ? .35 : .1;
+  return list.some(mo => { const dx = mo.x - me.x, dy = mo.y - (me.y - .3), d = Math.hypot(dx, dy); return d <= range && (d <= .6 || (dx * dx0 + dy * dy0) / d >= arc); });
+}
+attackWith = function (idx, target) { const before = atkCD; _attackWithR(idx, target); if (atkCD > before && atkCD > 0) { const s = inv[idx], w = s && weaponOf(s.id, s.lv); if (w && swingHits(w)) windHit(w.dmg * (1 + gearStats().atk)); } };
 // hasar alma: rüzgâr kalkanı, inat ve sunpownd kalkanı
 // hurtMe game.js'te tanımlı (en son yüklenir) → kancayı oyun açılınca tak
 function ringHooks() { if (hurtMe._r) return; const _hurtMeR = hurtMe; hurtMe = function (dmg, fx0, fy0) {

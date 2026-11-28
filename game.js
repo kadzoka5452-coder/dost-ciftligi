@@ -707,7 +707,9 @@ function hitMonster(m, list, j, dmg, crit, kx, ky) {
   dirty = true;
 }
 function monsterUpdate(dt) {
-  if (!W.mons) return; W.proj = W.proj || {};
+  if (!W.mons) W.mons = {}; W.proj = W.proj || {};
+  // canavarı olmayan haritalardaki mermiler (ör. çiftlikte atılan hortum) de ilerleyip yok olsun
+  for (const [mapId, pl] of Object.entries(W.proj)) { if (W.mons[mapId] || !pl.length) continue; const m = MAPS[mapId] || (mapId.startsWith('mine_') ? buildMineFloor(+mapId.split('_')[1]) : null); for (let i = pl.length - 1; i >= 0; i--) { const pr = pl[i]; pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt; if (pr.life <= 0 || !m || mapSolid(m, Math.floor(pr.x), Math.floor(pr.y))) pl.splice(i, 1); } }
   const players = [me, ...Object.values(others)];
   for (const [mapId, list] of Object.entries(W.mons)) {
     const here = players.filter(p => p.map === mapId && !p.faint);
