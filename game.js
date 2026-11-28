@@ -375,6 +375,7 @@ function performAction(pid, a) {
     case 'feed': { const an = W.animals.find(q => q.id === a.id); if (an && ANIMALS[an.k] && ANIMALS[an.k].home === 'pet') { an.h = Date.now() + 1500; r.msg = 'Evcil hayvanlar saman yemez, sadece sevgi ister ❤️'; r.ok = true; } else if (an && !an.fed) { an.fed = 1; an.h = Date.now() + 1500; add('hay', -1); r.msg = 'Afiyet olsun! Yarın ürün verecek'; r.ok = true; } else if (an) r.msg = 'Bugün zaten doydu'; break; }
     case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; petBonus(an); const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = animalName(an) + ': ' + (pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'); r.ok = true; } break; }
     case 'clue': clueAction(pid, a, r, objs, key); break;
+    case 'mkt': mktAction(pid, a, r); break;
     case 'talk': case 'gift': npcAction(pid, a, r); break;
     case 'hunt': case 'sell': huntAction(pid, a, r); break;
     case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
@@ -627,7 +628,7 @@ function onGuestData(d) {
     for (const [id, x, y, dir, h, inn, mood, mv] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; a.mv = mv; } }
     if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
-    for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
+    for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map || Math.hypot(x - s.x, y - s.y) > 3) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
   }
   else if (d.t === 'res') { applyRes(d); refreshChest(); }
   else if (d.t === 'day') onNewDay(d);
@@ -856,6 +857,7 @@ function ctxAction() {
   if (it && it.furn) return { e: '📍', fn: () => toast('Mobilyaları evinin içine yerleştirebilirsin') };
   if (o && MACHINES[o.k] && id !== 'axe' && id !== 'pick') return machineCtx(o, f, id);
   if (o && o.k === 'p_chest' && id !== 'axe' && id !== 'pick') return { e: '🗃️', fn: () => openChest(key) };
+  if (o && (o.k === 'mstall' || o.k === 'mshelf')) return { e: '🏪', fn: openMarket };
   if (o && o.k === 'clue') return { e: '🔍', fn: () => act({ k: 'clue', x: f.x, y: f.y }) };
   if (o && o.k === 'forage') return { e: '🤲', fn: () => act({ k: 'forage', x: f.x, y: f.y }) };
   const np = npcAt(f);
@@ -1009,7 +1011,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, quota: W.quota, econ: W.econ, houseLvl: W.houseLvl, rugs: W.rugs, clues: W.clues, gifted: W.gifted, romDay: W.romDay, fishC: W.fishC, festEv: W.festEv, pfrTog: W.pfrTog, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir, name: a.name })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, market: W.market, quota: W.quota, econ: W.econ, houseLvl: W.houseLvl, rugs: W.rugs, clues: W.clues, gifted: W.gifted, romDay: W.romDay, fishC: W.fishC, festEv: W.festEv, pfrTog: W.pfrTog, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir, name: a.name })) } });
 }
 
 // ---------- Döngü ----------

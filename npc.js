@@ -280,7 +280,7 @@ const GOSSIP_IN = ['Biliyor musun, ', 'Duydun mu? ', 'Aramızda kalsın, ', 'Ha 
 
 // ---- Host tarafı ----
 function schedIdx(d, t) { let i = 0; for (let j = 0; j < d.sched.length; j++) if (d.sched[j][0] <= t) i = j; return i; }
-function npcHome(id, s) { const e = NPCS[id].sched[0]; Object.assign(s, { map: e[1], x: e[2] + .5, y: e[3] + .5, dir: 0, moving: 0, si: -1, legs: [], path: [], wait: 0, arrived: false }); }
+function npcHome(id, s) { const e = NPCS[id].sched[0]; Object.assign(s, { map: e[1], x: e[2] + .5, y: e[3] + .5, rx: e[2] + .5, ry: e[3] + .5, dir: 0, moving: 0, si: -1, legs: [], path: [], wait: 0, arrived: false }); }
 function ensureNpcState() {
   W.npcs = W.npcs || {}; W.friend = W.friend || {}; W.talked = W.talked || {}; W.gifted = W.gifted || {}; W.lastLine = W.lastLine || {};
   for (const id in NPCS) if (!W.npcs[id] || !MAPS[W.npcs[id].map]) { W.npcs[id] = {}; npcHome(id, W.npcs[id]); }
@@ -325,7 +325,7 @@ function npcUpdate(dt) {
       const L = s.legs[0];
       if (s.arrived) {
         s.legs.shift(); s.arrived = false;
-        if (L.warp) { const from = s.map; s.map = L.warp.to; s.x = L.warp.ax + .5; s.y = L.warp.ay + .5; s.fx = Date.now(); if (typeof me !== 'undefined' && (me.map === s.map || me.map === from) && (MAPS[s.map].indoor || MAPS[from].indoor) && Math.hypot(me.x - s.x, me.y - s.y) < 12) sfx('door', .6); }
+        if (L.warp) { const from = s.map; s.map = L.warp.to; s.x = L.warp.ax + .5; s.y = L.warp.ay + .5; s.rx = s.x; s.ry = s.y; s.fx = Date.now(); if (typeof me !== 'undefined' && (me.map === s.map || me.map === from) && (MAPS[s.map].indoor || MAPS[from].indoor) && Math.hypot(me.x - s.x, me.y - s.y) < 12) sfx('door', .6); }
         else { s.wait = 1 + Math.random() * 3; s.dir = 0; }
       } else { s.path = findPath(MAPS[s.map], Math.floor(s.x), Math.floor(s.y), L.x, L.y); s.arrived = true; }
       continue;
