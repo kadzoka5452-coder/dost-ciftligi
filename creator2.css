@@ -1,0 +1,53 @@
+/* =========================================================
+   Karakter tasarımı ve Yapımcı 2.0
+   ========================================================= */
+#creator .cr2, #credits .cred2 {
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10) !important; border: 3px solid #1a0e06 !important; border-radius: 18px !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), 0 10px 40px rgba(0, 0, 0, .55) !important;
+}
+/* ---------- karakter tasarımı ---------- */
+#creator .cr2 { width: min(96vw, 720px) !important; max-width: 720px !important; padding: 14px !important; max-height: 96vh; display: flex; flex-direction: column; }
+.cr2Head { margin-bottom: 10px; } .cr2Head h2 { margin: 0; color: #ffe08a; text-shadow: 0 2px 0 #000; font-size: 21px; } .cr2Sub { font-size: 12px; color: #c9b08a; margin-top: 2px; }
+.cr2 .crWrap { display: flex; gap: 14px; align-items: flex-start; min-height: 0; flex: 1; }
+.cr2 .crPrevWrap { flex: none; display: flex; flex-direction: column; align-items: center; gap: 8px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(216, 178, 90, .35); border-radius: 14px; padding: 10px; }
+.cr2 #crPrev { width: 150px !important; height: 225px !important; border: 2px solid #1a0e06 !important; border-radius: 12px !important; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .5), 0 3px 0 rgba(0, 0, 0, .4); background: none !important; }
+.cr2 #crTools { margin: 0 !important; gap: 6px; }
+.cr2 #crTools button { width: 44px !important; height: 38px !important; background: linear-gradient(180deg, #6a4a32, #4e3422) !important; border: 2px solid #1a0e06 !important; border-radius: 10px !important; color: #ffe08a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 2px 0 rgba(0, 0, 0, .4); }
+.cr2 #crTools button:nth-child(2) { background: linear-gradient(180deg, #b07ae0, #7a4ab0) !important; }
+.cr2 #crRows { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+.cr2 .crTabs { background: rgba(0, 0, 0, .3); border: 1px solid rgba(216, 178, 90, .3); border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 8px !important; }
+.cr2 .crTabs button { background: transparent !important; border: none !important; border-radius: 9px !important; color: #c9b08a !important; box-shadow: none !important; padding: 8px 4px !important; }
+.cr2 .crTabs button.on { background: linear-gradient(180deg, #8a6440, #5e4028) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .6) !important; }
+.cr2 .crBox { background: #f6e7c8 !important; color: #3b1d08; border: 2px solid #1a0e06 !important; border-radius: 12px !important; box-shadow: inset 0 0 0 2px #d8b25a; padding: 10px !important; max-height: min(58vh, 430px) !important; }
+.cr2 .crSec { background: #fffaf0; border: 1px solid #e0c898; border-radius: 10px; padding: 8px; margin-bottom: 8px !important; }
+.cr2 .crSec .lbl { font-size: 11px !important; font-weight: 900 !important; letter-spacing: .6px; text-transform: uppercase; color: #a0521a !important; margin-bottom: 6px !important; }
+.cr2 .chips button { background: #f3e2bc !important; border: 2px solid #d8b07a !important; border-radius: 16px !important; color: #3b1d08 !important; }
+.cr2 .chips button.on { background: #a0521a !important; border-color: #6a3010 !important; color: #fff !important; box-shadow: 0 2px 0 #6a3010; }
+.cr2 .chips.faces button { border-radius: 10px !important; width: 64px !important; padding: 4px !important; background: #fff !important; }
+.cr2 .chips.faces button.on { background: #ffe8c0 !important; border-color: #c0501a !important; color: #3b1d08 !important; box-shadow: 0 0 0 2px #ff9a3a; }
+.cr2 .chips.faces img { width: 46px !important; height: 46px !important; border-radius: 8px !important; }
+.cr2 .sw { gap: 6px !important; }
+.cr2 .sw .col { width: 28px !important; height: 28px !important; border-radius: 50% !important; border: 2px solid #fff !important; box-shadow: 0 0 0 1px #8a6a4a, 0 2px 0 rgba(0, 0, 0, .25) !important; }
+.cr2 .sw .col.sel { transform: scale(1.12); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #c0501a !important; }
+.cr2 #crOk { margin-top: 12px; background: linear-gradient(180deg, #8ad06a, #4f9a36) !important; color: #fff !important; border: 2px solid #1a0e06 !important; border-radius: 12px !important; text-shadow: 0 2px 0 #2a5a1a; box-shadow: inset 0 0 0 2px #b8ec8a, inset 0 -4px 0 #3a7a26, 0 3px 0 rgba(0, 0, 0, .45) !important; }
+@media (max-width: 620px) { .cr2 .crWrap { flex-direction: column; align-items: stretch; } .cr2 .crPrevWrap { flex-direction: row; justify-content: center; } .cr2 #crPrev { width: 100px !important; height: 150px !important; } .cr2 #crTools { flex-direction: column; } .cr2 .crBox { max-height: 42vh !important; } }
+body.land .cr2 #crPrev { width: 110px !important; height: 165px !important; } body.land .cr2 .crBox { max-height: 50vh !important; }
+/* ---------- yapımcı ---------- */
+#credits .cred2 { width: min(420px, 94vw); padding: 0 0 14px !important; overflow: hidden; text-align: center; }
+.cdSky { position: relative; height: 120px; background: linear-gradient(180deg, #5ab0e8, #c8ecfb); border-bottom: 3px solid #1a0e06; overflow: hidden; }
+.cdSun { position: absolute; right: 40px; top: 18px; width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #fff8c0 40%, #ffd23a 75%); box-shadow: 0 0 24px #ffe08a; }
+.cdHill { position: absolute; bottom: -40px; border-radius: 50%; } .cdHill.a { left: -40px; width: 260px; height: 110px; background: #7ab85a; } .cdHill.b { right: -60px; width: 300px; height: 100px; background: #5aa83e; }
+.cdLeaf { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font-size: 52px; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)); animation: tLeaf 3s ease-in-out infinite; }
+.cdTitle { margin: 12px 0 0; font-size: 34px; color: #d8f5a8; -webkit-text-stroke: 1px #1f4a17; text-shadow: 0 3px 0 #4a8a2a, 0 6px 0 #1f4a17; }
+.cdTag { font-size: 12px; color: #c9b08a; margin: 6px 14px 10px; }
+.cdBlock { margin: 8px 14px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(216, 178, 90, .35); border-radius: 12px; padding: 10px; }
+.cdBlock p { margin: 4px 0 0; font-size: 13px; color: #e8d8b8; }
+.cdRole { font-size: 11px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; color: #d8b25a; }
+.cdStudio { margin-top: 6px; font-size: 20px; font-weight: 900; color: #ffe08a; display: flex; align-items: center; justify-content: center; gap: 8px; text-shadow: 0 2px 0 #000; }
+.cdStudio span { width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(180deg, #e84393, #8a1a5a); border: 2px solid #1a0e06; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.cdGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 14px; }
+.cdGrid div { background: #f6e7c8; color: #3b1d08; border: 2px solid #1a0e06; border-radius: 10px; padding: 6px; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; box-shadow: inset 0 0 0 1px #d8b25a; }
+.cdGrid b { font-size: 18px; }
+.cdVer { font-size: 11px; color: #a08a6a; margin: 8px 0 10px; }
+.cdClose { margin: 0 14px; width: calc(100% - 28px); background: linear-gradient(180deg, #6a4a32, #4e3422); color: #f8ead0; border: 2px solid #1a0e06; border-radius: 12px; padding: 10px; font-weight: 900; font-size: 15px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 rgba(0, 0, 0, .4); }
+.cdTitle, .cdTag { text-align: center; } .cred2 { text-align: center; }
