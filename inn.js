@@ -200,7 +200,7 @@ function chessState() { return { b: CH.b, turn: CH.turn, ep: CH.ep, cr: CH.cr };
 function chessStart(vs, myColor) { Object.assign(CH, { on: true, b: chessInit(), turn: 'w', me: myColor, vs, sel: null, moves: [], ep: -1, cr: { wK: 1, wQ: 1, bK: 1, bQ: 1 }, last: null, over: null }); openChessUI(); if (!vs && myColor === 'b') setTimeout(chessAI, 500); }
 function openChess() {
   const o = nearFriend(4);
-  let M = $('chessModal'); chessUI();
+  chessUI(); const M = $('chessModal');
   if (CH.on) { M.classList.remove('hidden'); return; }
   const B = $('chessPick'); B.innerHTML = ''; $('chessBoard').innerHTML = ''; $('chessInfo').textContent = 'Kiminle oynamak istersin?';
   const btn = (t, fn) => { const b = document.createElement('button'); b.className = 'jRe'; b.textContent = t; b.onclick = fn; B.appendChild(b); };
