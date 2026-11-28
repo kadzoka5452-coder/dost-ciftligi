@@ -391,7 +391,7 @@ function drawCreatorPreview() {
   g.fillStyle = '#0003'; g.beginPath(); g.ellipse(48, 124, 20, 5, 0, 0, 7); g.fill();
   g.drawImage(charSpr(crLook, crDir, 0), 0, 0, 32, 48, 8, 6, 80, 120);
 }
-setInterval(() => { if (!$('creator').classList.contains('hidden')) { crDir = [0, 2, 3, 1][([0, 2, 3, 1].indexOf(crDir) + 1) % 4]; drawCreatorPreview(); } }, 1400);
+setInterval(() => { if (!$('creator').classList.contains('hidden') && !(typeof crSpinHold !== 'undefined' && Date.now() < crSpinHold)) { crDir = [0, 2, 3, 1][([0, 2, 3, 1].indexOf(crDir) + 1) % 4]; drawCreatorPreview(); } }, 1400);
 
 // ---------- Sohbet ----------
 let chatOpen = false;

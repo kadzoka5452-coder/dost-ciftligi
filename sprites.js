@@ -259,22 +259,37 @@ function charSpr(look, dir, frame) {
   }
   // yüz
   if (front) {
+    const es = look.es || 'normal', ms = look.ms || 'smile', L = '#1d120c';
     const eyeAt = (x, outer) => {
-      r(x, 14, 4, 1, '#1d120c'); r(outer, 13, 1, 2, '#1d120c');
-      r(x, 15, 4, 3, '#ffffff'); r(x + 1, 15, 3, 3, eye); r(x + 1, 15, 3, 1, shade(eye, -40)); r(x + 1, 15, 1, 1, '#ffffff'); r(x + 2, 17, 1, 1, shade(eye, 45));
-      r(x, 18, 4, 1, skinD);
-      if (fem) { r(outer, 12, 1, 1, '#1d120c'); r(outer === x - 1 ? x - 1 : x + 4, 15, 1, 1, '#1d120c'); }
+      if (es === 'happy') { r(x, 16, 1, 1, L); r(x + 1, 15, 2, 1, L); r(x + 3, 16, 1, 1, L); r(x, 18, 4, 1, skinD); }
+      else if (es === 'sleepy') { r(x, 15, 4, 1, L); r(x, 16, 4, 2, '#ffffff'); r(x + 1, 16, 3, 2, eye); r(x, 16, 4, 1, shade(skin, -18)); r(x, 18, 4, 1, skinD); }
+      else if (es === 'dot') { r(x + 1, 15, 2, 3, eye); r(x + 1, 15, 1, 1, shade(eye, 60)); }
+      else if (es === 'round') { r(x - (outer < x ? 1 : 0), 13, 5, 1, L); r(x - (outer < x ? 1 : 0), 14, 5, 4, '#ffffff'); r(x, 14, 4, 4, eye); r(x, 14, 4, 1, shade(eye, -40)); r(x, 14, 2, 2, '#ffffff'); r(x + 2, 17, 1, 1, shade(eye, 50)); r(x - (outer < x ? 1 : 0), 18, 5, 1, skinD); }
+      else if (es === 'sharp') { r(x, 14, 4, 1, L); r(outer, 13, 1, 1, L); r(outer < x ? x + 3 : x, 15, 1, 1, L); r(x, 15, 4, 2, '#ffffff'); r(x + 1, 15, 2, 2, eye); r(x + 1, 15, 1, 1, '#ffffff'); r(x, 17, 4, 1, skinD); }
+      else { r(x, 14, 4, 1, L); r(outer, 13, 1, 2, L); r(x, 15, 4, 3, '#ffffff'); r(x + 1, 15, 3, 3, eye); r(x + 1, 15, 3, 1, shade(eye, -40)); r(x + 1, 15, 1, 1, '#ffffff'); r(x + 2, 17, 1, 1, shade(eye, 45)); r(x, 18, 4, 1, skinD); }
+      if (fem && es !== 'happy' && es !== 'dot') { r(outer, 12, 1, 1, L); r(outer === x - 1 ? x - 1 : x + 4, 15, 1, 1, L); }
     };
     eyeAt(10, 9); eyeAt(18, 22);
     if (look.scar) { r(18, 15, 4, 3, '#dcdcdc'); r(19, 16, 2, 1, '#b8b8b8'); for (let i = 0; i < 8; i++) r(17 + (i >> 1), 12 + i, 1, 1, '#8a2a2a'); }
     r(16, 18, 1, 1, skinD); // burun
-    r(15, 20, 2, 1, fem ? '#d9506a' : '#b0605a'); if (fem) r(15, 21, 2, 1, '#e8909a');
+    const lip = fem ? '#d9506a' : '#b0605a';
+    if (ms === 'grin') { r(14, 20, 4, 1, L); r(14, 21, 4, 1, '#ffffff'); r(15, 22, 2, 1, lip); r(13, 19, 1, 1, L); r(18, 19, 1, 1, L); }
+    else if (ms === 'flat') { r(14, 20, 4, 1, shade(lip, -25)); }
+    else if (ms === 'o') { r(15, 20, 2, 2, '#5a2020'); r(15, 20, 2, 1, lip); }
+    else if (ms === 'smirk') { r(14, 20, 3, 1, lip); r(17, 19, 1, 1, lip); }
+    else if (ms === 'tongue') { r(14, 20, 4, 1, L); r(15, 21, 2, 2, '#e8607a'); r(15, 21, 2, 1, '#c84060'); }
+    else if (ms === 'sad') { r(15, 20, 2, 1, lip); r(14, 21, 1, 1, lip); r(17, 21, 1, 1, lip); }
+    else { r(15, 20, 2, 1, lip); if (fem) r(15, 21, 2, 1, '#e8909a'); }
     r(10, 19, 2, 1, '#f5a090'); r(20, 19, 2, 1, '#f5a090');
   } else if (side) {
-    r(9, 14, 3, 1, '#1d120c'); r(9, 15, 3, 3, '#ffffff'); r(9, 15, 2, 3, eye); r(9, 15, 2, 1, shade(eye, -40)); r(9, 15, 1, 1, '#ffffff'); r(9, 18, 3, 1, skinD);
+    const es = look.es || 'normal', ms = look.ms || 'smile';
+    if (es === 'happy') { r(9, 16, 1, 1, '#1d120c'); r(10, 15, 2, 1, '#1d120c'); }
+    else if (es === 'dot') { r(9, 15, 2, 3, eye); }
+    else if (es === 'sleepy') { r(9, 15, 3, 1, '#1d120c'); r(9, 16, 3, 2, '#ffffff'); r(9, 16, 2, 2, eye); r(9, 18, 3, 1, skinD); }
+    else { r(9, 14, 3, 1, '#1d120c'); r(9, 15, 3, es === 'sharp' ? 2 : 3, '#ffffff'); r(9, 15, 2, es === 'sharp' ? 2 : 3, eye); r(9, 15, 2, 1, shade(eye, -40)); r(9, 15, 1, 1, '#ffffff'); r(9, 18, 3, 1, skinD); }
     if (fem) r(12, 13, 1, 2, '#1d120c');
     if (look.scar) { r(9, 15, 3, 3, '#dcdcdc'); for (let i = 0; i < 7; i++) r(9 + (i >> 1), 12 + i, 1, 1, '#8a2a2a'); }
-    r(7, 18, 1, 1, skinD); r(9, 20, 2, 1, fem ? '#d9506a' : '#b0605a'); r(12, 19, 2, 1, '#f5a090');
+    r(7, 18, 1, 1, skinD); if (ms === 'grin') { r(8, 20, 3, 1, '#1d120c'); r(8, 21, 2, 1, '#ffffff'); } else if (ms === 'o') r(8, 20, 2, 2, '#5a2020'); else if (ms === 'tongue') { r(8, 20, 3, 1, '#1d120c'); r(8, 21, 2, 1, '#e8607a'); } else r(9, 20, 2, 1, fem ? '#d9506a' : '#b0605a'); r(12, 19, 2, 1, '#f5a090');
   }
 
   // ---------- saç (üst ve kâkül) ----------

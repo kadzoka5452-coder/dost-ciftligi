@@ -442,3 +442,25 @@ body.land #quotaBox { top: calc(env(safe-area-inset-top) + 176px); width: 130px;
 #sunBtn { position: fixed; right: calc(env(safe-area-inset-right) + 116px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 62px; height: 62px; border-radius: 50%; z-index: 6; font-size: 28px; background: radial-gradient(circle at 35% 30%, #ffd870, #f07a20 70%, #a8501a); border: 3px solid #5a2a0a; box-shadow: 0 4px 0 #0006, 0 0 14px #f0a03088; color: #fff; }
 #sunBtn.cd { filter: grayscale(.85) brightness(.75); box-shadow: 0 4px 0 #0006; } #sunBtn span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; text-shadow: 0 2px 0 #000; }
 body.land #sunBtn { right: calc(env(safe-area-inset-right) + 102px); width: 54px; height: 54px; font-size: 24px; }
+
+/* karakter tasarım ekranı (sekmeli) */
+#creator .card { max-width: 640px; width: min(96vw, 640px); }
+.crWrap { align-items: stretch; }
+#crPrev { width: 132px; height: 198px; background: #cfe9f7; }
+#crTools { display: flex; gap: 6px; justify-content: center; margin-top: 6px; }
+#crTools button { width: 40px; height: 36px; font-size: 18px; background: #e9b97a; border: 2px solid #a8642a; border-radius: 4px; }
+.crWrap > div:first-child, .crWrap > canvas { flex: 0 0 auto; }
+#crRows { min-width: 260px; display: flex; flex-direction: column; }
+.crTabs { display: flex; gap: 4px; margin-bottom: 8px; }
+.crTabs button { flex: 1; padding: 8px 4px; font-weight: 800; font-size: 14px; background: #e9b97a; border: 2px solid #a8642a; border-radius: 6px 6px 0 0; color: #5a3010; }
+.crTabs button.on { background: #fff3d6; border-bottom-color: #fff3d6; color: #3b1d08; }
+.crBox { background: #fff3d6; border: 2px solid #a8642a; border-radius: 0 0 6px 6px; padding: 8px; max-height: min(52vh, 380px); overflow-y: auto; }
+.crSec { margin-bottom: 10px; } .crSec:last-child { margin-bottom: 0; }
+.crSec .lbl { font-weight: 800; font-size: 13px; color: #7a4a24; margin-bottom: 4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips button { background: #f3d9a8; border: 2px solid #c8945a; border-radius: 14px; padding: 4px 10px; font-size: 13px; font-weight: 700; color: #3b1d08; }
+.chips button.on { background: #6ab04c; border-color: #2f5a1a; color: #fff; }
+.chips.faces button { border-radius: 6px; padding: 3px; display: flex; flex-direction: column; align-items: center; gap: 1px; width: 58px; }
+.chips.faces img { width: 40px; height: 40px; image-rendering: pixelated; border-radius: 4px; }
+.chips.faces span { font-size: 10px; line-height: 1.1; }
+body.land .crBox { max-height: 44vh; } body.land #crPrev { width: 96px; height: 144px; }
