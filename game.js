@@ -374,6 +374,7 @@ function performAction(pid, a) {
     }
     case 'feed': { const an = W.animals.find(q => q.id === a.id); if (an && ANIMALS[an.k] && ANIMALS[an.k].home === 'pet') { an.h = Date.now() + 1500; r.msg = 'Evcil hayvanlar saman yemez, sadece sevgi ister ❤️'; r.ok = true; } else if (an && !an.fed) { an.fed = 1; an.h = Date.now() + 1500; add('hay', -1); r.msg = 'Afiyet olsun! Yarın ürün verecek'; r.ok = true; } else if (an) r.msg = 'Bugün zaten doydu'; break; }
     case 'pet': { const an = W.animals.find(q => q.id === a.id); if (an) { an.h = Date.now() + 1500; petBonus(an); const pet = ANIMALS[an.k] && ANIMALS[an.k].home === 'pet'; if (pet) an.fed = 1; r.msg = animalName(an) + ': ' + (pet ? (an.k === 'cat' ? '😺 Mırr mırr...' : '🐶 Hav hav! Kuyruğunu sallıyor!') : an.fed ? '❤️ Mutlu!' : '❤️ Karnı aç, samanla besle 🌾'); r.ok = true; } break; }
+    case 'clue': clueAction(pid, a, r, objs, key); break;
     case 'talk': case 'gift': npcAction(pid, a, r); break;
     case 'hunt': case 'sell': huntAction(pid, a, r); break;
     case 'mload': case 'mcollect': machineAction(m, objs, key, o, a, r, add); break;
@@ -852,6 +853,7 @@ function ctxAction() {
   if (it && it.furn) return { e: '📍', fn: () => toast('Mobilyaları evinin içine yerleştirebilirsin') };
   if (o && MACHINES[o.k] && id !== 'axe' && id !== 'pick') return machineCtx(o, f, id);
   if (o && o.k === 'p_chest' && id !== 'axe' && id !== 'pick') return { e: '🗃️', fn: () => openChest(key) };
+  if (o && o.k === 'clue') return { e: '🔍', fn: () => act({ k: 'clue', x: f.x, y: f.y }) };
   if (o && o.k === 'forage') return { e: '🤲', fn: () => act({ k: 'forage', x: f.x, y: f.y }) };
   const np = npcAt(f);
   if (np === 'hasan' && festActive()) return { e: '🎉', fn: openFestival };
@@ -902,7 +904,7 @@ function fishTap() {
 }
 
 // ---------- Güncelleme ----------
-function blockedTile(tx, ty) { const m = MAPS[me.map]; if (mapSolid(m, tx, ty)) return true; if (m.id === 'farm' && plotSolid(tx, ty)) return true; const ob = O(m.id), o = ob[K(tx, ty)]; if (o && o.k !== 'grass' && o.k !== 'ladder' && !(FURN[o.k] && FURN[o.k].wall) && !(GARDEN[o.k.slice(2)] && GARDEN[o.k.slice(2)].walk)) return true; const l = ob[K(tx - 1, ty)]; return !!(l && l.fw === 2); }
+function blockedTile(tx, ty) { const m = MAPS[me.map]; if (mapSolid(m, tx, ty)) return true; if (m.id === 'farm' && plotSolid(tx, ty)) return true; const ob = O(m.id), o = ob[K(tx, ty)]; if (o && o.k !== 'grass' && o.k !== 'ladder' && o.k !== 'clue' && !(FURN[o.k] && FURN[o.k].wall) && !(GARDEN[o.k.slice(2)] && GARDEN[o.k.slice(2)].walk)) return true; const l = ob[K(tx - 1, ty)]; return !!(l && l.fw === 2); }
 function collides(x, y) {
   const rx = .3, ry = .2;
   return blockedTile(Math.floor(x - rx), Math.floor(y - ry)) || blockedTile(Math.floor(x + rx), Math.floor(y - ry)) || blockedTile(Math.floor(x - rx), Math.floor(y + ry)) || blockedTile(Math.floor(x + rx), Math.floor(y + ry));

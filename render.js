@@ -576,6 +576,7 @@ function render(dt) {
       if (F2.wall) ents.push({ y: y + .1, f: () => g.drawImage(sp, X + ((T - sp.width) >> 1), Y + 2) });
       else ents.push({ y: y + .95, f: () => { g.drawImage(o.flip ? flipSpr(o.k, sp) : sp, X + (((o.fw || 1) * T - sp.width) >> 1), Y + T - sp.height); if (o.k === 'f_radio') emoteIcon(g, '🎵', X + 8 + Math.sin(now / 300) * 4, Y - 6 - (now / 40) % 8); if (editMode && me.map === m.id) { g.strokeStyle = '#ffe08a'; g.lineWidth = .7; g.strokeRect(X + .5, Y + .5, (o.fw || 1) * T - 1, T - 1); } } });
     }
+    else if (o.k === 'clue') ents.push({ y: y + .2, f: () => drawClue(g, o, X, Y, now) });
     else if (o.k === 'ladder') ents.push({ y: y + .05, f: () => { g.drawImage(SPR.mladder, X, Y); if (Math.floor(now / 400) % 2) { g.fillStyle = '#ffe08a'; g.fillRect(X + 7, Y - 4, 2, 2); } } });
     else if (o.k === 'mchest') ents.push({ y: y + .8, f: () => { g.drawImage(SPR.mchest, X, Y + 2); if (Math.floor(now / 300) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y, 1, 3); g.fillRect(X + 11, Y + 1, 3, 1); } } });
     else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 4, 1.3, 0, 0, 7); g.fill(); g.drawImage(ic, X + 2.5, Y + 3.5, 11, 11); } }); }
@@ -651,6 +652,7 @@ function render(dt) {
     } });
   }
   if (m.id === 'forest' || m.id === 'deepforest') critters(m, g, dt, ents, now);
+  if (typeof paraEnts === 'function') paraEnts(m, g, ents, now);
   const plist = [me, ...Object.values(others)].filter(p => p.map === m.id);
   for (const p of plist) {
     if (p.sleep) continue;

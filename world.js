@@ -112,7 +112,7 @@ function poiAction(pid, a, r) {
   const p = pid === 'host' ? me : others[pid], name = (p && p.name) || 'Çiftçi'; W.poi = W.poi || {}; const P = W.poi, day = W.day;
   if (a.id === 'oldwell') {
     const k = 'well|' + name; if (P[k] === day) { r.msg = '🪣 Kuyu bugün sessiz. Yarın tekrar bak.'; return; } P[k] = day;
-    if (!P.key && Math.random() < .25) { P.key = name; r.give.pasli_anahtar = 1; r.msg = '🗝️ Kovanın içinde paslı bir anahtar var! Bu neyi açar acaba?'; }
+    if (!P.key && (Math.random() < .25 || (W.story && W.story.ch >= 3))) { P.key = name; r.give.pasli_anahtar = 1; r.msg = '🗝️ Kovanın içinde paslı bir anahtar var! Bu neyi açar acaba?'; }
     else { const [id, n] = pick([['stone', 3], ['copper', 2], ['hazel', 2], ['mushroom', 1], ['iron', 1]]); r.give[id] = n; r.msg = pick(['🪣 Kovayı çektin... içinden ' + IT[id].n + ' çıktı.', '🪣 Derinlerden bir yankı... Kovada ' + IT[id].n + ' var.']); }
   } else if (a.id === 'statue') {
     const k = 'statue|' + name; if (P[k] === day) { r.msg = '🗿 Heykel bugün dualarını duydu. Yarın gel.'; return; } P[k] = day;
