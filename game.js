@@ -492,11 +492,11 @@ function hostNewDay() {
     if (W.build.b === 'house') { const from = houseMap(); W.houseLvl = W.build.lvl; seedHouseFurn(houseMap()); moveFurniture(from, houseMap()); built = HOUSE_UPG[W.build.lvl].n; }
     else { W.built = W.built || {}; W.built[W.build.b] = true; built = PLOTS[W.build.b].n; }
     W.build = null; } }
-  npcNewDay();
   for (const k of Object.keys(W.objs)) if (k.startsWith('mine_')) delete W.objs[k];
   W.mons = {}; W.mineDay = {}; W.proj = {}; W.drops = W.drops.filter(d => !(d.map || '').startsWith('mine_'));
   const earned = W.bin, ship = W.binItems || {}; W.binItems = {}; W.binLast = {};
   W.money += W.bin; W.bin = 0; W.day++; W.time = 360;
+  npcNewDay();
   W.weather = W.tomorrow || rollWeather(W.day); W.tomorrow = rollWeather(W.day + 1);
   let seasonMsg = null;
   if (seasonDay(W.day) === 1 && W.day > 1) {

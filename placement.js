@@ -86,15 +86,16 @@ function drawPlacement(g, m, now) {
 function wishReward(id) { const w = W.wish[id], it = IT[w.item]; return (it.sell || 10) * w.n * 3 + 50; }
 function openBoard() {
   let M = $('boardModal');
-  if (!M) { M = document.createElement('div'); M.id = 'boardModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide"><h2>📋 Köy İlan Panosu</h2><p class="hint">Köylüler bugün aradıklarını buraya asıyor. İstenen eşyayı getir, ödülü kap! İlanlar her sabah yenilenir.</p><div id="boardList"></div><button class="big" id="boardClose">Kapat</button></div>'; document.body.appendChild(M); $('boardClose').onclick = () => M.classList.add('hidden'); }
+  if (!M) { M = document.createElement('div'); M.id = 'boardModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide"><h2>📋 Köy İlan Panosu</h2><p class="hint">Birkaç köylü aradığını buraya asıyor (en fazla 4 ilan). İstenen eşyayı getir, ödülü kap! Süresi dolan ilan kalkar, yerine yenisi asılır.</p><div id="boardList"></div><button class="big" id="boardClose">Kapat</button></div>'; document.body.appendChild(M); $('boardClose').onclick = () => M.classList.add('hidden'); }
   const L = $('boardList'); L.innerHTML = '';
   const ids = Object.keys(W.wish || {}).filter(id => NPCS[id] && IT[W.wish[id].item]).sort((a, b) => (W.wish[a].done ? 1 : 0) - (W.wish[b].done ? 1 : 0));
   for (const id of ids) {
     const w = W.wish[id], it = IT[w.item], have = invCount(w.item), card = document.createElement('div'); card.className = 'bdCard' + (w.done ? ' done' : '');
-    card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${w.n} tane <b>${it.n}</b> arıyor</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} 💰 + arkadaşlık · Sende: ${have}/${w.n}`}</small></div>`;
+    card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${w.n} tane <b>${it.n}</b> arıyor</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} 💰 + arkadaşlık · Sende: ${have}/${w.n} · ⏳ ${w.exp - W.day <= 0 ? 'Son gün!' : (w.exp - W.day + 1) + ' gün kaldı'}`}</small></div>`;
     if (!w.done) { const b = document.createElement('button'); b.className = 'jRe'; b.textContent = 'Teslim et'; b.disabled = have < w.n; b.onclick = () => { M.classList.add('hidden'); act({ k: 'gift', npc: id, item: w.item, have: invCount(w.item) }); }; card.appendChild(b); }
     L.appendChild(card);
   }
+  if (!ids.length) L.innerHTML = '<p class="hint">Panoda şu an ilan yok. Yarın tekrar bak!</p>';
   M.classList.remove('hidden');
 }
 

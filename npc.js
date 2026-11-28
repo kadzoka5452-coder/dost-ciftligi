@@ -284,10 +284,21 @@ function npcHome(id, s) { const e = NPCS[id].sched[0]; Object.assign(s, { map: e
 function ensureNpcState() {
   W.npcs = W.npcs || {}; W.friend = W.friend || {}; W.talked = W.talked || {}; W.gifted = W.gifted || {}; W.lastLine = W.lastLine || {};
   for (const id in NPCS) if (!W.npcs[id] || !MAPS[W.npcs[id].map]) { W.npcs[id] = {}; npcHome(id, W.npcs[id]); }
-  if (!W.wish) rollWishes();
-  for (const id in NPCS) if (!W.wish[id]) { const [item, n] = NPCS[id].wishes[0]; W.wish[id] = { item, n, done: 0 }; }
+  if (!W.wish || Object.values(W.wish).some(w => !w.exp)) W.wish = {};
+  if (!Object.keys(W.wish).length) rollWishes();
 }
-function rollWishes() { W.wish = {}; for (const [id, d] of Object.entries(NPCS)) { const [item, n] = d.wishes[ri(0, d.wishes.length - 1)]; W.wish[id] = { item, n, done: 0 }; } }
+// ilan panosu: aynı anda en fazla 4 ilan; süresi dolan ya da tamamlanan ilan yenisiyle değişir
+const WISH_MAX = 4;
+function rollWishes() {
+  W.wish = W.wish || {};
+  for (const [id, w] of Object.entries(W.wish)) if (!NPCS[id] || W.day > w.exp || (w.done && W.day > w.doneDay)) delete W.wish[id];
+  const want = Math.min(WISH_MAX, Math.max(Object.keys(W.wish).length, ri(2, WISH_MAX)));
+  const pool = Object.keys(NPCS).filter(id => !W.wish[id] && NPCS[id].wishes && NPCS[id].wishes.length);
+  while (Object.keys(W.wish).length < want && pool.length) {
+    const id = pool.splice(ri(0, pool.length - 1), 1)[0], d = NPCS[id], [item, n] = d.wishes[ri(0, d.wishes.length - 1)];
+    if (!IT[item]) continue; const len = ri(2, 4); W.wish[id] = { item, n, done: 0, day: W.day, exp: W.day + len - 1 };
+  }
+}
 function npcNewDay() { rollWishes(); for (const id in NPCS) npcHome(id, W.npcs[id]); }
 function planTo(s, e) {
   const route = mapRoute(s.map, e[1]) || [];
@@ -389,7 +400,7 @@ function npcAction(pid, a, r) {
     else if (!it || !it.sell) return;
     else if (wish && !wish.done && wish.item === item) {
       if ((a.have || 0) >= wish.n) {
-        const pay = it.sell * wish.n * 3 + 50; add(item, -wish.n); W.money += pay; wish.done = 1; addF(60);
+        const pay = it.sell * wish.n * 3 + 50; add(item, -wish.n); W.money += pay; wish.done = 1, wish.doneDay = W.day; addF(60);
         text = pick([`Harikasın! Tam da bunu arıyordum. Al bakalım, ${pay} altın senin! 🙏`, `Aaa, getirmişsin! Çok teşekkürler, ${pay} altın senin.`, `Sen bir tanesin! Şu ${pay} altını al, hak ettin.`]);
       } else text = `Bana ${wish.n} tane ${it.n} lazım, sende ${a.have || 0} tane var. Biraz daha bulabilir misin?`;
     } else if (W.gifted[key] === W.day) text = pick(['Bugün zaten bir hediye verdin, çok naziksin! Yarın yine gel.', 'Bu kadar hediyeyi hak etmiyorum, yarın görüşelim!']);
