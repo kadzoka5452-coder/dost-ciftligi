@@ -281,7 +281,7 @@ function drawPlayer(g, p, x, y) {
   const em = p.faint ? { k: 'lie', faint: 1 } : p.emote && EMOTES[p.emote.k] ? p.emote : null, now = performance.now();
   g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, em && em.k === 'lie' ? 9 : 5, 2, 0, 0, 7); g.fill();
   if (em) {
-    const look = LK;
+    const look = typeof emoteFace === 'function' ? emoteFace(LK, em) : LK;
     if (em.faint) { if (!p._fa) p._fa = Date.now(); drawFall(g, look, X, Y, Date.now() - p._fa, now); nameTag(g, p.name, X, Y + 8, '#fff'); if (p !== me && Date.now() - p._fa > 1300) emoteIcon(g, '🆘', X + 14, Y - 16); return; }
     if (em.k === 'lie') { g.save(); g.translate(X, Y - 2); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8, 16, 24); g.restore(); nameTag(g, p.name, X, Y + 8, '#fff'); emoteIcon(g, em.faint ? '💫' : '💤', X + 10, Y - 14 + Math.sin(now / 400) * 2); if (em.faint && p !== me) emoteIcon(g, '🆘', X - 10, Y - 16); return; }
     if (em.k === 'sit') { if (em.seat) Y -= 7; g.drawImage(charSpr(look, p.dir, 0), 0, 0, 32, 36, X - 8, Y - 18, 16, 18); g.fillStyle = shade(look.pants || '#3d5a8a', 0); g.fillRect(X - 4, Y - 2, 8, 2); nameTag(g, p.name, X, Y + 5, '#fff'); if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 31); return; }
