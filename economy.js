@@ -20,7 +20,7 @@ function econApply() {
   if (role === 'host' && W.econ !== 1) { W.econ = 1; W.money = Math.round((W.money || 0) * K); W.bin = Math.round((W.bin || 0) * K); dirty = true; }
   econApply.day = W.day;
 }
-setInterval(() => { try { if (W && running && econApply.day !== W.day) { const first = !econApply.day; econApply(); if (!first && W.day % 7 === 1) toast(`📈 Enflasyon: fiyatlar bu hafta %${Math.round(ECON.rate * 100)} arttı.`); } quotaHud(); } catch (e) { } }, 400);
+setInterval(() => { try { if (W && running && role === 'host' && !W.quota && W.day) quotaInit(); if (W && running && econApply.day !== W.day) { const first = !econApply.day; econApply(); if (!first && W.day % 7 === 1) toast(`📈 Enflasyon: fiyatlar bu hafta %${Math.round(ECON.rate * 100)} arttı.`); } quotaHud(); } catch (e) { } }, 400);
 
 // ---------------- banka taksiti (kota) ----------------
 const QUOTA_DAYS = 3, qDays = Q => Q.n === 0 && !Q.fails ? 6 : QUOTA_DAYS; // ilk taksit 6 gün, sonrakiler 3 gün
