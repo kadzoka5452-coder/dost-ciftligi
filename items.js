@@ -51,7 +51,7 @@ function buildIcons3() {
   // tohum paketleri
   for (const t of Object.keys(CROPS).filter(t => !CROP_META[t])) ICON['s_' + t] = mk(16, 16, g => {
     sR(g, 2, 2, 12, 13, '#f2e2bc'); sR(g, 2, 2, 12, 3, '#c9a873'); sR(g, 2, 5, 12, 1, '#a8885a'); sR(g, 3, 13, 10, 1, '#d8c49a');
-    g.imageSmoothingEnabled = false; g.drawImage(ICON[t], 0, 0, 16, 16, 4, 5, 9, 9);
+    g.imageSmoothingEnabled = false; g.drawImage(ICON[t], 4, 5, 9, 9);
   });
   // ---- yiyecekler ----
   ICON.cay = mk(16, 16, g => { sR(g, 5, 4, 6, 9, '#f6f0e2'); sR(g, 5.5, 5, 5, 6, '#b8401e'); sR(g, 5.5, 5, 5, 1.5, '#d9603a'); sE(g, 8, 14, 5, 1.5, '#f6f0e2'); sR(g, 7, 1, 1, 2, '#ffffffaa'); });

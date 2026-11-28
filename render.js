@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); hiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); hiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -432,7 +432,7 @@ function drawTool(g, p, X, Y, held) {
   let [px0, py0] = toolPivot(p, X, Y);
   if (kind === 'stab') { const push = Math.sin(Math.min(1, s * 1.4) * Math.PI) * 7; px0 += DIRS[p.dir][0] * push; py0 += DIRS[p.dir][1] * push; }
   if (kind === 'bow') { const pull = s < .5 ? s * 2 : 1 - (s - .5) * 2; px0 += DIRS[p.dir][0] * (4 - pull * 2); py0 += DIRS[p.dir][1] * (4 - pull * 2) + 2; }
-  const draw = (ang, alpha) => { g.save(); g.globalAlpha = alpha; g.translate(px0, py0); if (p.dir === 1) g.scale(-1, 1); g.rotate(rotFor(p, ang)); g.drawImage(ic, -3, -13); g.restore(); };
+  const draw = (ang, alpha) => { g.save(); g.globalAlpha = alpha; g.translate(px0, py0); if (p.dir === 1) g.scale(-1, 1); g.rotate(rotFor(p, ang)); g.drawImage(ic, -3, -13, 16, 16); g.restore(); };
   const striking = !held && ((kind === 'over' && s > .42 && s < .68) || (kind === 'slash' && s > .25 && s < (cb === 2 ? .8 : .62)) || (kind === 'stab' && s > .2 && s < .55));
   if (striking && kind !== 'stab') for (let i = 3; i >= 1; i--) draw(ANG(s - i * .045), .1 * (4 - i));
   draw(a, 1);
@@ -491,7 +491,7 @@ function drawFX(g, now) {
     else if (f.k === 'fish') {
       const d = .6; if (t > d) { FX.splice(i, 1); continue; } const q = t / d, ex = me.x * T, ey = me.y * T - 12;
       const x = f.x0 + (ex - f.x0) * q, y = f.y0 + (ey - f.y0) * q - Math.sin(q * Math.PI) * 26;
-      g.save(); g.translate(x, y); g.rotate(q * 6); g.drawImage(ICON[f.item], -8, -8); g.restore();
+      g.save(); g.translate(x, y); g.rotate(q * 6); g.drawImage(ICON[f.item], -8, -8, 16, 16); g.restore();
     }
     else if (f.k === 'treefall') {
       const d = .75; if (t > d + .05) { FX.splice(i, 1); for (let k = 0; k < 18; k++) particles.push({ x: f.x * T + 8 + f.dir * 18, y: f.y * T + 6, vx: (Math.random() - .5) * 90, vy: -30 - Math.random() * 40, l: .6, c: ['#3e8a36', '#58a84a', '#2e6b2a', '#a0683a'][k % 4], s: 2 }); shake(2.5); continue; }
@@ -581,7 +581,7 @@ function render(dt) {
     else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 4, 1.3, 0, 0, 7); g.fill(); g.drawImage(ic, X + 2.5, Y + 3.5, 11, 11); } }); }
     else if (MACHINES[o.k]) ents.push({ y: y + .8, f: () => drawMachine(g, o, X, Y, now) });
     else if (o.k.startsWith('p_') && gardenEnt(ents, g, objs, o, x, y, X, Y, now)) { }
-    else if (o.k.startsWith('p_')) { const ic = ICON['c_' + o.k.slice(2)]; ents.push({ y: y + .8, f: () => { if (o.k === 'p_fence') drawFence(g, objs, x, y, X, Y); else g.drawImage(ic, X, Y - (o.k === 'p_torch' || o.k === 'p_scarecrow' ? 4 : 0)); } }); }
+    else if (o.k.startsWith('p_')) { const ic = ICON['c_' + o.k.slice(2)]; ents.push({ y: y + .8, f: () => { if (o.k === 'p_fence') drawFence(g, objs, x, y, X, Y); else g.drawImage(ic, X, Y - (o.k === 'p_torch' || o.k === 'p_scarecrow' ? 4 : 0), 16, 16); } }); }
     else { const sp = o.k === 'ore' ? SPR.ore[o.o] : SPR[o.k]; ents.push({ y: y + .8, f: () => { g.drawImage(sp, X + Math.round(sh), Y); if (o.mx && o.hp < o.mx && (o.k === 'rock' || o.k === 'ore')) { const fr = 1 - o.hp / o.mx; g.strokeStyle = '#2a2a2a'; g.lineWidth = .8; g.beginPath(); g.moveTo(X + 8, Y + 5); g.lineTo(X + 6, Y + 9); g.lineTo(X + 9, Y + 12); if (fr > .4) { g.moveTo(X + 6, Y + 9); g.lineTo(X + 3, Y + 10); g.moveTo(X + 9, Y + 8); g.lineTo(X + 12, Y + 7); g.lineTo(X + 13, Y + 10); } if (fr > .7) { g.moveTo(X + 9, Y + 12); g.lineTo(X + 12, Y + 14); g.moveTo(X + 4, Y + 7); g.lineTo(X + 5, Y + 4); } g.stroke(); } } }); }
   }
   if (m.id === 'farm') for (const [k, p] of Object.entries(PLOTS)) {
@@ -642,7 +642,7 @@ function render(dt) {
       const fa = s.fx ? Math.min(1, (Date.now() - s.fx) / 450) : 1; g.globalAlpha = fa;
       g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
       g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0), 16, 24);
-      if (s.work) { g.save(); g.translate(X + 3, Y - 10); g.rotate(-1.3 + ((now / 350) % 1) * 2); g.drawImage(ICON.hammer, -3, -13); g.restore(); }
+      if (s.work) { g.save(); g.translate(X + 3, Y - 10); g.rotate(-1.3 + ((now / 350) % 1) * 2); g.drawImage(ICON.hammer, -3, -13, 16, 16); g.restore(); }
       nameTag(g, d.n, X, Y, '#ffe9a8');
       if (s.say && s.say.until > Date.now()) bubble(g, s.say.text, X, Y - 36);
       const w = W.wish && W.wish[id];

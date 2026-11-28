@@ -25,7 +25,15 @@ function outline(c, col = OUTC) {
 }
 function mk(w, h, fn, ol = OUTC) {
   const c = cnv(w, h), g = c.getContext('2d');
-  fn(g); crisp(c); if (ol) outline(c, ol); return c;
+  fn(g); crisp(c); if (ol) outline(c, ol); if (w === 16 && h === 16) { c._fn = fn; c._ol = ol; } return c;
+}
+// simgeleri 2 kat çözünürlükte yeniden çiz (aynı çizim tarifiyle, daha ince detay)
+function hiIcons() {
+  for (const k of Object.keys(ICON)) {
+    const c = ICON[k]; if (!c || !c._fn || c.width !== 16 || c._hi) continue;
+    try { const h = cnv(32, 32), g = h.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); c._fn(g); crisp(h); if (c._ol) outline(h, c._ol); h._hi = 1; ICON[k] = h; } catch (e) { }
+  }
+  if (typeof iconOverrides === 'function') iconOverrides();
 }
 function mirror(c) { const m = cnv(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return m; }
 // şekil yardımcıları
