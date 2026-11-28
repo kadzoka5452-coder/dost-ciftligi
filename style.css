@@ -591,3 +591,68 @@ body.land .toastI { font-size: 13px; padding: 5px 11px; }
 #arc2Cv { display: block; width: min(86vw, 58vh, 440px); aspect-ratio: 1; image-rendering: pixelated; margin: 8px auto; border: 8px solid #3a2a6a; border-radius: 8px; box-shadow: 0 0 0 2px #120a24, 0 0 24px #e8439344; background: #000; touch-action: none; }
 .arc2Help { font-size: 11px; color: #cfc6e8; text-align: center; } .arc2Help b { color: #ffe08a; }
 .arc2Btns { display: flex; justify-content: center; margin-top: 8px; } .arc2Btns .go { background: #e84393; color: #fff; border-color: #8a1a5a; font-size: 15px; padding: 8px 22px; }
+
+/* ================= Menüler 2.0 ================= */
+#invModal > .card { width: min(760px, 100%); max-height: 92vh; display: flex; flex-direction: column; }
+#invModal .tabs { display: flex; gap: 4px; background: #c98a4a33; padding: 4px; border-radius: 8px; margin-bottom: 8px; }
+#invModal .tabs button { flex: 1; background: transparent; border: none; box-shadow: none; border-radius: 6px; padding: 7px 4px; font-weight: 800; color: #6a3e1a; font-size: 13px; white-space: nowrap; }
+#invModal .tabs button.on { background: #fff3d6; color: #3b1d08; box-shadow: 0 2px 0 #a8642a, inset 0 0 0 2px #c98a4a; }
+#invModal .tabs button:not(.on):hover { background: #ffffff55; }
+#invModal #invPane, #invModal #craftPane, #invModal #gearPane, #invModal #frPane, #invModal #skillPane { overflow-y: auto; min-height: 0; flex: 1; }
+#invGrid { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 5px; background: #8a5a2e; padding: 8px; border-radius: 8px; box-shadow: inset 0 2px 6px #0006; }
+#invGrid .slot { width: auto !important; height: auto !important; aspect-ratio: 1; background: linear-gradient(#f0c88a, #e2b070); border: 2px solid #6a3e1a; border-radius: 6px; box-shadow: inset 0 -3px 0 #c98a4a, inset 0 2px 0 #fff3; }
+#invGrid .slot img { width: 70%; height: 70%; image-rendering: pixelated; filter: drop-shadow(0 2px 0 #0003); }
+#invGrid .slot.hot { background: linear-gradient(#f6d8a0, #ecc080); border-color: #8a4a12; }
+#invGrid .slot.hot::after { content: ''; position: absolute; left: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: #e8803a; }
+#invGrid .slot.pick { border-color: #e8432a; box-shadow: 0 0 0 2px #ffb04a, inset 0 -3px 0 #c98a4a; transform: translateY(-2px); }
+#invGrid .slot.lock { background: #6a4a2a; border-color: #4a2a14; color: #c8a070; box-shadow: inset 0 2px 4px #0006; }
+.invFoot { display: flex; gap: 8px; align-items: stretch; margin-top: 8px; }
+#invInfo { flex: 1; background: #fff3d6; border: 2px solid #c8945a; border-radius: 8px; padding: 8px; min-height: 62px; }
+.ii { display: flex; gap: 10px; align-items: flex-start; } .ii img { width: 48px; height: 48px; image-rendering: pixelated; background: #f0dcb0; border-radius: 6px; padding: 2px; border: 2px solid #c8945a; flex: none; }
+.ii b { font-size: 15px; } .ii small { color: #a0521a; font-weight: 800; } .iiD { font-size: 12px; color: #5a3a1a; margin: 2px 0 4px; }
+.iiTag { display: inline-block; background: #f0dcb0; border-radius: 10px; padding: 1px 7px; margin: 0 4px 2px 0; font-size: 11px; font-weight: 700; color: #6a3e1a; }
+.iiEmpty { color: #8a6a4a; font-size: 13px; padding: 10px 2px; }
+/* ---------- üretim ---------- */
+.cr2 { display: flex; gap: 10px; min-height: 340px; }
+.crLeft { flex: 1.25; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.crCats { display: flex; gap: 4px; flex-wrap: wrap; }
+.crCats button { background: #f3e2bc; border: 2px solid #c8945a; border-radius: 16px; padding: 4px 10px; font-weight: 800; font-size: 12px; color: #6a3e1a; }
+.crCats button.on { background: #a0521a; color: #fff; border-color: #6a3010; }
+.crOnly { font-size: 12px; color: #6a3e1a; display: flex; align-items: center; gap: 5px; font-weight: 700; }
+.crGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; overflow-y: auto; max-height: 52vh; padding: 2px; }
+.crTile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff3d6; border: 2px solid #d8b07a; border-radius: 8px; padding: 6px 4px; font-size: 11px; font-weight: 700; color: #3b1d08; line-height: 1.15; text-align: center; }
+.crTile img { width: 40px; height: 40px; image-rendering: pixelated; }
+.crTile.no { opacity: .55; filter: saturate(.6); } .crTile.ok { border-color: #8ab05a; }
+.crTile.sel { border-color: #a0521a; background: #ffe8b8; box-shadow: 0 0 0 2px #e8a04a; opacity: 1; filter: none; }
+.crTile i { position: absolute; right: 3px; top: 3px; background: #4a9a3a; color: #fff; font-style: normal; font-size: 10px; font-weight: 900; border-radius: 8px; padding: 0 5px; }
+.crEmpty { grid-column: 1 / -1; color: #8a6a4a; font-size: 13px; padding: 20px; text-align: center; }
+.crRight { flex: 1; min-width: 0; background: #fff3d6; border: 2px solid #c8945a; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.crHead { display: flex; gap: 10px; align-items: center; }
+.crBig { width: 76px; height: 76px; flex: none; background: radial-gradient(circle at 50% 40%, #fff8e6, #f0d8a8); border: 2px solid #c8945a; border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -4px 0 #e0c08a; }
+.crBig img { width: 64px; height: 64px; image-rendering: pixelated; filter: drop-shadow(0 3px 0 #0002); }
+.crBig.pop { animation: crPop .45s cubic-bezier(.2, 1.6, .4, 1); } @keyframes crPop { 0% { transform: scale(1); } 40% { transform: scale(1.18) rotate(-4deg); } 100% { transform: scale(1); } }
+.crHead h3 { margin: 0; font-size: 17px; color: #3b1d08; } .crHead h3 small { color: #a0521a; }
+.crCatTag { display: inline-block; font-size: 11px; font-weight: 800; color: #6a3e1a; background: #f0dcb0; border-radius: 10px; padding: 1px 8px; margin-top: 3px; }
+.crHave { font-size: 12px; color: #6a3e1a; margin-top: 3px; }
+.crDesc { font-size: 12px; color: #5a3a1a; margin: 0; min-height: 16px; }
+.crLbl { font-size: 11px; font-weight: 900; letter-spacing: .5px; color: #a0521a; text-transform: uppercase; }
+.crNeeds { display: flex; flex-direction: column; gap: 4px; }
+.crNeed { display: grid; grid-template-columns: 24px 1fr 70px auto; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; color: #3b1d08; }
+.crNeed img { width: 24px; height: 24px; image-rendering: pixelated; }
+.crBar { height: 6px; background: #e0c8a0; border-radius: 4px; overflow: hidden; } .crBar i { display: block; height: 100%; background: #d0602a; border-radius: 4px; }
+.crNeed.ok .crBar i { background: #4a9a3a; } .crNeed.no b { color: #c0302a; } .crNeed.ok b { color: #3a7a2a; }
+.crQty { display: flex; align-items: center; gap: 6px; margin-top: auto; }
+.crQty button { width: 32px; height: 32px; background: #e9b97a; border: 2px solid #a8642a; border-radius: 6px; font-weight: 900; font-size: 16px; color: #3b1d08; }
+.crQty button.mx { width: auto; padding: 0 10px; font-size: 12px; } .crQty span { flex: 1; text-align: center; font-size: 13px; color: #3b1d08; }
+.crGo { display: flex; flex-direction: column; gap: 5px; }
+.crProg { height: 6px; background: #e0c8a0; border-radius: 4px; overflow: hidden; } .crProg i { display: block; width: 0; height: 100%; background: linear-gradient(90deg, #e8a03a, #ffd060); }
+#crMake { background: linear-gradient(#7ac05a, #5a9a3a); color: #fff; border: 2px solid #2f5a1a; border-radius: 8px; padding: 10px; font-size: 16px; font-weight: 900; text-shadow: 0 1px 0 #0006; box-shadow: inset 0 -3px 0 #3c7a26; }
+#crMake:disabled { background: #b8a888; border-color: #8a7a5a; box-shadow: none; }
+@media (max-width: 620px) { .cr2 { flex-direction: column; } .crGrid { max-height: 30vh; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); } .crTile img { width: 32px; height: 32px; } }
+/* dükkân ve diğer satır listeleri */
+.shopRow { border-radius: 8px !important; border-color: #d8b07a !important; background: #fff3d6 !important; box-shadow: 0 2px 0 #c98a4a66; transition: transform .08s; }
+.shopRow .e img { image-rendering: pixelated; filter: drop-shadow(0 2px 0 #0002); }
+.shopRow button { border-radius: 6px !important; }
+.card h2 { letter-spacing: .3px; }
+.crOnly input { width: auto !important; height: auto; margin: 0; flex: none; accent-color: #a0521a; }
+.crOnly { justify-content: flex-start; white-space: nowrap; }
