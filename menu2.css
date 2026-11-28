@@ -1,0 +1,60 @@
+/* =========================================================
+   Menü ve harita 2.0 — HUD ile aynı koyu ceviz + altın tema
+   ========================================================= */
+.pz2, .wm2 {
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10) !important; border: 3px solid #1a0e06 !important; border-radius: 16px !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), inset 0 0 0 5px rgba(0, 0, 0, .15), 0 10px 40px rgba(0, 0, 0, .55) !important; padding: 12px !important;
+}
+/* ---------- duraklatma menüsü ---------- */
+.pz2 { width: min(720px, 100%); max-height: 92vh; display: flex; flex-direction: column; }
+.pzHead { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid rgba(216, 178, 90, .35); margin-bottom: 10px; }
+.pzLogo { font-family: inherit; font-size: 22px; font-weight: 900; color: #ffe08a; text-shadow: 0 2px 0 #000, 0 0 12px rgba(255, 210, 110, .35); letter-spacing: 1px; }
+.pzSub { flex: 1; font-size: 13px; color: #c9b08a; font-weight: 700; }
+.pzX, .wmX { width: 34px; height: 34px; border-radius: 50%; background: rgba(0, 0, 0, .35); border: 1px solid rgba(216, 178, 90, .5); color: #ffe08a; font-weight: 900; font-size: 15px; padding: 0; }
+.pzBody { display: flex; gap: 12px; min-height: 0; flex: 1; }
+.pzLeft { width: 230px; flex: none; display: flex; flex-direction: column; gap: 10px; }
+.pzMe { display: flex; gap: 10px; align-items: center; background: rgba(0, 0, 0, .28); border: 1px solid rgba(216, 178, 90, .35); border-radius: 12px; padding: 8px; }
+.pzMe canvas { width: 64px; height: 64px; image-rendering: pixelated; background: radial-gradient(circle at 50% 40%, #8fd06a, #3f7a32); border-radius: 10px; border: 2px solid #1a0e06; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .5); }
+.pzMe b { font-size: 16px; color: #fff; } #pzMoney { color: #ffe08a; font-weight: 900; font-size: 14px; margin-top: 2px; } #pzDay { color: #c9b08a; font-size: 12px; }
+.pzCoin { display: inline-block; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff2a0, #e0a020); color: #6a3e08; font-size: 11px; text-align: center; line-height: 16px; font-weight: 900; }
+.pzRoom { background: rgba(0, 0, 0, .28); border: 1px solid rgba(216, 178, 90, .35); border-radius: 12px; padding: 8px; font-size: 12px; color: #e8d8b8; text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.pzRoom p { margin: 0; } .pzRoom .code { color: #ffe08a; }
+.pzBtns { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.pzBtn { width: 100%; background: linear-gradient(180deg, #6a4a32, #4e3422) !important; border: 2px solid #1a0e06 !important; border-radius: 10px !important; color: #f8ead0 !important; font-weight: 800; font-size: 15px; padding: 10px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 0 rgba(0, 0, 0, .3), 0 2px 0 rgba(0, 0, 0, .4) !important; text-align: left; }
+.pzBtn.go { background: linear-gradient(180deg, #7ac05a, #4a8a32) !important; color: #fff !important; text-shadow: 0 1px 0 #0006; }
+.pzBtn.quit { background: linear-gradient(180deg, #5a3a2a, #3a2418) !important; color: #e8c8a8 !important; font-size: 13px; } .pzBtn small { opacity: .7; font-weight: 600; }
+.pzRoom .pzBtn { text-align: center; font-size: 13px; padding: 7px !important; }
+.pzRight { flex: 1; min-width: 0; display: flex; flex-direction: column; background: #f6e7c8; color: #3b1d08; border: 2px solid #1a0e06; border-radius: 12px; box-shadow: inset 0 0 0 2px #d8b25a, inset 0 0 24px rgba(160, 100, 40, .25); overflow: hidden; }
+.pzTabs { display: flex; background: #e0c898; border-bottom: 2px solid #c8a060; }
+.pzTabs button { flex: 1; background: transparent; border: none; padding: 9px; font-weight: 900; color: #7a4e22; font-size: 14px; border-radius: 0; box-shadow: none; }
+.pzTabs button.on { background: #f6e7c8; color: #3b1d08; box-shadow: inset 0 -3px 0 #c0501a; }
+.pzContent { padding: 10px; overflow-y: auto; flex: 1; min-height: 160px; }
+.pzContent .qCard { background: #fff8e6; border: 1px solid #d8b07a; border-left: 4px solid #c0701a; border-radius: 8px; padding: 8px 10px; margin-bottom: 7px; font-size: 13px; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
+.pzContent .qCard b { display: block; color: #3b1d08; margin-bottom: 3px; } .pzContent .qCard.ok { border-left-color: #4a9a3a; opacity: .8; } .pzContent .qCard.dim { border-left-color: #b8a080; color: #7a6040; }
+.pzContent .qCard div.ok { color: #3a7a2a; text-decoration: line-through; opacity: .75; }
+@media (max-width: 620px) { .pzBody { flex-direction: column; } .pzLeft { width: auto; } .pzBtns { flex-direction: row; flex-wrap: wrap; } .pzBtns .pzBtn { flex: 1; text-align: center; font-size: 13px; } }
+body.land .pz2 { max-height: 96vh; } body.land .pzContent { min-height: 100px; }
+/* ---------- dünya haritası ---------- */
+.wm2 { width: min(980px, 100%); max-height: 95vh; display: flex; flex-direction: column; gap: 8px; }
+.wmHead { display: flex; align-items: center; gap: 10px; } .wmHead h2 { margin: 0; color: #ffe08a; text-shadow: 0 2px 0 #000; font-size: 20px; }
+.wmHere { background: rgba(0, 0, 0, .35); border: 1px solid rgba(216, 178, 90, .5); border-radius: 14px; padding: 3px 10px; font-size: 13px; font-weight: 800; color: #f8ead0; margin-right: auto; }
+.wmZoom { display: flex; gap: 4px; } .wmZoom button { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(180deg, #6a4a32, #4e3422); border: 2px solid #1a0e06; color: #ffe08a; font-weight: 900; font-size: 17px; padding: 0; }
+.wmFrame { position: relative; border: 3px solid #1a0e06; border-radius: 12px; padding: 6px; background: linear-gradient(#c8a46a, #a07a44); box-shadow: inset 0 0 0 2px #e8cc8a, inset 0 0 14px rgba(0, 0, 0, .4); }
+.wm2 .wmWrap { border: 2px solid #5b3418 !important; border-radius: 8px !important; max-height: 66vh !important; background: #1d3a1c; }
+.wmCompass { position: absolute; right: 18px; bottom: 18px; width: 52px; height: 52px; pointer-events: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, .5)); }
+.wm2 #wmInfo { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; color: #f8ead0 !important; }
+.wmChip { display: inline-flex; align-items: center; gap: 6px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(216, 178, 90, .4); border-radius: 14px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+.wmChip i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid #1a0e06; display: inline-block; } .wmChip i.npc { background: #f6e7c8; }
+.wm2 #wmTravel { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; background: rgba(0, 0, 0, .25); border: 1px solid rgba(216, 178, 90, .35); border-radius: 12px; padding: 6px 8px; color: #ffe08a; }
+.wm2 #wmTravel b { margin-right: 4px; font-size: 13px; }
+.wm2 #wmTravel button { background: linear-gradient(180deg, #6a4a32, #4e3422); border: 2px solid #1a0e06; border-radius: 8px; color: #f8ead0; font-weight: 800; font-size: 12px; padding: 5px 10px; }
+.wm2 #wmTravel button:disabled { opacity: .45; }
+.wm2 .wmCloseBtn { display: none; }
+body.land .wm2 .wmWrap { max-height: 60vh !important; }
+
+.pzBtns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pzBtns .pzBtn.go, .pzBtns .pzBtn.quit, .pzBtns .pzToggle { grid-column: 1 / -1; }
+.pzBtns .pzBtn { font-size: 13px; padding: 9px 8px !important; }
+.pzToggle { display: flex; justify-content: space-between; align-items: center; }
+.pzToggle i { font-style: normal; font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 10px; background: rgba(0, 0, 0, .35); color: #c9b08a; }
+.pzToggle.on i { background: #4a9a3a; color: #fff; }
