@@ -106,7 +106,7 @@ function titleFrame(t) {
     // tavukların yanında sırtüstü yatan keçi (bacaklar havada)
     if (SPR.goat) { const gs = SPR.goat[0], gx = W2 * .42 - 26 * S, gy = groundY + 24 * S; g.save(); g.translate(Math.round(gx), Math.round(gy - gs.height * S / 2 + 4 * S)); g.rotate(Math.sin(tAnim * 1.6) * .06); g.scale(1, -1); g.drawImage(gs, Math.round(-gs.width * S / 2), Math.round(-gs.height * S / 2), gs.width * S, gs.height * S); g.restore(); }
     // ürünler
-    for (let i = 0; i < 6; i++) { const cs = SPR.crop[['carrot', 'pumpkin', 'straw', 'corn', 'carrot', 'potato'][i]][4]; draw(cs, W2 * .6 + i * 15 * S, groundY + 30 * S); }
+    for (let i = 0; i < 6; i++) { const cs = SPR.crop[['carrot', 'pumpkin', 'straw', 'corn', 'carrot', 'potato'][i]][4]; if (cs) g.drawImage(cs, Math.round(W2 * .6 + i * 15 * S), Math.round(groundY + 30 * S - 24 * S), 16 * S, 24 * S); }
     // tavuklar
     for (let i = 0; i < 3; i++) { const fx = W2 * .42 + i * 22 * S + Math.sin(tAnim * .8 + i * 2) * 10 * S, fr = Math.floor(tAnim * 6 + i) % 2, dirR = Math.cos(tAnim * .8 + i * 2) > 0; draw((dirR ? SPR.chickenR : SPR.chicken)[fr], fx, groundY + 24 * S); }
     // yürüyen çiftçi

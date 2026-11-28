@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -541,7 +541,7 @@ function render(dt) {
     if (s.c && s.c.dead) { ents.push({ y: y + .7, f: () => { g.fillStyle = '#6e4a2a'; for (const [a, h] of [[4, 7], [7, 10], [10, 8], [12, 5]]) g.fillRect(X + a, Y + 14 - h, 1, h); g.fillStyle = '#8a6a3a'; g.fillRect(X + 3, Y + 6, 3, 1); g.fillRect(X + 8, Y + 4, 3, 1); } }); }
     else if (s.c) {
       const cd = CROPS[s.c.t], p = s.c.g / cd.days, st = cropReady(s.c) ? 4 : p === 0 ? 0 : p < .4 ? 1 : p < .75 ? 2 : 3;
-      ents.push({ y: y + .7, f: () => { g.drawImage(SPR.crop[s.c.t][st], X, Y - 8); if (st === 4 && Math.floor(now / 350 + x + y) % 6 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y - 6, 1, 3); g.fillRect(X + 11, Y - 5, 3, 1); } } });
+      ents.push({ y: y + .7, f: () => { g.drawImage(SPR.crop[s.c.t][st], X, Y - 8, 16, 24); if (st === 4 && Math.floor(now / 350 + x + y) % 6 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y - 6, 1, 3); g.fillRect(X + 11, Y - 5, 3, 1); } } });
     }
   }
   drawWindowView(g, m, now);
@@ -578,7 +578,7 @@ function render(dt) {
     }
     else if (o.k === 'ladder') ents.push({ y: y + .05, f: () => { g.drawImage(SPR.mladder, X, Y); if (Math.floor(now / 400) % 2) { g.fillStyle = '#ffe08a'; g.fillRect(X + 7, Y - 4, 2, 2); } } });
     else if (o.k === 'mchest') ents.push({ y: y + .8, f: () => { g.drawImage(SPR.mchest, X, Y + 2); if (Math.floor(now / 300) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y, 1, 3); g.fillRect(X + 11, Y + 1, 3, 1); } } });
-    else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 5, 1.5, 0, 0, 7); g.fill(); g.drawImage(ic, X, Y); } }); }
+    else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 4, 1.3, 0, 0, 7); g.fill(); g.drawImage(ic, X + 2.5, Y + 3.5, 11, 11); } }); }
     else if (MACHINES[o.k]) ents.push({ y: y + .8, f: () => drawMachine(g, o, X, Y, now) });
     else if (o.k.startsWith('p_') && gardenEnt(ents, g, objs, o, x, y, X, Y, now)) { }
     else if (o.k.startsWith('p_')) { const ic = ICON['c_' + o.k.slice(2)]; ents.push({ y: y + .8, f: () => { if (o.k === 'p_fence') drawFence(g, objs, x, y, X, Y); else g.drawImage(ic, X, Y - (o.k === 'p_torch' || o.k === 'p_scarecrow' ? 4 : 0)); } }); }
@@ -590,8 +590,8 @@ function render(dt) {
   }
   for (const d of W.drops) if ((d.map || 'farm') === m.id) ents.push({ y: d.y, f: () => {
     const X = Math.round(d.x * T), Y = Math.round(d.y * T);
-    g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 2, 4, 1.5, 0, 0, 7); g.fill();
-    g.drawImage(ICON[d.item], X - 8, Y - 14 + Math.round(Math.sin(now / 250 + d.id) * 1.5));
+    g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 2, 3.5, 1.3, 0, 0, 7); g.fill();
+    g.drawImage(ICON[d.item], X - 5.5, Y - 10 + Math.round(Math.sin(now / 250 + d.id) * 1.5), 11, 11);
   } });
   {
     for (const a of W.animals) { if (animalMap(a) !== m.id) continue;
@@ -599,10 +599,11 @@ function render(dt) {
       const fr = Math.floor(now / (sw > 18 ? 300 : 180) + a.id) % 2, pet = ANIMALS[a.k] && ANIMALS[a.k].home === 'pet';
       ents.push({ y: ay, f: () => {
         const X = Math.round(ax * T), Y = Math.round(ay * T);
-        g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 3, sw * .38, 2, 0, 0, 7); g.fill();
-        g.drawImage(set[fr], X - Math.round(sw / 2), Y - sh + 4);
-        if (a.h && a.h > Date.now()) g.drawImage(SPR.heart, X - 4, Y - sh - 6);
-        else if (!a.fed && !pet) g.drawImage(SPR.think, X + 2, Y - sh - 5);
+        let hh = drawAnimal2(g, a, X, Y, now);
+        if (!hh) { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 3, sw * .38, 2, 0, 0, 7); g.fill(); g.drawImage(set[fr], X - Math.round(sw / 2), Y - sh + 4); hh = sh; }
+        if (a.h && a.h > Date.now()) g.drawImage(SPR.heart, X - 4, Y - hh - 6);
+        else if (!a.fed && !pet) g.drawImage(SPR.think, X + 2, Y - hh - 5);
+        if (Math.hypot(me.x - ax, me.y - ay) < 2.4 && SETTINGS.names !== false) { g.font = '6px ' + PFONT; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineWidth = 2; g.strokeStyle = '#000a'; const nm = animalName(a); g.strokeText(nm, X, Y + 11); g.fillStyle = '#fff6d8'; g.fillText(nm, X, Y + 11); }
       } });
     }
   }

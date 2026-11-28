@@ -113,9 +113,10 @@ function cropRng(id) { let h = 2166136261; for (const ch of id) h = Math.imul(h 
 function drawStage(g, id, st) {
   const M = CROP_META[id], R = cropRng(id), F = M.c1, L = M.c2, Ld = shade(L, -28), Ll = shade(L, 28), Fd = shade(F, -30), Fl = shade(F, 40), GY = 21;
   const v = Math.floor(R() * 3), lean = (R() - .5) * 2, hMul = .85 + R() * .35, nLeaf = 3 + Math.floor(R() * 3);
-  const leaf = (x, y, ang, len, w, c) => { g.save(); g.translate(x, y); g.rotate(ang); sE(g, 0, -len / 2, w, len / 2, c); sL(g, 0, 0, 0, -len + 1, .5, shade(c, -30)); g.restore(); };
+  const leaf = (x, y, ang, len, w, c) => { g.save(); g.translate(x, y); g.rotate(ang); sE(g, 0, -len / 2, w, len / 2, shade(c, -18)); sE(g, -w * .15, -len / 2 - .2, w * .72, len / 2 - .4, c); sE(g, -w * .35, -len * .62, w * .28, len * .22, shade(c, 32)); sL(g, 0, -.2, 0, -len + .8, .35, shade(c, -38)); g.restore(); };
   const stem = (x0, y0, x1, y1, w = 1, c = Ld) => sL(g, x0, y0, x1, y1, w, c);
-  if (st === 0) { sE(g, 8, GY, 5, 2, '#6a4a2a'); sE(g, 8, GY - .5, 4, 1.4, '#7e5a34'); for (let i = 0; i < 2 + v; i++) sR(g, 6 + i * 2, GY - 1, 1, 1, shade(F, -40)); return; }
+  const fruit = (x, y, rx, ry, c) => { sE(g, x, y, rx, ry, shade(c, -26)); sE(g, x - rx * .12, y - ry * .14, rx * .82, ry * .8, c); sE(g, x - rx * .38, y - ry * .42, rx * .3, ry * .26, shade(c, 55)); };
+  if (st === 0) { sE(g, 8, GY + .3, 5, 2, '#5a3a1e'); sE(g, 8, GY - .3, 4.2, 1.5, '#7e5a34'); sE(g, 7, GY - .8, 2, .6, '#9a7246'); for (let i = 0; i < 2 + v; i++) { sE(g, 6 + i * 2, GY - .6, .55, .45, shade(F, -45)); sR(g, 5.8 + i * 2, GY - .9, .3, .3, '#e8d8b0'); } return; }
   const a = M.arch;
   if (st === 1) {
     sE(g, 8, GY + .5, 4, 1.4, '#6a4a2a');
@@ -126,7 +127,8 @@ function drawStage(g, id, st) {
     else { leaf(8, GY, -.7 + lean * .2, 4 + v, 1.6, L); leaf(8, GY, .7 + lean * .2, 4 + v, 1.6, Ll); }
     return;
   }
-  const big = st >= 3, ready = st === 4, sc = (st === 2 ? .65 : st === 3 ? .9 : 1) * hMul;
+  const big = st >= 3, ready = st === 4, sc = (st === 2 ? .72 : st === 3 ? .9 : 1) * hMul;
+  sE(g, 8, GY + .6, 5, 1.6, '#00000022');
   switch (a) {
     case 'leafy': case 'sprout': {
       const r = 5 * sc + 1; for (let i = 0; i < nLeaf + 2; i++) { const an = -1.4 + i / (nLeaf + 1) * 2.8; leaf(8, GY, an, r + 3, 2.2, i % 2 ? L : Ld); }
@@ -187,7 +189,7 @@ function drawStage(g, id, st) {
           if (a === 'long') { sE(g, x, y + 1, 1, 2.6, F); sR(g, x - .5, y - 2, 1, 1, Ld); }
           else if (a === 'berry') { sE(g, x, y, 1.2, 1.2, F); sR(g, x - .5, y - .8, .7, .7, Fl); }
           else if (a === 'boll') { sE(g, x, y, 1.8, 1.6, F); sE(g, x - .5, y - .5, .8, .8, '#e8e8e8'); }
-          else { sE(g, x, y, 1.8, 1.7, F); sR(g, x - .8, y - 1, .8, .8, Fl); } }
+          else fruit(x, y, 1.9, 1.8, F); }
       }
       break;
     }
@@ -206,14 +208,14 @@ function drawStage(g, id, st) {
       for (let i = 0; i < 4 + v; i++) { const x = 2 + i * 3, y = GY - 1 - (i % 2); leaf(x, y, (i % 2 ? .3 : -.3), 3 + st, 2, i % 2 ? L : Ld); }
       sL(g, 2, GY, 14, GY - 1, .8, Ld);
       if (st === 3) sE(g, 10, GY - 3, 1.2, 1.2, '#f4d03f');
-      if (ready) { if (a === 'melonlong') { sE(g, 8, GY - 1.5, 4.5, 1.8, F); sR(g, 5, GY - 2.5, 5, .6, Fl); } else { sE(g, 8.5, GY - 3, 4.4, 3.6, F); for (let k = -1; k <= 1; k++) sL(g, 8.5 + k * 2, GY - 6, 8.5 + k * 2.2, GY, .5, Fd); sE(g, 7, GY - 5, 1.4, .8, Fl); } }
+      if (ready) { if (a === 'melonlong') { sE(g, 8, GY - 1.5, 4.5, 1.8, F); sR(g, 5, GY - 2.5, 5, .6, Fl); } else { fruit(8.5, GY - 3, 4.4, 3.6, F); for (let k = -1; k <= 1; k++) sL(g, 8.5 + k * 2, GY - 6, 8.5 + k * 2.2, GY, .5, Fd); sE(g, 7, GY - 5, 1.4, .8, Fl); } }
       break;
     }
     case 'tree': {
       const th = 9 * sc + 3; sL(g, 8, GY, 8 + lean * .5, GY - th, 1.8, '#6e4220');
       const cr = (st === 2 ? 3.5 : 5.5) * hMul; sE(g, 8 + lean * .5, GY - th - cr * .6, cr, cr * .85, L); sE(g, 7 + lean * .5, GY - th - cr, cr * .6, cr * .5, Ll);
       if (st === 3) for (let i = 0; i < 4; i++) sE(g, 5 + i * 2.2, GY - th - 2 - (i % 2) * 3, .8, .8, '#ffffff');
-      if (ready) for (let i = 0; i < 5; i++) { const x = 4.5 + (i * 3.1 + v) % 8, y = GY - th - 1 - ((i * 5) % 7); sE(g, x, y, 1.5, 1.5, F); sR(g, x - .6, y - .9, .7, .7, Fl); }
+      if (ready) for (let i = 0; i < 5; i++) { const x = 4.5 + (i * 3.1 + v) % 8, y = GY - th - 1 - ((i * 5) % 7); fruit(x, y, 1.6, 1.6, F); }
       break;
     }
   }
@@ -240,9 +242,14 @@ function cropIcon(id) {
   });
 }
 function seedIcon(id) { const M = CROP_META[id]; return mk(16, 16, g => { sR(g, 3, 2, 10, 13, '#e8dcb8'); sR(g, 3, 2, 10, 2, '#c8a070'); sE(g, 8, 9, 3.6, 3.6, M.c1); sE(g, 7, 8, 1.2, 1, shade(M.c1, 40)); sE(g, 8, 13.5, 3, .8, M.c2); for (let i = 0; i < 3; i++) sR(g, 5 + i * 3, 4.5, 1, 1, '#8a6a3a'); }); }
+// ilk ekinler de kendine özgü büyüme evreleriyle (simgeleri aynı kalır)
+const OLD_CROP_LOOK = { carrot: { arch: 'root', c1: '#f0782a', c2: '#4caf50' }, potato: { arch: 'root', c1: '#c8a060', c2: '#5a9a3a' }, straw: { arch: 'berry', c1: '#e8302e', c2: '#3f9a3a' },
+  corn: { arch: 'cob', c1: '#f4d03f', c2: '#5aae3e' }, domates: { arch: 'fruit', c1: '#e8402e', c2: '#3d9440' }, karpuz: { arch: 'melon', c1: '#3f9b4a', c2: '#4a9a3a' },
+  pumpkin: { arch: 'melon', c1: '#f08a24', c2: '#4a9a3a' }, patlican: { arch: 'long', c1: '#6a3a8a', c2: '#4a8a3a' }, lahana: { arch: 'head', c1: '#9ad070', c2: '#5a9a3a' } };
 function buildCrops() {
+  for (const [id, M] of Object.entries(OLD_CROP_LOOK)) { if (CROP_META[id] || !SPR.crop[id]) continue; CROP_META[id] = M; SPR.crop[id] = [0, 1, 2, 3, 4].map(st => mk(32, 48, g => { g.scale(2, 2); drawStage(g, id, st); }, st ? '#1f3d17' : null)); delete CROP_META[id]; }
   for (const id of Object.keys(CROP_META)) {
-    SPR.crop[id] = [0, 1, 2, 3, 4].map(st => mk(16, 24, g => drawStage(g, id, st), st ? '#1f3d17' : null));
+    SPR.crop[id] = [0, 1, 2, 3, 4].map(st => mk(32, 48, g => { g.scale(2, 2); drawStage(g, id, st); }, st ? '#1f3d17' : null));
     ICON[id] = cropIcon(id); ICON['s_' + id] = seedIcon(id);
   }
 }

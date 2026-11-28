@@ -285,7 +285,7 @@ function openShop() {
     else if (it.animal) { const A = ANIMALS[it.animal]; info = A.home === 'pet' ? 'Evcil hayvan · çiftliğinde dolaşır, sevilmeyi sever' : `${A.home === 'coop' ? 'Kümes' : 'Ahır'} gerekir · ${A.every === 1 ? 'her gün' : A.every + ' günde bir'} ${IT[A.prod].n} ${W.built && W.built[A.home] ? '' : '(henüz yok)'}`; }
     else if (id === 'hay') info = 'Hayvan yemi (tırpanla ottan da çıkar)';
     row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} 💰</b>${info}</div>`;
-    for (const n of it.animal ? [1] : [1, 5]) { const bt = document.createElement('button'); bt.textContent = n === 1 ? 'Al' : '×5'; bt.onclick = () => { if (!it.animal && !canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); }; row.appendChild(bt); }
+    for (const n of it.animal ? [1] : [1, 5]) { const bt = document.createElement('button'); bt.textContent = n === 1 ? 'Al' : '×5'; bt.onclick = () => { if (!it.animal && !canFit(id, n)) return toast('🎒 Envanterde yer yok'); if (it.animal) { if (W.money < it.price) return toast('Yeterli paran yok! 💸'); askAnimalName(id, name => act({ k: 'buy', item: id, n: 1, name })); return; } act({ k: 'buy', item: id, n }); }; row.appendChild(bt); }
     L.appendChild(row);
   }
   shopBagRow(L);
