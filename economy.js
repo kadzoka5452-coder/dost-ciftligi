@@ -5,7 +5,7 @@
    banka her 3 günde bir taksit ister. Kazanç taksiti
    karşılamazsa icra memurları gelir ve hacze el koyar.
    ========================================================= */
-const ECON = { k: 10, rate: .03 }; // 1 eski birim = 10 ₺; haftada %3 enflasyon
+const ECON = { k: 1.3, rate: .01 }; // 1 eski birim = 1,3 ₺ (tost ≈ 90 ₺, çay 25 ₺); haftada %1 enflasyon
 const econE = () => W ? Math.pow(1 + ECON.rate, Math.floor((W.day - 1) / 7)) : 1;
 const TL = v => Math.round((v || 0) * ECON.k * econE());
 const fmtTL = n => Math.round(n || 0).toLocaleString('tr-TR') + ' ₺';
@@ -17,7 +17,14 @@ function econApply() {
   TIERS.forEach(tab); Object.values(HOUSE_UPG).forEach(tab); Object.values(PLOTS).forEach(tab); Object.values(FURN).forEach(tab);
   if (!BAG_PRICE._b) BAG_PRICE._b = BAG_PRICE.slice(); BAG_PRICE._b.forEach((v, i) => BAG_PRICE[i] = r5(v * K * E));
   // eski kayıt: parayı bir kerelik TL'ye çevir
-  if (role === 'host' && W.econ !== 1) { W.econ = 1; W.money = Math.round((W.money || 0) * K); W.bin = Math.round((W.bin || 0) * K); dirty = true; }
+  if (role === 'host' && W.econ !== 2) {
+    // econ 1 = eski 10× ölçek; 2 = gerçekçi ölçek (1,3×)
+    const f = W.econ === 1 ? K / 10 : K, sc = v => Math.max(0, Math.round((v || 0) * f)); W.econ = 2;
+    W.money = sc(W.money); W.bin = sc(W.bin);
+    if (W.quota) { W.quota.target = quotaTarget(W.quota.n); W.quota.earned = sc(W.quota.earned); }
+    if (W.market && W.market.shelves) for (const s of W.market.shelves) if (s && s.price) s.price = Math.max(1, sc(s.price));
+    dirty = true;
+  }
   econApply.day = W.day;
 }
 setInterval(() => { try { if (W && running && role === 'host' && !W.quota && W.day) quotaInit(); if (W && running && econApply.day !== W.day) { const first = !econApply.day; econApply(); if (!first && W.day % 7 === 1) toast(`📈 Enflasyon: fiyatlar bu hafta %${Math.round(ECON.rate * 100)} arttı.`); } quotaHud(); } catch (e) { } }, 400);

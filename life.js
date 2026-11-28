@@ -29,6 +29,7 @@ function buildLife() {
   D('w_towel', 12, 14, g => { sR(g, 0, 1, 12, 2, '#9aa6ae'); sR(g, 2, 3, 8, 10, '#e86a8a'); sR(g, 2, 9, 8, 1, '#ffffff'); sR(g, 2, 11, 8, 1, '#ffffff'); });
   // han içecekleri ve yiyecekleri
   const cup = (fill, foam, steam) => mk(16, 16, g => { sR(g, 4, 5, 8, 9, '#f6f0e2'); sR(g, 12, 7, 2, 4, '#f6f0e2'); sR(g, 5, 6, 6, 3, fill); if (foam) sR(g, 5, 6, 6, 1, foam); sE(g, 8, 14.5, 5.5, 1.2, '#d8ccb4'); if (steam) { sR(g, 6, 0, 1, 3, '#ffffffaa'); sR(g, 9, 1, 1, 3, '#ffffffaa'); } });
+  ICON.bcay = mk(16, 16, g => { sE(g, 8, 14.5, 5, 1.3, '#c9a53e'); sP(g, [5, 3, 11, 3, 9.5, 8, 11, 14, 5, 14, 6.5, 8], '#eef6fa'); sP(g, [5.6, 5, 10.4, 5, 9, 8, 10.4, 13, 5.6, 13, 7, 8], '#b8381c'); sR(g, 6, 5, 4, 1, '#d8603a'); sR(g, 6, 9, 1, 3, '#ffffff99'); sR(g, 7, 0, 1, 2, '#ffffff88'); sR(g, 9, 1, 1, 2, '#ffffff66'); });
   ICON.kahve = cup('#4a2a16', '#b8875a', 1);
   ICON.salep = cup('#f2e6d0', '#b07a42', 1);
   ICON.bira = mk(16, 16, g => { sR(g, 4, 5, 8, 10, '#f0b030'); sR(g, 4, 2, 8, 4, '#ffffff'); sE(g, 5, 3, 2, 1.6, '#ffffff'); sE(g, 10, 2.5, 2, 1.6, '#ffffff'); sR(g, 12, 7, 2, 6, '#d8e8f0'); sR(g, 5, 7, 1, 7, '#ffd870'); for (const [x, y] of [[7, 9], [9, 12], [8, 7]]) sR(g, x, y, 1, 1, '#fff6c0'); });
@@ -45,6 +46,7 @@ const HUNT_PRICE = { w_sw3: 4500, w_bow3: 6000, a_h3: 3800, a_c3: 5400, r_pow: 2
 const HUNT_LOOT = ['jel', 'kanat', 'kabuk', 'kemik', 'kor', 'copper', 'iron', 'gold', 'gem', 'elmas', 'coal'];
 function lifeItems() {
   Object.assign(IT, {
+    bcay: { n: 'Bardak Çay', e: '🫖', food: 8, price: 19, d: 'İnce belli bardakta tavşan kanı çay. +8 enerji.' },
     kahve: { n: 'Türk Kahvesi', e: '☕', food: 15, price: 40, d: '+15 enerji · 2 dakika %25 daha hızlı yürürsün.' },
     bira: { n: 'Bira', e: '🍺', food: 12, price: 60, d: '+12 enerji · Bir süre başın döner, yalpalarsın. Hık!' },
     ayran: { n: 'Ayran', e: '🥛', food: 25, price: 30, d: 'Köpüklü yayık ayranı. +25 enerji.' },
@@ -55,7 +57,7 @@ function lifeItems() {
     iksir: { n: 'Can İksiri', e: '🧪', food: 5, heal: 60, price: 150, d: 'Savaşçı Bahattin\'in iksiri. +60 can.' },
   });
   extendCrops(); lifeItems2(); storyItems(); fishDbItems(); bossItems(); poiItems(); romanceItems();
-  INN_LIST.push('kahve', 'bira', 'ayran', 'salep', 'limonata', 'tost', 'lahmacun');
+  INN_LIST.push('bcay', 'kahve', 'bira', 'ayran', 'salep', 'limonata', 'tost', 'lahmacun');
   for (const [k, w] of Object.entries(WEAPONS)) { if (!IT[k]) continue; if (!IT[k].price && HUNT_PRICE[k]) IT[k].price = HUNT_PRICE[k]; if (!IT[k].sell) IT[k].sell = Math.round((IT[k].price || w.dmg * 120) / 4); }
   for (const k of Object.keys(ARMOR)) if (IT[k] && !IT[k].price && HUNT_PRICE[k]) { IT[k].price = HUNT_PRICE[k]; IT[k].sell = Math.round(HUNT_PRICE[k] / 4); }
 }
