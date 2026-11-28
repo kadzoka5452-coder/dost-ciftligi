@@ -54,7 +54,7 @@ const CAVE_PAL = [
 function initGfx() {
   initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); hiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildAnimals2(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); hiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildInnSprites(); for (const m of Object.values(MAPS)) prepMap(m); }); // yalnızca yazı içeren çizimler yeniden
 }
 
 // ---------- Eşya sprite'ları ----------

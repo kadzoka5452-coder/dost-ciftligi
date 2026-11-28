@@ -263,14 +263,23 @@ function cropIcon(id) {
   });
 }
 function seedIcon(id) { const M = CROP_META[id]; return mk(16, 16, g => { sR(g, 3, 2, 10, 13, '#e8dcb8'); sR(g, 3, 2, 10, 2, '#c8a070'); sE(g, 8, 9, 3.6, 3.6, M.c1); sE(g, 7, 8, 1.2, 1, shade(M.c1, 40)); sE(g, 8, 13.5, 3, .8, M.c2); for (let i = 0; i < 3; i++) sR(g, 5 + i * 3, 4.5, 1, 1, '#8a6a3a'); }); }
+// büyüme çizimleri ilk kez görüldüğünde üretilir (159 ekin × 5 evre açılışı yavaşlatmasın)
+function lazyCrop(id, meta) {
+  Object.defineProperty(SPR.crop, id, { configurable: true, enumerable: true, get() {
+    const tmp = meta && !CROP_META[id]; if (tmp) CROP_META[id] = meta;
+    const v = [0, 1, 2, 3, 4].map(st => mk(32, 48, g => { g.scale(2, 2); drawStage(g, id, st); }, st ? '#1f3d17' : null));
+    if (tmp) delete CROP_META[id];
+    Object.defineProperty(SPR.crop, id, { value: v, writable: true, configurable: true, enumerable: true }); return v;
+  } });
+}
 // ilk ekinler de kendine özgü büyüme evreleriyle (simgeleri aynı kalır)
 const OLD_CROP_LOOK = { carrot: { arch: 'root', c1: '#f0782a', c2: '#4caf50' }, potato: { arch: 'root', c1: '#c8a060', c2: '#5a9a3a' }, straw: { arch: 'berry', c1: '#e8302e', c2: '#3f9a3a' },
   corn: { arch: 'cob', c1: '#f4d03f', c2: '#5aae3e' }, domates: { arch: 'fruit', c1: '#e8402e', c2: '#3d9440' }, karpuz: { arch: 'melon', c1: '#3f9b4a', c2: '#4a9a3a' },
   pumpkin: { arch: 'melon', c1: '#f08a24', c2: '#4a9a3a' }, patlican: { arch: 'long', c1: '#6a3a8a', c2: '#4a8a3a' }, lahana: { arch: 'head', c1: '#9ad070', c2: '#5a9a3a' } };
 function buildCrops() {
-  for (const [id, M] of Object.entries(OLD_CROP_LOOK)) { if (CROP_META[id] || !SPR.crop[id]) continue; CROP_META[id] = M; SPR.crop[id] = [0, 1, 2, 3, 4].map(st => mk(32, 48, g => { g.scale(2, 2); drawStage(g, id, st); }, st ? '#1f3d17' : null)); delete CROP_META[id]; }
+  for (const [id, M] of Object.entries(OLD_CROP_LOOK)) { if (CROP_META[id] || !SPR.crop[id]) continue; lazyCrop(id, M); }
   for (const id of Object.keys(CROP_META)) {
-    SPR.crop[id] = [0, 1, 2, 3, 4].map(st => mk(32, 48, g => { g.scale(2, 2); drawStage(g, id, st); }, st ? '#1f3d17' : null));
+    lazyCrop(id);
     ICON[id] = cropIcon(id); ICON['s_' + id] = seedIcon(id);
   }
 }

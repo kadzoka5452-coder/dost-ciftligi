@@ -24,16 +24,17 @@ function outline(c, col = OUTC) {
   g.putImageData(new ImageData(o, w, h), 0, 0); return c;
 }
 function mk(w, h, fn, ol = OUTC) {
-  const c = cnv(w, h), g = c.getContext('2d');
+  const c = cnv(w, h), g = c.getContext('2d', { willReadFrequently: true });
   fn(g); crisp(c); if (ol) outline(c, ol); if (w === 16 && h === 16) { c._fn = fn; c._ol = ol; } return c;
 }
 // simgeleri 2 kat çözünürlükte yeniden çiz (aynı çizim tarifiyle, daha ince detay)
+// elle çizilenler hemen; geri kalanı oyun açıldıktan sonra parça parça (açılışı yavaşlatmasın)
+function hiOne(k) { const c = ICON[k]; if (!c || !c._fn || c.width !== 16 || c._hi) return false; try { const h = cnv(32, 32), g = h.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); c._fn(g); crisp(h); if (c._ol) outline(h, c._ol); h._hi = 1; ICON[k] = h; if (ICON_URL[k]) ICON_URL[k] = h.toDataURL(); return true; } catch (e) { return false; } }
 function hiIcons() {
-  for (const k of Object.keys(ICON)) {
-    const c = ICON[k]; if (!c || !c._fn || c.width !== 16 || c._hi) continue;
-    try { const h = cnv(32, 32), g = h.getContext('2d'); g.imageSmoothingEnabled = false; g.scale(2, 2); c._fn(g); crisp(h); if (c._ol) outline(h, c._ol); h._hi = 1; ICON[k] = h; } catch (e) { }
-  }
   if (typeof iconOverrides === 'function') iconOverrides();
+  const keys = Object.keys(ICON).filter(k => ICON[k] && ICON[k]._fn && !ICON[k]._hi); let i = 0;
+  const step = () => { const t = performance.now(); while (i < keys.length && performance.now() - t < 12) hiOne(keys[i++]); if (i < keys.length) setTimeout(step, 30); else if (typeof refreshInvUI === 'function') { try { buildHotbar(); refreshInvUI(); } catch (e) { } } };
+  setTimeout(step, 400);
 }
 function mirror(c) { const m = cnv(c.width, c.height), g = m.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(c, 0, 0); return m; }
 // şekil yardımcıları
