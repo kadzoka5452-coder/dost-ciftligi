@@ -1,0 +1,31 @@
+/* =========================================================
+   Bildirimler ve bölge adı 2.0
+   ========================================================= */
+#toasts { top: 16% !important; gap: 7px !important; max-width: min(92vw, 460px) !important; }
+.toastI {
+  position: relative; overflow: hidden; display: flex !important; align-items: center; gap: 10px !important; min-width: 200px; max-width: min(92vw, 460px);
+  padding: 8px 14px 10px 8px !important; border-radius: 14px !important; text-align: left !important;
+  background: linear-gradient(180deg, rgba(74, 46, 28, .96), rgba(44, 27, 16, .96)) !important; border: 2px solid #1a0e06 !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .5), inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 18px rgba(0, 0, 0, .4) !important;
+  font-size: 14px !important; font-weight: 700 !important; line-height: 1.3;
+  transform: translateY(-14px) scale(.94) !important; transition: opacity .25s ease, transform .3s cubic-bezier(.2, 1.4, .4, 1) !important;
+}
+.toastI.show { transform: none !important; } .toastI.hide { transform: translateY(-8px) scale(.96) !important; }
+.tIc { width: 32px; height: 32px; flex: none; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; background: rgba(216, 178, 90, .18); border: 1px solid rgba(216, 178, 90, .55); }
+.toastI .tm { flex: 1; min-width: 0; }
+.toastI .tn { color: #ffe08a !important; background: rgba(0, 0, 0, .35); border-radius: 8px; padding: 0 6px; font-size: 11px !important; }
+.toastI .tn:empty { display: none; }
+.tBar { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: #d8b25a; transform-origin: left; animation: tBarRun linear forwards; opacity: .85; }
+@keyframes tBarRun { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+.toastI.good { box-shadow: inset 0 0 0 1px rgba(120, 220, 100, .55), inset 4px 0 0 #5aa83e, 0 6px 18px rgba(0, 0, 0, .4) !important; }
+.toastI.good .tIc { background: rgba(90, 168, 62, .25); border-color: rgba(120, 220, 100, .6); } .toastI.good .tBar { background: #7ad05a; }
+.toastI.warn { box-shadow: inset 0 0 0 1px rgba(240, 110, 90, .6), inset 4px 0 0 #d0402a, 0 6px 18px rgba(0, 0, 0, .4) !important; }
+.toastI.warn .tIc { background: rgba(208, 64, 42, .25); border-color: rgba(240, 110, 90, .65); } .toastI.warn .tBar { background: #f06a5a; }
+.toastI.info { box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .5), inset 4px 0 0 #d8b25a, 0 6px 18px rgba(0, 0, 0, .4) !important; }
+body.land .toastI { font-size: 12px !important; padding: 6px 12px 8px 6px !important; } body.land .tIc { width: 26px; height: 26px; font-size: 15px; }
+/* ---------- bölge adı ---------- */
+#mapName { top: 11% !important; padding: 8px 26px 9px; font-size: 20px !important; letter-spacing: 2px; color: #ffe08a !important; text-shadow: 0 2px 0 #000 !important;
+  background: linear-gradient(90deg, transparent, rgba(44, 27, 16, .92) 18%, rgba(44, 27, 16, .92) 82%, transparent); border-top: 1px solid rgba(216, 178, 90, .6); border-bottom: 1px solid rgba(216, 178, 90, .6);
+  min-width: 220px; text-align: center; animation: mapIn .5s cubic-bezier(.2, 1.2, .4, 1); }
+#mapName::before, #mapName::after { content: '◆'; color: #d8b25a; font-size: 10px; margin: 0 10px; vertical-align: middle; }
+@keyframes mapIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); letter-spacing: 8px; } to { opacity: 1; transform: translateX(-50%); } }

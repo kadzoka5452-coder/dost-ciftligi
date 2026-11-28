@@ -11,8 +11,11 @@ function toastStack(msg) {
   if (!TOASTS.box) { TOASTS.box = document.createElement('div'); TOASTS.box.id = 'toasts'; document.body.appendChild(TOASTS.box); }
   // aynı mesaj art arda gelirse çoğalt, yenisini açma
   const last = TOASTS.list[TOASTS.list.length - 1];
-  if (last && last.msg === msg && !last.gone) { last.n++; last.el.querySelector('.tn').textContent = '×' + last.n; last.el.classList.remove('bump'); void last.el.offsetWidth; last.el.classList.add('bump'); clearTimeout(last.tm); last.tm = setTimeout(() => toastGone(last), toastDur(msg)); return; }
-  const el = document.createElement('div'); el.className = 'toastI'; el.innerHTML = '<span class="tm"></span><span class="tn"></span>'; el.querySelector('.tm').textContent = msg;
+  if (last && last.msg === msg && !last.gone) { last.n++; last.el.querySelector('.tn').textContent = '×' + last.n; last.el.classList.remove('bump'); const tb = last.el.querySelector('.tBar'); if (tb) { tb.style.animation = 'none'; void tb.offsetWidth; tb.style.animation = ''; } void last.el.offsetWidth; last.el.classList.add('bump'); clearTimeout(last.tm); last.tm = setTimeout(() => toastGone(last), toastDur(msg)); return; }
+  const m0 = msg.match(/^((?:\p{Extended_Pictographic}|\p{Regional_Indicator})(?:️|‍|\p{Extended_Pictographic}|\p{Emoji_Modifier})*)\s*/u), ic = m0 ? m0[1] : 'ℹ️', body = m0 ? msg.slice(m0[0].length) : msg;
+  const kind = /^(⚠️|❌|💸|🙅|⚖️|😵|🚫)/u.test(msg) || /\b(yok|gerekli|Eksik|yetmiyor|olmaz|değil)\b/i.test(msg) ? 'warn' : /(\+\s?[\d.,]+\s?₺|kazandın|tamamlandı|üretildi|yükseltildi|ödendi|aldın|YENİ REKOR)/i.test(msg) ? 'good' : 'info';
+  const el = document.createElement('div'); el.className = 'toastI ' + kind; el.innerHTML = '<span class="tIc"></span><span class="tm"></span><span class="tn"></span><i class="tBar"></i>';
+  el.querySelector('.tIc').textContent = ic; el.querySelector('.tm').textContent = body; el.querySelector('.tBar').style.animationDuration = toastDur(msg) + 'ms';
   TOASTS.box.appendChild(el); const it = { msg, el, n: 1, gone: false }; TOASTS.list.push(it);
   requestAnimationFrame(() => el.classList.add('show'));
   while (TOASTS.list.filter(x => !x.gone).length > 3) toastGone(TOASTS.list.find(x => !x.gone));
