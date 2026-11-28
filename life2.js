@@ -256,6 +256,7 @@ function drawWindowView(g, m, now) {
     if (isNight && (seed % 3 === 0)) { g.fillStyle = Math.floor(now / 900 + seed) % 7 ? '#ffd27a' : '#ffe8a8'; g.fillRect(gx + gw - 8, gy + 11, 2, 2); }
     if (wt === 'rain' || wt === 'storm') { g.fillStyle = 'rgba(200,220,240,.75)'; for (let i = 0; i < 8; i++) { const rx = gx + ((now / 6 + i * 37 + seed * 5) % (gw + 4)) - 2, ry = gy + ((now / 3 + i * 53) % (gh + 4)) - 3; g.fillRect(rx, ry, 1, 3); } }
     if (wt === 'snow') { g.fillStyle = '#ffffff'; for (let i = 0; i < 8; i++) { const fx = gx + ((i * 29 + seed * 3 + Math.sin(now / 700 + i) * 3) % gw), fy = gy + ((now / 40 + i * 47) % gh); g.fillRect(fx, fy, 1, 1); } }
+    if (typeof paraWindow === 'function') paraWindow(g, wx, gx, gy, gw, gh, now);
     if (flash) { g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(gx, gy, gw, gh); }
     g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(gx + 2, gy + 1, 4, 2); g.fillRect(gx + 18, gy + 1, 3, 1);
     g.restore();

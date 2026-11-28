@@ -323,7 +323,6 @@ addEventListener('keydown', e => { const k = e.key.toLowerCase(); konamiI = k ==
 function eggTick() {
   if (!running || !W) return;
   if (Date.now() < rainbowUntil && me.moving && Math.random() < .7) particles.push({ x: me.x * T + (Math.random() - .5) * 6, y: me.y * T - 4, vx: (Math.random() - .5) * 20, vy: -15, l: .6, c: `hsl(${(Date.now() / 5) % 360},90%,60%)`, s: 2 });
-  if (me.map && me.map.startsWith('mine_13') && eggTick.m13 !== W.day) { eggTick.m13 = W.day; setTimeout(() => toast('👻 ...bu katta bir şeyler tuhaf. Bir fısıltı duydun: "Osman..."'), 1200); }
 }
 function chatEgg(text) {
   const t = text.toLowerCase();

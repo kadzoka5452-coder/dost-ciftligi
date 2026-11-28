@@ -65,6 +65,27 @@ const NEW_CROPS = [
   ['biberiye', 'Biberiye', '🌿', 3, 6, 3, 55, 'herb', '#3a6a4a', '#2f5a3a'], ['kismarulu', 'Kış Marulu', '🥬', 3, 5, 0, 50, 'leafy', '#a8d880', '#6aa860'],
   ['karcilegi', 'Kar Çileği', '🍓', 3, 10, 3, 90, 'berry', '#f8e8f0', '#4a8a5a', 1], ['buzcicegi', 'Buz Çiçeği', '❄️', 3, 7, 0, 120, 'flower', '#a8e0ff', '#5a9a8a'],
   ['kisbugdayi', 'Kış Buğdayı', '🌾', 3, 9, 0, 35, 'grain', '#d8c070', '#8aa060'], ['cavdar', 'Çavdar', '🌾', 3, 8, 0, 35, 'grain', '#a8885a', '#8a9a5a'],
+  // ---- yeni eklenenler: her mevsime 10 ekin ----
+  ['kiraz', 'Kiraz', '🍒', 0, 12, 4, 120, 'tree', '#c8102a', '#3f8a3a', 1], ['erik', 'Erik', '🟣', 0, 11, 4, 95, 'tree', '#7a2a7a', '#4a8a3a', 1],
+  ['gelincik', 'Gelincik', '🌺', 0, 5, 0, 55, 'flower', '#e8202a', '#5aa840'], ['hercai', 'Hercai Menekşe', '🌸', 0, 5, 0, 60, 'flower', '#e0c030', '#4a8a3a'],
+  ['kekik', 'Kekik', '🌿', 0, 5, 3, 45, 'herb', '#7a9a6a', '#5a7a4a'], ['hindiba', 'Hindiba', '🥬', 0, 5, 0, 45, 'leafy', '#7ab050', '#4a8a3a'],
+  ['beyazkuskonmaz', 'Beyaz Kuşkonmaz', '🌱', 0, 10, 0, 180, 'stalk', '#f0ead8', '#c8d8a8'], ['iskorcina', 'İskorçina', '🥕', 0, 7, 0, 75, 'root', '#3a2a20', '#5aa840'],
+  ['gobekmarul', 'Göbek Marul', '🥬', 0, 6, 0, 65, 'head', '#b8e080', '#6ab040'], ['yonca', 'Yonca', '☘️', 0, 4, 0, 25, 'grain', '#5aa840', '#3f8a32'],
+  ['kayisi', 'Kayısı', '🍑', 1, 12, 4, 115, 'tree', '#f0a030', '#4a8a3a', 1], ['seftali', 'Şeftali', '🍑', 1, 12, 4, 125, 'tree', '#f08a70', '#4a8a3a', 1],
+  ['bogurtlen', 'Böğürtlen', '🫐', 1, 9, 3, 60, 'berry', '#2a1a3a', '#3f7a3a', 1], ['dut', 'Dut', '🫐', 1, 11, 4, 70, 'tree', '#3a1a2a', '#4a8a3a', 1],
+  ['sakizkabagi', 'Sakız Kabağı', '🥒', 1, 6, 3, 50, 'melonlong', '#c8e0a0', '#5aa840'], ['kantaron', 'Kantaron', '🌼', 1, 7, 0, 80, 'flower', '#f8d020', '#4a8a3a'],
+  ['karanfil', 'Karanfil', '🌸', 1, 7, 0, 85, 'flower', '#e04070', '#5a9a5a'], ['melisa', 'Melisa', '🌿', 1, 5, 3, 50, 'herb', '#8ad060', '#5aa840'],
+  ['kinoa', 'Kinoa', '🌾', 1, 8, 0, 60, 'grain', '#e8b070', '#8aa050'], ['tarhun', 'Tarhun', '🌿', 1, 6, 3, 55, 'herb', '#4a8a4a', '#3a7a3a'],
+  ['zeytin', 'Zeytin', '🫒', 2, 13, 4, 90, 'tree', '#4a5a2a', '#6a8a5a', 1], ['ceviz', 'Ceviz', '🌰', 2, 13, 5, 140, 'tree', '#8a6a3a', '#4a8a3a', 1],
+  ['findik', 'Fındık', '🌰', 2, 12, 4, 110, 'tree', '#a8703c', '#4a8a3a', 1], ['kestane', 'Kestane', '🌰', 2, 13, 5, 130, 'tree', '#6a3a1a', '#4a7a3a', 1],
+  ['hurma', 'Trabzon Hurması', '🟠', 2, 12, 4, 120, 'tree', '#f07a20', '#4a7a3a', 1], ['sumak', 'Sumak', '🔴', 2, 10, 3, 85, 'berry', '#9a1a2a', '#6a7a3a', 1],
+  ['cerezkabak', 'Çerezlik Kabak', '🎃', 2, 11, 0, 170, 'melon', '#e8c050', '#4a8a3a'], ['zerdecal', 'Zerdeçal', '🫚', 2, 10, 0, 140, 'root', '#e8a020', '#5a9a3a'],
+  ['istiridye', 'İstiridye Mantarı', '🍄', 2, 6, 0, 90, 'head', '#d8d0c0', '#8a8070'], ['yesilmercimek', 'Yeşil Mercimek', '🫘', 2, 8, 0, 55, 'vine', '#7a9a4a', '#5a8a3a'],
+  ['kumkat', 'Kamkat', '🍊', 3, 12, 4, 120, 'tree', '#f8a020', '#2f6a3a', 1], ['misketlimon', 'Misket Limonu', '🍋', 3, 12, 4, 110, 'tree', '#8ad040', '#2f6a3a', 1],
+  ['cuhacicegi', 'Çuha Çiçeği', '🌼', 3, 7, 0, 95, 'flower', '#f8e080', '#4a8a4a'], ['siklamen', 'Siklamen', '🌸', 3, 8, 0, 120, 'flower', '#e0408a', '#2f6a3a'],
+  ['morhavuc', 'Mor Havuç', '🥕', 3, 8, 0, 85, 'root', '#6a2a7a', '#5a9a5a'], ['sekerpancari', 'Şeker Pancarı', '⚪', 3, 9, 0, 70, 'root', '#f0e8d8', '#5a9a5a'],
+  ['kisnanesi', 'Kış Nanesi', '🌿', 3, 5, 3, 50, 'herb', '#4ab080', '#3a8a60'], ['kirmizipazi', 'Kırmızı Pazı', '🥬', 3, 6, 0, 65, 'leafy', '#3f7a3a', '#d0304a'],
+  ['bergamot', 'Bergamot', '🍋', 3, 13, 4, 150, 'tree', '#c8d040', '#2f6a3a', 1], ['kissogani', 'Kış Soğanı', '🧅', 3, 8, 0, 55, 'bulb', '#e8d8b8', '#6a9a6a'],
 ];
 const CROP_META = {};
 function extendCrops() {

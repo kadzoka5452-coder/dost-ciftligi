@@ -40,8 +40,8 @@ Object.assign(SCENES, {
   c5: [{ bg: 'ritual', lines: [N('', 'Sandıktaki notları takip ederek dolunay gecesi Yaşlı Orman\'a gittin.'), N('', 'Ağaçların arasında, ateşin etrafında kukuletalı figürler daire olmuş ilahi okuyordu.'), N('Kukuletalı Ses', '"Mühür çatlıyor kardeşler. İhtiyar artık yolumuzda değil. Dolunayda kapı açılacak."'), N('📜 Günlük · Sayfa 3', PAGES[2].t), N('', 'Bir dal kırıldı. Bütün başlar sana döndü. Koştun... arkandan gülüşmeler yükseldi.')] }],
   c6: [{ bg: 'room', who: 'hasan', lines: [N('Muhtar Hasan', 'Anlattıklarını duyunca... Sana bir şey itiraf etmeliyim evlat.'), N('Muhtar Hasan', 'Gençken ben de Halka\'ya gittim. Bir kez. Sonra korkup kaçtım. Osman beni o gün kurtardı.'), N('Muhtar Hasan', 'Liderleri Kerem. Şehirden gelen "iş adamı" sanılan adam. Dedesi Halka\'nın kurucusuydu.'), N('Muhtar Hasan', 'Köylüler artık seninle. Mühür madenin dibinde. Lütfen... deden için bitir bunu.')] }],
   fin: [
-    { bg: 'gate', lines: [N('', 'Madenin en dibinde, mor bir ışıkla nabız gibi atan çatlak bir mühür taşı buldun.'), N('', 'Etrafında kara dumandan yapılmış şekiller dönüyor, kızıl gözler seni izliyordu.'), N('Kerem', 'Geç kaldın çiftçi. İhtiyar da tam burada durmaya çalışmıştı. Sonunu biliyorsun.'), N('Kerem', 'Kapı açılınca cinler bize hizmet edecek. Bu köy, bu toprak... hepsi Halka\'nın olacak!')] },
-    { bg: 'gate2', lines: [N('', 'Dedenin sandığından çıkan muskayı mühre bastırdın. Taş beyaz bir ışıkla parladı.'), N('', 'Cinler çığlıklarla taşın içine çekildi. Kerem\'in gölgesi de onlarla birlikte karanlığa karıştı.'), N('', 'Sessizlik. Sadece damlayan su sesi... ve uzaktan, çok tanıdık bir ses: "Aferin torunum."')] },
+    { bg: 'gate', lines: [N('', 'Madenin en dibinde, mor bir ışıkla nabız gibi atan çatlak bir mühür taşı buldun.'), N('', 'Taşın çatlaklarından soğuk bir rüzgâr esiyor, mumlar kendi kendine sönüyordu.'), N('Kerem', 'Geç kaldın çiftçi. İhtiyar da tam burada durmaya çalışmıştı. Sonunu biliyorsun.'), N('Kerem', 'Kapı açılınca cinler bize hizmet edecek. Bu köy, bu toprak... hepsi Halka\'nın olacak!')] },
+    { bg: 'gate2', lines: [N('', 'Dedenin sandığından çıkan muskayı mühre bastırdın. Taş beyaz bir ışıkla parladı.'), N('', 'Mağarayı dolduran uğultu bir anda kesildi. Kerem çığlık atarak karanlığa doğru kaçtı.'), N('', 'Sessizlik. Sadece damlayan su sesi... ve uzaktan, çok tanıdık bir ses: "Aferin torunum."')] },
     { bg: 'letter', lines: [N('✉️ Dede Osman', 'Bu satırları ancak mühür yeniden kapandığında okuyabilirsin; öyle yazdım.'), N('✉️ Dede Osman', 'Beni korkuyla değil, bu toprakla hatırla. Köyün artık güvende. Gerçek hazine, sahip çıktığın insanlardır.'), N('✉️ Dede Osman', 'Ben hep seninleyim; her filizde, her hasatta. — Deden Osman')] },
     { bg: 'farm', lines: [N('', 'Sabah olduğunda köyün üstündeki ağırlık kalkmıştı. Kuşlar yıllardır ilk kez kuyunun başında ötüyordu.'), N('', 'Sandıkta 3 şişe Pınar Suyu duruyordu. 💧'), N('🌻', 'SON... ama çiftlik hayatı devam ediyor! Oynadığın için teşekkürler. — KadirGameStudio')] },
   ],
@@ -83,7 +83,7 @@ drawScene = function (g, sc, t, now) {
       for (let i = 0; i < 6; i++) spr(PSPR.pine && PSPR.pine[i % PSPR.pine.length], i * 60 - 10, 124, 1.6);
       spr(PSPR.well, 160, 150, 2.2); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, x = 160 + Math.cos(a) * 40, y = 152 + Math.sin(a) * 8; g.fillStyle = '#141418'; g.fillRect(x - 1.5, y - 6, 3, 6); g.fillStyle = '#ffb84a'; g.globalAlpha = .6 + .4 * Math.sin(now / 120 + i); g.fillRect(x - 1, y - 9, 2, 3); g.globalAlpha = 1; }
       g.fillStyle = `rgba(160,40,255,${.15 + .1 * Math.sin(now / 300)})`; g.beginPath(); g.ellipse(160, 118, 30, 8, 0, 0, 7); g.fill();
-      if (Math.floor(now / 1800) % 3 === 0) jinn(60 + Math.sin(now / 900) * 10, 150, .8, 1); ch(me2, 220, 104, 1, 0); return;
+      ch(me2, 220, 104, 1, 0); return;
     }
     case 'ritual': {
       sky('#05060c', '#141024'); stars(25); g.fillStyle = '#d8d8c0'; g.beginPath(); g.arc(160, 26, 14, 0, 7); g.fill(); g.fillStyle = '#0e160e'; g.fillRect(0, 120, W2, 60);
@@ -101,7 +101,7 @@ drawScene = function (g, sc, t, now) {
       const pul = .5 + .5 * Math.sin(now / 250), col = won ? `rgba(255,255,230,${.4 + .4 * pul})` : `rgba(170,40,255,${.35 + .35 * pul})`;
       const gr = g.createRadialGradient(160, 110, 0, 160, 110, 140); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, W2, H);
       g.fillStyle = '#5a5060'; g.beginPath(); g.moveTo(140, 140); g.lineTo(145, 84); g.lineTo(175, 84); g.lineTo(180, 140); g.fill(); g.strokeStyle = won ? '#fffbe0' : '#c060ff'; g.lineWidth = 2.5; g.beginPath(); g.arc(160, 110, 11, 0, 7); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(160, 110, 6, 0, 7); g.stroke(); g.fillStyle = won ? '#fffbe0' : '#c060ff'; g.beginPath(); g.arc(160, 110, 2, 0, 7); g.fill(); for (let i = 0; i < 6; i++) { const an = i / 6 * Math.PI * 2; g.fillRect(160 + Math.cos(an) * 15 - 1, 110 + Math.sin(an) * 15 - 1, 2, 2); }
-      if (!won) { g.strokeStyle = '#1a1020'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(150, 88); g.lineTo(162, 112); g.lineTo(156, 136); g.stroke(); for (let i = 0; i < 5; i++) jinn(60 + i * 50 + Math.sin(now / 700 + i) * 8, 150, .9, i); robe(240, 146, 1.1); }
+      if (!won) { g.strokeStyle = '#1a1020'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(150, 88); g.lineTo(162, 112); g.lineTo(156, 136); g.stroke(); robe(240, 146, 1.1); }
       else for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(255,255,220,${.5 * Math.abs(Math.sin(now / 200 + i))})`; g.fillRect(140 + (i * 37) % 40, 60 + ((now / 20 + i * 23) % 70), 1, 3); }
       ch(me2, 96, 98, 2, 0); return;
     }
@@ -130,11 +130,17 @@ function clueTick() {
   const hr = Math.floor(W.time / 60); if (hr === clueTick.h) return; clueTick.h = hr;
   for (const map of ['farm', 'town', 'forest', 'deepforest']) { const o = W.objs[map] || {}; for (const [k, v] of Object.entries(o)) if (v.k === 'clue' && W.day > v.d) delete o[k]; }
   const night = W.time >= 1140 || W.time < 300; if (!night) return;
+  if (paraMonth() >= 2 && Math.random() < .12 + paraMonth() * .05) moveScarecrow();
   const active = ['farm', 'town', 'forest', 'deepforest'].reduce((a, m) => a + Object.values(W.objs[m] || {}).filter(v => v.k === 'clue').length, 0);
   if (active >= 2 + paraMonth()) return;
   if (Math.random() > .18 + paraLevel() * .08) return;
   const map = pick(['farm', 'farm', 'town', 'forest', 'forest', 'deepforest']), m = MAPS[map]; if (!m) return; const objs = W.objs[map] || (W.objs[map] = {});
   for (let i = 0; i < 60; i++) { const x = ri(3, m.w - 4), y = ri(4, m.h - 4), t = tget(m, x, y); if ((t === TT.G || t === TT.D) && !mapSolid(m, x, y) && !objs[K(x, y)] && !m.warps[K(x, y)] && !m.acts[K(x, y)] && !(map === 'farm' && W.soil[K(x, y)]) && !occupied(m, x, y, 0)) { objs[K(x, y)] = { k: 'clue', v: pick(Object.keys(CLUES)), d: W.day + 1 }; dirty = true; break; } }
+}
+function moveScarecrow() {
+  const m = MAPS.farm, objs = W.objs.farm || {}, sc = Object.keys(objs).filter(k => objs[k].k === 'p_scarecrow'); if (!sc.length) return;
+  const k = pick(sc), [x0, y0] = k.split(',').map(Number);
+  for (let i = 0; i < 30; i++) { const x = x0 + ri(-4, 4), y = y0 + ri(-4, 4), nk = K(x, y), t = tget(m, x, y); if ((t === TT.G || t === TT.D) && !mapSolid(m, x, y) && !objs[nk] && !W.soil[nk] && !m.warps[nk] && !m.acts[nk] && !occupied(m, x, y, 0) && !plotSolid(x, y)) { objs[nk] = objs[k]; delete objs[k]; dirty = true; return; } }
 }
 function clueAction(pid, a, r, objs, key) { const o = objs[key]; if (!o || o.k !== 'clue') return; delete objs[key]; W.clues = (W.clues || 0) + 1; r.msg = (CLUES[o.v] || CLUES.mum)[0] + `  (🔍 ${W.clues} iz)`; r.ok = true; dirty = true; }
 function drawClue(g, o, X, Y, now) {
@@ -150,30 +156,30 @@ function drawClue(g, o, X, Y, now) {
   if (Math.floor(now / 500 + X) % 4 === 0) { g.fillStyle = '#e8d0ff'; g.fillRect(X + 12, Y + 4, 1, 1); }
 }
 
-// ---------------- istemci: paranormal olaylar (ay geçtikçe sıklaşır) ----------------
-const PARA = { figs: [], next: 0, flick: 0 };
+// ---------------- istemci: paranormal olaylar (3. aydan itibaren, ay geçtikçe sıklaşır) ----------------
+const PARA = { figs: [], next: 0, flick: 0, win: null };
 let SHADOW_SPR = null;
-function shadowSpr() { if (SHADOW_SPR) return SHADOW_SPR; const s = charSpr(CULT_LOOK, 0, 0), c = cnv(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#06040a'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; g.fillStyle = '#ff3a2a'; g.fillRect(12, 17, 2, 2); g.fillRect(18, 17, 2, 2); return SHADOW_SPR = c; }
-const WHISPERS = ['...osman... osman...', 'Rüzgârda biri adını fısıldadı.', 'Ensende soğuk bir nefes hissettin.', '...halka... tamamlanacak...', 'Uzaktan, ormandan ilahi sesleri geliyor.', 'Biri seni izliyor gibi...', '...kapı... açılıyor...', 'Hayvanlar bir anda sustu.'];
+function shadowSpr() { if (SHADOW_SPR) return SHADOW_SPR; const s = charSpr(CULT_LOOK, 0, 0), c = cnv(s.width, s.height), g = c.getContext('2d'); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#06040a'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; return SHADOW_SPR = c; }
+const paraOn = () => W && paraMonth() >= 2;
 function paraTick(dt) {
-  if (!W || !running || storyPlaying || !MAPS[me.map]) return;
-  const m = MAPS[me.map], night = W.time >= 1140 || W.time < 330, lv = paraLevel(); if (!night) { PARA.figs.length = 0; return; }
-  const now = performance.now(); PARA.figs = PARA.figs.filter(f => now - f.t0 < f.life && f.map === me.map);
-  if (now < PARA.next) return;
-  PARA.next = now + (16000 + Math.random() * 20000) / (1 + lv * .7);
+  if (!W || !running || storyPlaying || !MAPS[me.map] || !paraOn()) return;
+  const m = MAPS[me.map], night = W.time >= 1140 || W.time < 330; if (!night) return;
+  const now = performance.now(); if (now < PARA.next) return;
+  const lv = paraMonth() - 1; PARA.next = now + (40000 + Math.random() * 50000) / (1 + lv * .5);
+  if (!m.indoor) return;
   const r = Math.random();
-  if (!m.indoor && r < .45) { const a = Math.random() * Math.PI * 2, d = 5 + Math.random() * 3, x = me.x + Math.cos(a) * d, y = me.y + Math.sin(a) * d; if (x > 1 && y > 2 && x < m.w - 1 && y < m.h - 1) PARA.figs.push({ map: me.map, x, y, t0: now, life: 2200 + Math.random() * 1800, k: 'shadow' }); }
-  else if (!m.indoor && r < .7 && (me.map === 'forest' || me.map === 'deepforest' || me.map === 'farm')) { for (let i = 0; i < 1 + Math.floor(lv / 2); i++) PARA.figs.push({ map: me.map, x: me.x + (Math.random() - .5) * 14, y: me.y + (Math.random() - .5) * 10, t0: now + i * 300, life: 3000, k: 'eyes' }); }
-  else if (m.indoor && m.house && r < .8) { sfx('door', .5); toast('🚪 Kapı çalındı... Açtığında kimse yoktu.'); }
-  else { sfx('hurt', .15); toast('🌫️ ' + pick(WHISPERS)); if (lv >= 2) PARA.flick = now; }
+  // camın önünden biri geçer
+  if (m.wins && m.wins.length && r < .55) { PARA.win = { wx: pick(m.wins), t0: now, dir: Math.random() < .5 ? 1 : -1 }; if (Math.random() < .5) setTimeout(() => sfx('step_grass', .25), 300); }
+  else if (m.house && r < .8) { sfx('door', .45); setTimeout(() => sfx('door', .35), 650); }
+  else PARA.flick = now;
 }
-function paraEnts(m, g, ents, now) {
-  for (const f of PARA.figs) {
-    if (f.map !== m.id || now < f.t0) continue; const age = now - f.t0, a = Math.min(1, age / 500, (f.life - age) / 600), X = Math.round(f.x * T), Y = Math.round(f.y * T);
-    if (f.k === 'shadow') { if (Math.hypot(me.x - f.x, me.y - f.y) < 2.6) f.life = Math.min(f.life, age + 250); ents.push({ y: f.y, f: () => { g.globalAlpha = Math.max(0, a) * .85; g.drawImage(shadowSpr(), X - 8, Y - 21, 16, 24); g.globalAlpha = 1; } }); }
-    else ents.push({ y: 999, f: () => { if (Math.floor(age / 700) % 5 === 4) return; g.globalAlpha = Math.max(0, a); g.fillStyle = '#ff3a2a'; g.fillRect(X - 2, Y, 1.5, 1.2); g.fillRect(X + 1.5, Y, 1.5, 1.2); g.globalAlpha = 1; } });
-  }
+// pencere çerçevesinin içine çizilir (life2 drawWindowView içinden)
+function paraWindow(g, wx, gx, gy, gw, gh, now) {
+  const w = PARA.win; if (!w || w.wx !== wx) return; const q = (now - w.t0) / 1800; if (q > 1) { PARA.win = null; return; }
+  const x = w.dir > 0 ? gx - 8 + q * (gw + 16) : gx + gw + 8 - q * (gw + 16), y = gy + 3 + Math.sin(q * 20) * .4;
+  g.fillStyle = '#05040a'; g.beginPath(); g.arc(x, y + 3, 3, 0, 7); g.fill(); g.fillRect(x - 5, y + 6, 10, gh);
 }
+function paraEnts() { }
 // ışık titremesi (ekran kararması)
 function paraFlicker() { let d = $('paraFlick'); if (!d) { d = document.createElement('div'); d.id = 'paraFlick'; d.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:6;opacity:0;transition:opacity .06s'; document.body.appendChild(d); } const t = performance.now() - PARA.flick; d.style.opacity = t < 700 ? (Math.floor(t / 90) % 2 ? .75 : .1) : 0; }
 setInterval(() => { try { paraFlicker(); clueTick(); } catch (e) { } }, 60);

@@ -161,7 +161,7 @@ function buildAnimals2() {
   // eski 1x kümeler (başlık ekranı, simgeler) yeni çizimden küçültülerek
   const half = c => { const o = cnv(Math.ceil(c.width / 2), Math.ceil(c.height / 2)), x = o.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(c, 0, 0, o.width, o.height); return o; };
   for (const [k, set] of Object.entries(AN2)) {
-    SPR[k] = [half(set.walk[0]), half(set.walk[2])]; SPR[k + 'R'] = SPR[k].map(mirror);
+    SPR[k] = [half(set.walk[1]), half(set.walk[3])]; SPR[k + 'R'] = SPR[k].map(mirror);
     ICON[k] = mk(16, 16, g => { const s = set.idle[0], sc = Math.min(15 / s.width, 15 / s.height); g.imageSmoothingEnabled = false; g.drawImage(s, Math.round(8 - s.width * sc / 2), Math.round(16 - s.height * sc), Math.round(s.width * sc), Math.round(s.height * sc)); }, null);
   }
 }
