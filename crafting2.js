@@ -92,7 +92,7 @@ function renderCraft2() {
   const rc = RECIPES.find(r => r.id === CR2.sel), it = IT[rc.id], mx = crMax(rc); CR2.qty = Math.max(1, Math.min(CR2.qty, Math.max(1, mx)));
   const tabs = [['all', '✨ Tümü'], ...Object.entries(CR_CAT).map(([k, v]) => [k, v.n])].map(([k, t]) => `<button data-cat="${k}" class="${CR2.cat === k ? 'on' : ''}">${t}</button>`).join('');
   const tiles = list.map(r => { const m = crMax(r); return `<button class="crTile ${r.id === CR2.sel ? 'sel' : ''} ${m ? 'ok' : 'no'}" data-r="${r.id}"><img src="${ICON_URL[r.id]}" alt=""><span>${IT[r.id].n}</span>${m ? `<i>${m}</i>` : ''}</button>`; }).join('') || '<div class="crEmpty">Bu sekmede yapabileceğin bir şey yok.</div>';
-  const need = Object.entries(rc.need).map(([id, n]) => { const have = invCount(id), tot = n * CR2.qty, ok = have >= tot; return `<div class="crNeed ${ok ? 'ok' : 'no'}"><img src="${ICON_URL[id]}" alt=""><span>${IT[id] ? IT[id].n : id}</span><div class="crBar"><i style="width:${Math.min(100, have / tot * 100)}%"></i></div><b>${have}/${tot}</b></div>`; }).join('');
+  const need = Object.entries(rc.need).map(([id, n]) => { const have = invCount(id), tot = n * CR2.qty, ok = have >= tot; return `<div class="crNeed ${ok ? 'ok' : 'no'}"><img src="${ICON_URL[id]}" alt=""><span>${IT[id] ? IT[id].n : id}${id.endsWith('_kulce') ? '<em class="crSm">🔥 fırında dökülür</em>' : ''}</span><div class="crBar"><i style="width:${Math.min(100, have / tot * 100)}%"></i></div><b>${have}/${tot}</b></div>`; }).join('');
   P.innerHTML = `<div class="cr2">
     <div class="crLeft"><div class="crCats">${tabs}</div>
       <label class="crOnly"><input type="checkbox" id="crOnly" ${CR2.only ? 'checked' : ''}> Sadece yapabildiklerim</label>
