@@ -25,16 +25,17 @@ setInterval(() => { try { if (W && running && role === 'host' && !W.quota && W.d
 // ---------------- banka taksiti (kota) ----------------
 const QUOTA_DAYS = 3, qDays = Q => Q.n === 0 && !Q.fails ? 6 : QUOTA_DAYS; // ilk taksit 6 gün, sonrakiler 3 gün
 const quotaTarget = n => TL(250 + 220 * n + 45 * n * n);
-function quotaInit() { if (!W.quota) { W.quota = { n: 0, start: W.day, target: quotaTarget(0), earned: 0, fails: 0 }; dirty = true; const txt = '🏦 Banka: Dede Osman çiftliği ipotek ettirmiş. İlk taksit için 6 günün var, sonra her 3 günde bir taksit. Ödenmezse icra gelir!'; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } }
+function quotaInit() { if (!W.quota) { W.quota = { n: 0, start: W.day, target: quotaTarget(0), earned: 0, fails: 0 }; dirty = true; const txt = '🏦 Banka: Dede Osman çiftliği ipotek ettirmiş. İlk taksit için 6 günün var, sonra her 3 günde bir taksit. Vade sabahı taksit kasandan kesilir; para yetmezse icra gelir!'; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } }
 function quotaEarn(v) { if (W && W.quota && v > 0) { W.quota.earned += Math.round(v); dirty = true; } }
 // host: yeni günde (gün sayacı arttıktan sonra) kontrol
 function quotaCheck() {
   if (role !== 'host' || !W) return; quotaInit(); const Q = W.quota;
-  if (W.day < Q.start + qDays(Q)) { const left = Q.start + qDays(Q) - W.day; if (left === 1 && Q.earned < Q.target) { const txt = `⚠️ Banka: Taksit için son gün! ${fmtTL(Q.earned)} / ${fmtTL(Q.target)}. Yarın sabah icra kapıda olabilir.`; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } return; }
-  let txt;
-  W.qres = { day: W.day, res: Q.earned >= Q.target ? 'ok' : 'fail', target: Q.target, earned: Q.earned };
-  if (Q.earned >= Q.target) { txt = `✅ Banka: ${fmtTL(Q.target)} taksit ödendi. Sonraki taksit daha yüksek: ${fmtTL(quotaTarget(Q.n + 1))}.`; W.quota = { n: Q.n + 1, start: W.day, target: quotaTarget(Q.n + 1), earned: Math.max(0, Q.earned - Q.target), fails: Q.fails }; }
-  else { const seized = icraSeize(); W.qres.seized = seized; txt = `⚖️ İCRA! Taksit ödenmedi (${fmtTL(Q.earned)} / ${fmtTL(Q.target)}). Memurlar ${seized} haczetti.`; W.quota = { n: Q.n, start: W.day, target: quotaTarget(Q.n), earned: 0, fails: Q.fails + 1 }; W.story = W.story || { ch: 0, ev: [] }; W.story.ev.push('icra:' + W.day); }
+  if (W.day < Q.start + qDays(Q)) { const left = Q.start + qDays(Q) - W.day; if (left === 1 && (W.money || 0) < Q.target) { const txt = `⚠️ Banka: Taksit için son gün! Kasanda ${fmtTL(W.money)} var, taksit ${fmtTL(Q.target)}. Yarın sabah ödeme kasandan alınacak; yetmezse icra gelir.`; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } return; }
+  let txt; const cash = W.money || 0;
+  W.qres = { day: W.day, res: cash >= Q.target ? 'ok' : 'fail', target: Q.target, earned: cash };
+  // taksit kasadaki paradan ödenir
+  if (cash >= Q.target) { W.money = cash - Q.target; W.qres.after = W.money; txt = `✅ Banka: ${fmtTL(Q.target)} taksit kasandan tahsil edildi. Kalan: ${fmtTL(W.money)}. Sonraki taksit: ${fmtTL(quotaTarget(Q.n + 1))}.`; W.quota = { n: Q.n + 1, start: W.day, target: quotaTarget(Q.n + 1), earned: 0, fails: Q.fails }; }
+  else { const seized = icraSeize(); W.qres.seized = seized; txt = `⚖️ İCRA! Kasadaki para taksiti karşılamadı (${fmtTL(cash)} / ${fmtTL(Q.target)}). Memurlar ${seized} haczetti.`; W.quota = { n: Q.n, start: W.day, target: quotaTarget(Q.n), earned: 0, fails: Q.fails + 1 }; W.story = W.story || { ch: 0, ev: [] }; W.story.ev.push('icra:' + W.day); }
   showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); dirty = true;
 }
 // haciz: kasadaki paranın tamamı, sandıklardaki eşyaların yarısı ve bir çiftlik hayvanı
@@ -70,12 +71,12 @@ festShop = function (f) { const r = _festShopE(f); return Array.isArray(r) ? r.m
 function quotaNightCard(box, d, next) {
   const Q = d.quota; if (!Q) return next();
   const R = d.qres && d.qres.day === d.day ? d.qres : null, left = Math.max(0, Q.start + qDays(Q) - d.day);
-  const shown = R ? R.earned : Q.earned, target = R ? R.target : Q.target, pct = Math.min(100, Math.round(shown / target * 100));
+  const shown = R ? R.earned : (W.money || 0), target = R ? R.target : Q.target, pct = Math.min(100, Math.round(shown / target * 100));
   box.className = 'card center dayCard quotaCard';
-  box.innerHTML = `<h2>🏦 Banka Taksiti</h2><div class="qrow"><span>Bu dönem kazandığın</span><b id="qSum">0 ₺</b></div><div class="qrow"><span>Taksit tutarı</span><b>${fmtTL(target)}</b></div>
+  box.innerHTML = `<h2>🏦 Banka Taksiti</h2><div class="qrow"><span>Kasandaki para</span><b id="qSum">0 ₺</b></div><div class="qrow"><span>Taksit tutarı</span><b>${fmtTL(target)}</b></div>
     <div class="qbar big"><i id="qFill" style="width:0%;background:${R ? (R.res === 'ok' ? '#6ab04c' : '#d0402a') : pct >= 100 ? '#6ab04c' : left <= 1 ? '#e05a3a' : '#e0a83a'}"></i></div>
-    ${R ? (R.res === 'ok' ? `<p class="qok">✅ Taksit ödendi! Sıradaki taksit: <b>${fmtTL(Q.target)}</b> · ${qDays(Q)} gün</p>` : `<p class="warn">⚖️ Taksit ödenmedi! İcra memurları ${R.seized || 'malına'} haczetti.<br>Yeni süre: ${qDays(Q)} gün · ${fmtTL(Q.target)}</p>`)
-        : `<p class="qleft">${left <= 1 ? '⚠️ <b>Son gün!</b> Yarın akşama kadar ödenmezse icra gelir.' : `⏳ Kalan gün: <b>${left}</b>`}${pct < 100 ? ` · Eksik: <b>${fmtTL(target - shown)}</b>` : ' · ✅ Bu dönemin taksiti tamam!'}</p>`}
+    ${R ? (R.res === 'ok' ? `<p class="qok">✅ Taksit kasandan ödendi: <b>−${fmtTL(R.target)}</b> · Kalan: <b>${fmtTL(R.after)}</b><br>Sıradaki taksit: <b>${fmtTL(Q.target)}</b> · ${qDays(Q)} gün</p>` : `<p class="warn">⚖️ Taksit ödenmedi! İcra memurları ${R.seized || 'malına'} haczetti.<br>Yeni süre: ${qDays(Q)} gün · ${fmtTL(Q.target)}</p>`)
+        : `<p class="qleft">${left <= 1 ? '⚠️ <b>Son gün!</b> Yarın sabah taksit kasandan alınacak; para yetmezse icra gelir.' : `⏳ Kalan gün: <b>${left}</b>`}${pct < 100 ? ` · Eksik: <b>${fmtTL(target - shown)}</b>` : ' · ✅ Kasandaki para taksite yetiyor (vade günü kesilecek)'}</p>`}
     <button class="big" id="qNext">Devam ▶</button>`;
   const t0 = performance.now(), run = () => { const q = Math.min(1, (performance.now() - t0) / 1000), el = $('qSum'), f = $('qFill'); if (!el) return; el.textContent = fmtTL(shown * q); f.style.width = (pct * q) + '%'; if (q < 1) requestAnimationFrame(run); };
   requestAnimationFrame(run);
