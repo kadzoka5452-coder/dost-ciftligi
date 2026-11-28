@@ -3,7 +3,7 @@
    Başlangıç ekranı (animasyonlu), ayarlar ve yapımcı
    ========================================================= */
 const SET_KEY = 'dc_set_v1';
-const SETTINGS = { zoom: 0, ui: 'n', minimap: true, names: true, weather: true, vibe: true, auto: false };
+const SETTINGS = { gq: 2, zoom: 0, ui: 'n', minimap: true, names: true, weather: true, vibe: true, auto: false };
 try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem(SET_KEY)) || {}); } catch (e) { }
 function saveSettings() { localStorage.setItem(SET_KEY, JSON.stringify(SETTINGS)); }
 function applySettings() {
@@ -44,6 +44,9 @@ function openSettings() {
   const ui = document.createElement('div'); ui.className = 'seg';
   for (const [v, t] of [['s', 'Küçük'], ['n', 'Normal'], ['l', 'Büyük']]) { const b = document.createElement('button'); b.textContent = t; b.className = SETTINGS.ui === v ? 'on' : ''; b.onclick = () => { SETTINGS.ui = v; saveSettings(); applySettings(); openSettings(); }; ui.appendChild(b); }
   row('Arayüz boyutu', ui, 'Tuşlar ve çubuklar');
+  const gq = document.createElement('div'); gq.className = 'seg';
+  for (const [v, tx] of [[1, 'Hızlı'], [2, 'Dengeli'], [3, 'Yüksek']]) { const b = document.createElement('button'); b.textContent = tx; b.className = (SETTINGS.gq || 2) === v ? 'on' : ''; b.onclick = () => { SETTINGS.gq = v; saveSettings(); resize(); openSettings(); }; gq.appendChild(b); }
+  row('⚡ Grafik kalitesi', gq, 'Oyun takılıyorsa Hızlı seç (FPS artar)');
   row('🗺️ Mini harita', tog('minimap'));
   row('🏷️ İsimleri göster', tog('names'), 'Karakterlerin üstündeki isimler');
   row('🌧️ Hava efektleri', tog('weather'), 'Yağmur, kar, yaprak efektleri');

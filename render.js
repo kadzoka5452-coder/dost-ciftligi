@@ -9,13 +9,15 @@ const fade = { a: 0, dir: 0, cb: null };
 function startFade(cb) { if (fade.dir) return; fade.dir = 1; fade.cb = cb; }
 
 function resize() {
-  const dpr = Math.min(3, devicePixelRatio || 1);
+  // grafik kalitesi: q=3 yüksek, 2 dengeli (varsayılan), 1 hızlı. Piksel sanatı CSS ile keskin büyütülür.
+  const dpr = Math.min(SETTINGS.gq || 2, devicePixelRatio || 1);
   cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
   cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
   Z = Math.max(1, Math.round(Math.min(cv.width, cv.height) / (T * 11)) + (SETTINGS.zoom || 0));
 }
 addEventListener('resize', resize);
-const lightCv = cnv(4, 4);
+const lightCv = cnv(4, 4), LQ = 4; // ışık haritası 1/4 çözünürlükte
+const KXY_C = new Map(); function KXY(k) { let v = KXY_C.get(k); if (!v) { v = k.split(',').map(Number); if (KXY_C.size > 60000) KXY_C.clear(); KXY_C.set(k, v); } return v; }
 // ---------- Mevsimler ----------
 let SEASPR = null, seasonDone = -1;
 function seasonRecolor(src, sz, mode) {
@@ -462,7 +464,7 @@ function diffWorld(m, objs) {
   const cur = {}; for (const [k, o] of Object.entries(objs)) cur[k] = o.k;
   const prev = diffMap === m.id ? prevObjs[m.id] : null, now = performance.now();
   if (prev) for (const [k, kind] of Object.entries(prev)) {
-    const c = cur[k]; if (c === kind) continue; const [x, y] = k.split(',').map(Number);
+    const c = cur[k]; if (c === kind) continue; const [x, y] = KXY(k);
     if (kind === 'tree' && c === 'stump') {
       const TL2 = SEASPR ? SEASPR.trees : SPR.trees; FX.push({ k: 'treefall', x, y, spr: TL2[(x * 7 + y * 13) % TL2.length], dir: me.x < x + .5 ? 1 : -1, t0: now });
       sfx('treefall', 1, x + .5, y + .5);
@@ -471,7 +473,7 @@ function diffWorld(m, objs) {
       sfx('rockbreak', 1, x + .5, y + .5); shake(2.2);
     } else if (!c && (kind === 'stump' || kind === 'twig')) { for (let i = 0; i < 10; i++) particles.push({ x: x * T + 8, y: y * T + 10, vx: (Math.random() - .5) * 90, vy: -40 - Math.random() * 50, l: .5, c: i % 2 ? '#a0683a' : '#d6a46c', s: 2 }); }
   }
-  if (prev) for (const [k, c] of Object.entries(cur)) if (c === 'stump' && !(k in prev)) { const [x, y] = k.split(',').map(Number), TL2 = SEASPR ? SEASPR.trees : SPR.trees; FX.push({ k: 'treefall', x, y, spr: TL2[(x * 7 + y * 13) % TL2.length], dir: me.x < x + .5 ? 1 : -1, t0: now }); sfx('treefall', 1, x + .5, y + .5); }
+  if (prev) for (const [k, c] of Object.entries(cur)) if (c === 'stump' && !(k in prev)) { const [x, y] = KXY(k), TL2 = SEASPR ? SEASPR.trees : SPR.trees; FX.push({ k: 'treefall', x, y, spr: TL2[(x * 7 + y * 13) % TL2.length], dir: me.x < x + .5 ? 1 : -1, t0: now }); sfx('treefall', 1, x + .5, y + .5); }
   prevObjs[m.id] = cur;
   const ml = (W.mons && W.mons[m.id]) || [], ids = {}; for (const mo of ml) ids[mo.id] = mo;
   const pm = diffMap === m.id ? prevMons[m.id] : null;
@@ -531,7 +533,7 @@ function render(dt) {
   const ents = [];
   // toprak + ürünler
   if (m.id === 'farm') for (const [key, s] of Object.entries(W.soil)) {
-    const [x, y] = key.split(',').map(Number); if (!vis(x, y)) continue;
+    const [x, y] = KXY(key); if (!vis(x, y)) continue;
     const X = x * T, Y = y * T, has = (dx, dy) => !!W.soil[K(x + dx, y + dy)];
     g.fillStyle = s.w ? '#6a4426' : '#a3703f'; g.fillRect(X, Y, T, T);
     g.fillStyle = s.w ? '#553419' : '#8a5a30'; g.fillRect(X, Y + 4, T, 1); g.fillRect(X, Y + 10, T, 1);
@@ -553,7 +555,7 @@ function render(dt) {
     for (const wx of m.wins) { const X = wx * T; g.beginPath(); g.moveTo(X + 1, 2 * T); g.lineTo(X + 2 * T - 1, 2 * T); g.lineTo(X + 2 * T + 12, 5 * T); g.lineTo(X + 12, 5 * T); g.closePath(); g.fill(); }
   }
   // halılar
-  if (W.rugs && W.rugs[m.id]) for (const [k, r] of Object.entries(W.rugs[m.id])) { const [x, y] = k.split(',').map(Number); g.drawImage(FSPR[r.k], x * T, y * T); }
+  if (W.rugs && W.rugs[m.id]) for (const [k, r] of Object.entries(W.rugs[m.id])) { const [x, y] = KXY(k); g.drawImage(FSPR[r.k], x * T, y * T); }
   // sabit eşyalar
   for (const p of m.props) {
     if (p.plot && m.id === 'farm' && Object.values(PLOTS).some(q => q.sx === p.x && q.sy === p.y && (W.built && W.built[Object.keys(PLOTS).find(k => PLOTS[k] === q)] || (W.build && PLOTS[W.build.b] === q)))) continue;
@@ -568,7 +570,7 @@ function render(dt) {
   const objs = (W.objs && W.objs[m.id]) || {};
   diffWorld(m, objs);
   for (const [key, o] of Object.entries(objs)) {
-    const [x, y] = key.split(',').map(Number); if (!vis(x, y)) continue;
+    const [x, y] = KXY(key); if (!vis(x, y)) continue;
     const X = x * T, Y = y * T, sk = shakes[m.id + ':' + key], sh = sk && now - sk < 250 ? Math.sin((now - sk) / 20) * 1.5 : 0;
     if (o.k === 'tree') ents.push({ y: y + .9, f: () => { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X + 8, Y + 15, 9, 3, 0, 0, 7); g.fill(); const TL2 = SEASPR ? SEASPR.trees : SPR.trees; g.drawImage(TL2[(x * 7 + y * 13) % TL2.length], X - 8 + Math.round(sh), Y - 28); if (o.mx && o.hp < o.mx) { g.fillStyle = '#e8c08a'; g.fillRect(X + 6, Y + 9, 4, 2 + (o.mx - o.hp)); g.fillStyle = '#6e4220'; g.fillRect(X + 6, Y + 9, 4, 1); } } });
     else if (o.k === 'grass') ents.push({ y: y + .4, f: () => g.drawImage((SEASPR ? SEASPR.grass : SPR.grass)[(x + y) % 2], X, Y) });
@@ -710,13 +712,14 @@ function render(dt) {
   else { if (t > 1020 && t < 1200) eve = Math.sin((t - 1020) / 180 * Math.PI) * .16; if (t > 1110) dark = Math.min(.62, (t - 1110) / 240 * .62); }
   if (eve > 0) { g.fillStyle = `rgba(255,120,40,${eve})`; g.fillRect(0, 0, cv.width, cv.height); }
   if (dark > 0) {
-    if (lightCv.width !== cv.width || lightCv.height !== cv.height) { lightCv.width = cv.width; lightCv.height = cv.height; }
+    const lw = Math.ceil(cv.width / LQ), lh = Math.ceil(cv.height / LQ);
+    if (lightCv.width !== lw || lightCv.height !== lh) { lightCv.width = lw; lightCv.height = lh; }
     const lg = lightCv.getContext('2d');
-    lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, cv.width, cv.height);
-    lg.fillStyle = m.cave ? `rgba(8,6,4,${dark})` : `rgba(12,18,60,${dark})`; lg.fillRect(0, 0, cv.width, cv.height);
+    lg.setTransform(1, 0, 0, 1, 0, 0); lg.globalCompositeOperation = 'source-over'; lg.clearRect(0, 0, lw, lh);
+    lg.fillStyle = m.cave ? `rgba(8,6,4,${dark})` : `rgba(12,18,60,${dark})`; lg.fillRect(0, 0, lw, lh); lg.setTransform(1 / LQ, 0, 0, 1 / LQ, 0, 0);
     lg.globalCompositeOperation = 'destination-out';
     const lights = [...m.lights];
-    for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp' || (FURN[o.k] && FURN[o.k].light) || gardenLight(o.k)) { const [x, y] = key.split(',').map(Number); lights.push([x * T + 8, y * T, 50]); }
+    for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp' || (FURN[o.k] && FURN[o.k].light) || gardenLight(o.k)) { const [x, y] = KXY(key); lights.push([x * T + 8, y * T, 50]); }
     for (const p of plist) if (!p.sleep) lights.push([(p === me ? p.x : p.rx) * T, (p === me ? p.y : p.ry) * T - 8, (m.cave ? 44 : 22) * (p === me && gearStats().glow ? 1.8 : 1)]);
     for (const q of (W.proj && W.proj[m.id]) || []) if (q.k === 'fire') lights.push([q.x * T, q.y * T, 26]);
     for (const [wx, wy, r] of lights) {
@@ -725,7 +728,7 @@ function render(dt) {
       const gr = lg.createRadialGradient(sx, sy, 0, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       lg.fillStyle = gr; lg.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
     }
-    g.drawImage(lightCv, 0, 0);
+    g.imageSmoothingEnabled = true; g.drawImage(lightCv, 0, 0, lw * LQ, lh * LQ); g.imageSmoothingEnabled = false;
     g.globalCompositeOperation = 'lighter';
     for (const [wx, wy, r] of m.lights) {
       const sx = (wx - cx) * Z, sy = (wy - cy) * Z, rr = r * .5 * Z;
