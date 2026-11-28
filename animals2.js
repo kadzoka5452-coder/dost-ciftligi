@@ -166,14 +166,22 @@ function buildAnimals2() {
   }
 }
 // oyunda çizim: hareket ediyorsa yürüyüş, duruyorsa ara ara otlama ve göz kırpma
+const STRIDE = { cow: .62, goat: .55, sheep: .52, dog: .6, cat: .5, chicken: .42, duck: .42, rabbit: .55 };
 function drawAnimal2(g, a, X, Y, now) {
   const set = AN2[a.k]; if (!set) return false;
-  const ax = a.rx ?? a.x, ay = a.ry ?? a.y;
-  if (a._lx !== undefined && Math.hypot(ax - a._lx, ay - a._ly) > .0015) a._mvT = now; a._lx = ax; a._ly = ay;
-  const moving = a._mvT && now - a._mvT < 160, S = a.dir === 2 ? set.R : set;
+  const ax = a.rx ?? a.x, ay = a.ry ?? a.y, step = a._lx !== undefined ? Math.hypot(ax - a._lx, ay - a._ly) : 0; a._lx = ax; a._ly = ay;
+  // hareket: sunucunun bildirdiği yürüyüş + gerçek yer değiştirme (titremesin diye kısa tutma süresi)
+  if ((a.mv ?? 1) && step > .0008) a._mvT = now;
+  const moving = a._mvT && now - a._mvT < 180, S = a.dir === 2 ? set.R : set;
+  if (moving) { a._stT = 0; a._wk = ((a._wk || 0) + step) % 100; } else if (!a._stT) a._stT = now;
   let fr;
-  if (moving) fr = S.walk[Math.floor(now / (set.w > 40 ? 170 : 120) + a.id) % 4];
-  else { const ph = (now / 1000 + a.id * 3.7) % 10; if (ph < 3.2 && a.k !== 'dog' && a.k !== 'cat') fr = S.eat[Math.floor(now / 260) % 2]; else fr = S.idle[(now + a.id * 700) % 3200 < 140 ? 1 : 0]; }
+  // adımlar gidilen yola göre: ayaklar kaymaz
+  if (moving) fr = S.walk[Math.floor((a._wk || 0) / (STRIDE[a.k] || .3) * 4) % 4];
+  else {
+    const still = now - (a._stT || now), cyc = (still - 1500 + a.id * 1300) % 9000;
+    if (still > 1500 && cyc >= 0 && cyc < 3200 && a.k !== 'dog' && a.k !== 'cat') fr = S.eat[Math.floor(now / 280) % 2];
+    else fr = S.idle[(now + a.id * 700) % 3400 < 150 ? 1 : 0];
+  }
   const w = set.w / 2, h = set.h / 2;
   g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 3, w * .36, 1.8, 0, 0, 7); g.fill();
   g.drawImage(fr, Math.round(X - w / 2), Math.round(Y - h + 4), w, h);

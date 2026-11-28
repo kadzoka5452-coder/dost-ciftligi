@@ -613,7 +613,7 @@ function joinGame(code) {
 function onGuestData(d) {
   if (!W && d.t !== 'welcome') return;
   if (d.t === 'welcome') { W = d.w; me.id = d.id; startGame(); }
-  else if (d.t === 'w') { const an = W.animals; Object.assign(W, d.w); for (const a of W.animals) { const o = an.find(q => q.id === a.id); if (o) { a.rx = o.rx; a.ry = o.ry; a.x = o.x; a.y = o.y; } } refreshChest(); }
+  else if (d.t === 'w') { const an = W.animals; Object.assign(W, d.w); for (const a of W.animals) { const o = an.find(q => q.id === a.id); if (o) { for (const k of ['rx', 'ry', 'x', 'y', 'dir', 'h', 'in', 'mood', 'mv', '_lx', '_ly', '_mvT', '_stT', '_wk']) if (o[k] !== undefined) a[k] = o[k]; } } refreshChest(); }
   else if (d.t === 'ps') {
     W.time = d.time; W.money = d.money;
     const seen = {};
@@ -622,7 +622,7 @@ function onGuestData(d) {
       const o = others[p.id]; if (o) { if (o.map !== p.map) { o.rx = p.x; o.ry = p.y; } Object.assign(o, p); } else others[p.id] = { ...p, rx: p.x, ry: p.y };
     }
     for (const id in others) if (!seen[id]) delete others[id];
-    for (const [id, x, y, dir, h, inn, mood] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; } }
+    for (const [id, x, y, dir, h, inn, mood, mv] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; a.mv = mv; } }
     if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
     for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
@@ -981,10 +981,10 @@ function hostUpdate(dt) {
   npcUpdate(dt);
   monsterUpdate(dt);
   for (const a of W.animals) {
-    if (a.wait > 0) { a.wait -= dt; if (a.wait <= 0) { const pen = roamOf(a.k, a); a.tx = ri(pen.x0, pen.x1) + .5; a.ty = ri(pen.y0, pen.y1) + .5; } continue; }
+    if (a.wait > 0) { a.mv = 0; a.wait -= dt; if (a.wait <= 0) { const pen = roamOf(a.k, a); a.tx = ri(pen.x0, pen.x1) + .5; a.ty = ri(pen.y0, pen.y1) + .5; } continue; }
     const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy), sp = ((ANIMALS[a.k] || ANIMALS.chicken).sp) * dt;
-    if (d < sp || !(d > 0)) { a.wait = 1 + Math.random() * 4; continue; }
-    a.x += dx / d * sp; a.y += dy / d * sp; a.dir = dx < 0 ? 1 : 2;
+    if (d < sp || !(d > 0)) { a.wait = 1 + Math.random() * 4; a.mv = 0; continue; }
+    a.x += dx / d * sp; a.y += dy / d * sp; a.mv = 1; if (Math.abs(dx) > .05) a.dir = dx < 0 ? 1 : 2;
   }
   const players = [me, ...Object.values(others)];
   if (W.time >= DAY_END) { W.time = DAY_END; hostUpdate.po = hostUpdate.po || Date.now(); if (Date.now() - hostUpdate.po > 3000) { hostUpdate.po = 0; hostNewDay(); } }
@@ -993,7 +993,7 @@ function hostUpdate(dt) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money,
       ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl }),
-      an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60]),
+      an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60, a.mv ? 1 : 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
       mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),
       pr: Object.entries(W.proj || {}).flatMap(([map, l]) => l.map(q => [map, q.id, q.k, q.x, q.y, q.vx, q.vy])) });
