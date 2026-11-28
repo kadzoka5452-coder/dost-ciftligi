@@ -1016,9 +1016,16 @@ function flushWorld() {
 
 // ---------- Döngü ----------
 let last = performance.now();
+let frameErrN = 0, frameErrLast = '';
+function frameErr(e) {
+  frameErrN++; const msg = String(e && e.message || e);
+  if (msg !== frameErrLast) { frameErrLast = msg; console.error('[Yeşiltepe] kare hatası:', e); }
+  if (frameErrN === 1 || frameErrN % 600 === 0) { try { saveWorld(); toast('⚠️ Küçük bir hata oldu, oyun kaydedildi ve devam ediyor.'); } catch (e2) { } }
+}
 function frame(t) {
   const dt = Math.min(.05, (t - last) / 1000); last = t;
-  if (running && W) { update(dt); render(dt); }
+  // tek karelik bir hata oyunu dondurmasın: döngü her durumda sürer
+  try { if (running && W) { update(dt); render(dt); } } catch (e) { frameErr(e); }
   requestAnimationFrame(frame);
 }
 setInterval(() => {
