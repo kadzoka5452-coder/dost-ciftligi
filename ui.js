@@ -235,8 +235,8 @@ function refreshInvUI() {
   if (invTab === 'inv') {
     const g = $('invGrid'); g.innerHTML = '';
     for (let i = 0; i < INV_N; i++) {
-      const b = document.createElement('button'); b.className = 'slot' + (i === invPick ? ' pick' : '') + (i < HOT_N ? ' hot' : '');
-      b.innerHTML = slotHTML(inv[i]);
+      const b = document.createElement('button'); b.className = 'slot' + (i === invPick ? ' pick' : '') + (i < HOT_N ? ' hot' : '') + (i >= invCap() ? ' lock' : '');
+      b.innerHTML = slotHTML(inv[i]) || (i >= invCap() ? '🔒' : '');
       b.onclick = () => invTap(i); g.appendChild(b);
     }
     $('invInfo').innerHTML = itemInfo(invPick !== null ? inv[invPick] : null);
@@ -263,6 +263,7 @@ function invTap(i) {
   else if (invPick === i) invPick = null;
   else {
     const a = inv[invPick], b = inv[i];
+    if ((i >= invCap() || (invPick >= invCap() && b)) && !(b && a && a.id === b.id && stackable(a.id))) { toast('🔒 Bu alan kilitli. Marketten daha büyük çanta al'); invPick = null; refreshInvUI(); return; }
     if (b && a && a.id === b.id && stackable(a.id)) { const k = Math.min(a.n, STACK - b.n); b.n += k; a.n -= k; if (!a.n) inv[invPick] = null; }
     else { inv[i] = a; inv[invPick] = b; }
     invPick = null; buildHotbar(); saveInv();
@@ -285,14 +286,16 @@ function openShop() {
     for (const n of it.animal ? [1] : [1, 5]) { const bt = document.createElement('button'); bt.textContent = n === 1 ? 'Al' : '×5'; bt.onclick = () => { if (!it.animal && !canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); }; row.appendChild(bt); }
     L.appendChild(row);
   }
+  shopBagRow(L);
   $('shop').classList.remove('hidden');
 }
 
 // ---------- İnşaat ----------
 let buildTab = 'b';
 function openBuild() {
-  $('bTabB').classList.toggle('on', buildTab === 'b'); $('bTabF').classList.toggle('on', buildTab === 'f');
+  $('bTabB').classList.toggle('on', buildTab === 'b'); $('bTabF').classList.toggle('on', buildTab === 'f'); $('bTabG').classList.toggle('on', buildTab === 'g');
   const L = $('buildList'); L.innerHTML = '';
+  if (buildTab === 'g') { openGardenTab(L); $('buildModal').classList.remove('hidden'); return; }
   if (buildTab === 'f') {
     $('buildNote').textContent = 'Mobilyalar çantana gelir. Evinde seçip yerleştir; taşımak için evde 🛋️ Düzenle tuşunu aç.';
     for (const [k, f] of Object.entries(FURN)) {
@@ -479,7 +482,7 @@ function initUI() {
   $('faintDoc').onclick = () => act({ k: 'doctor' });
   $('smithClose').onclick = () => $('smithModal').classList.add('hidden');
   $('innClose').onclick = () => $('innModal').classList.add('hidden');
-  $('bTabB').onclick = () => { buildTab = 'b'; openBuild(); }; $('bTabF').onclick = () => { buildTab = 'f'; openBuild(); };
+  $('bTabB').onclick = () => { buildTab = 'b'; openBuild(); }; $('bTabF').onclick = () => { buildTab = 'f'; openBuild(); }; $('bTabG').onclick = () => { buildTab = 'g'; openBuild(); };
   $('emoteBtn').onclick = toggleEmotes;
   const em = $('emoteMenu'); em.innerHTML = '';
   buildEmoteMenu();

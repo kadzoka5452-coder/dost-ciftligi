@@ -13,7 +13,7 @@ const DIRS = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // aşağı, sol, sağ, yukarı
 const START = { map: 'farm', x: 27.5, y: 10.6 };
 const WAKE = { map: 'in_house', x: 8.5, y: 3.6 };
 const CANMAX = 30, ENERGYMAX = 150, DAY_END = 25 * 60;
-const INV_N = 36, HOT_N = 12, STACK = 99;
+const INV_N = 36, HOT_N = 8, STACK = 99;
 
 const CROPS = {
   carrot:  { n: 'Havuç',    days: 4,  col: '#f08a24', s: [0] },
@@ -104,6 +104,7 @@ const IT = {
   c_sprinkler2: { n: 'Kaliteli Fıskiye', e: '💦', place: 'p_sprinkler2', d: 'Her sabah etrafındaki 8 toprağı sular.' },
   fert:         { n: 'Gübre', e: '🟤', d: 'Sürülmüş toprağa ser: ürün daha hızlı büyür.' },
 };
+for (const [k, gd] of Object.entries(GARDEN)) IT['c_' + k] = { n: gd.n, e: '🌳', price: gd.price, place: 'p_' + k, garden: 1, d: gd.d + ' Baltayla geri alınır.' };
 for (const [k, f] of Object.entries(FURN)) IT[k] = { n: f.n, e: '🪑', furn: 1, price: f.price, d: f.wall ? 'Duvar süsü. Evinin duvarına as.' : f.rug ? 'Halı (2×2). Evinin zeminine ser.' : f.sit ? 'Üzerine oturulabilir.' : 'Ev mobilyası.' };
 for (const [k, d] of Object.entries(DISHES)) IT[k] = { n: d.n, e: '🍽️', food: d.food, sell: d.sell, dish: 1, d: `Ev yemeği. +${d.food} enerji, +${Math.round(d.food / 2)} can.` };
 Object.assign(IT, {
@@ -326,7 +327,13 @@ function performAction(pid, a) {
     }
     case 'drop': { const p = playerById(pid); if (p && IT[a.item]) { W.drops.push({ id: W.nid++, map: p.map, x: p.x, y: p.y + .3, item: a.item, n: a.n }); r.ok = true; } break; }
     case 'pickup': { const i = W.drops.findIndex(d => d.id === a.id); if (i >= 0) { const d = W.drops[i]; W.drops.splice(i, 1); add(d.item, d.n || 1); r.ok = true; } break; }
-    case 'ship': { const it = IT[a.item]; if (it && it.sell && a.n > 0) { W.bin += Math.round(it.sell * a.n * (1 + Math.min(1, Math.max(0, a.mul || 0)))); W.stats = W.stats || {}; W.stats.ship = (W.stats.ship || 0) + a.n; W.binItems = W.binItems || {}; W.binItems[a.item] = (W.binItems[a.item] || 0) + a.n; add(a.item, -a.n); r.msg = `📦 ${a.n} ${it.n} kutuya kondu (+${it.sell * a.n} sabah)`; r.ok = true; } break; }
+    case 'bagUp': { const cost = BAG_PRICE[a.lv]; if (!cost) break; if (W.money < cost) { r.msg = 'Yeterli paran yok! 💸'; break; } W.money -= cost; r.bag = a.lv; r.ok = true; break; }
+    case 'unship': {
+      const L = W.binLast && W.binLast[pid]; if (!L) { r.msg = 'Kutuda geri alınacak bir şeyin yok'; break; }
+      W.bin = Math.max(0, W.bin - L.val); W.binItems = W.binItems || {}; W.binItems[L.item] = Math.max(0, (W.binItems[L.item] || 0) - L.n); if (!W.binItems[L.item]) delete W.binItems[L.item];
+      if (W.stats && W.stats.ship) W.stats.ship = Math.max(0, W.stats.ship - L.n); add(L.item, L.n); delete W.binLast[pid]; r.msg = `↩️ ${L.n} ${IT[L.item].n} kutudan geri alındı`; r.ok = true; break;
+    }
+    case 'ship': { const it = IT[a.item]; if (it && it.sell && a.n > 0) { const val = Math.round(it.sell * a.n * (1 + Math.min(1, Math.max(0, a.mul || 0)))); W.binLast = W.binLast || {}; W.binLast[pid] = { item: a.item, n: a.n, val }; W.bin += val; W.stats = W.stats || {}; W.stats.ship = (W.stats.ship || 0) + a.n; W.binItems = W.binItems || {}; W.binItems[a.item] = (W.binItems[a.item] || 0) + a.n; add(a.item, -a.n); r.msg = `📦 ${a.n} ${it.n} kutuya kondu (+${it.sell * a.n} sabah)`; r.ok = true; } break; }
     case 'buy': {
       const it = IT[a.item], n = a.n || 1; if (!it || !it.price) break;
       const cost = it.price * n;
@@ -483,7 +490,7 @@ function hostNewDay() {
   npcNewDay();
   for (const k of Object.keys(W.objs)) if (k.startsWith('mine_')) delete W.objs[k];
   W.mons = {}; W.mineDay = {}; W.proj = {}; W.drops = W.drops.filter(d => !(d.map || '').startsWith('mine_'));
-  const earned = W.bin, ship = W.binItems || {}; W.binItems = {};
+  const earned = W.bin, ship = W.binItems || {}; W.binItems = {}; W.binLast = {};
   W.money += W.bin; W.bin = 0; W.day++; W.time = 360;
   W.weather = W.tomorrow || rollWeather(W.day); W.tomorrow = rollWeather(W.day + 1);
   let seasonMsg = null;
@@ -517,25 +524,25 @@ const stackable = id => !IT[id].tool;
 function invCount(id) { return inv.reduce((a, s) => a + (s && s.id === id ? s.n : 0), 0); }
 function invAdd(id, n) {
   if (stackable(id)) for (const s of inv) if (n && s && s.id === id && s.n < STACK) { const k = Math.min(n, STACK - s.n); s.n += k; n -= k; }
-  for (let i = 0; i < INV_N && n > 0; i++) if (!inv[i]) { const k = stackable(id) ? Math.min(n, STACK) : 1; inv[i] = { id, n: k }; n -= k; }
+  for (let i = 0; i < invCap() && n > 0; i++) if (!inv[i]) { const k = stackable(id) ? Math.min(n, STACK) : 1; inv[i] = { id, n: k }; n -= k; }
   return n;
 }
 function invRemove(id, n) {
   for (const i of [selIdx, ...inv.keys()]) { const s = inv[i]; if (n && s && s.id === id) { const k = Math.min(n, s.n); s.n -= k; n -= k; if (!s.n) inv[i] = null; } }
 }
-function canFit(id, n) { let room = 0; for (const s of inv) { if (!s) room += stackable(id) ? STACK : 1; else if (s.id === id && stackable(id)) room += STACK - s.n; } return room >= n; }
+function canFit(id, n) { let room = 0; inv.forEach((s, i) => { if (!s) { if (i < invCap()) room += stackable(id) ? STACK : 1; } else if (s.id === id && stackable(id)) room += STACK - s.n; }); return room >= n; }
 function defaultInv() { const a = new Array(INV_N).fill(null); a[0] = { id: 'hoe', n: 1 }; a[1] = { id: 'axe', n: 1 }; a[2] = { id: 's_carrot', n: 5 }; return a; }
 function loadInv() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_I));
-    if (d && Array.isArray(d.inv)) { inv = d.inv.map(s => s && IT[s.id] ? s : null); while (inv.length < INV_N) inv.push(null); gear = Object.assign({ head: null, chest: null, feet: null, ring1: null, ring2: null }, d.gear || {}); return; }
+    if (d && Array.isArray(d.inv)) { inv = d.inv.map(s => s && IT[s.id] ? s : null); while (inv.length < INV_N) inv.push(null); gear = Object.assign({ head: null, chest: null, feet: null, ring1: null, ring2: null }, d.gear || {}); bagLv = d.bag || 0; return; }
     const old = JSON.parse(localStorage.getItem('dc_inv_v1'));
     if (old && old.inv && !Array.isArray(old.inv)) { inv = defaultInv(); inv[6] = null; for (const [id, n] of Object.entries(old.inv)) if (IT[id] && !IT[id].tool) invAdd(id, n); return; }
   } catch (e) { }
   inv = defaultInv();
 }
 let invSaveT = 0;
-function saveInv() { clearTimeout(invSaveT); invSaveT = setTimeout(() => localStorage.setItem(SAVE_I, JSON.stringify({ inv, gear })), 300); }
+function saveInv() { clearTimeout(invSaveT); invSaveT = setTimeout(() => localStorage.setItem(SAVE_I, JSON.stringify({ inv, gear, bag: bagLv })), 300); }
 function saveWorld() { if (role === 'host' && W) localStorage.setItem(SAVE_W, JSON.stringify(W)); }
 function addInv(give) {
   let ch = false;
@@ -577,7 +584,7 @@ function onHostData(c, d) {
     const o = others[c.peer]; if (o) { if (o.map !== d.p.map) { o.rx = d.p.x; o.ry = d.p.y; } Object.assign(o, d.p, { id: c.peer }); }
   } else if (d.t === 'act') {
     const r = performAction(c.peer, d.a);
-    c.send({ t: 'res', rid: d.rid, give: r.give, msg: r.msg, dlg: r.dlg, hev: r.hev, statue: r.statue });
+    c.send({ t: 'res', rid: d.rid, give: r.give, msg: r.msg, dlg: r.dlg, hev: r.hev, statue: r.statue, bag: r.bag });
     flushWorld();
   } else if (d.t === 'ixr') { ixRoute(d);
   } else if (d.t === 'chat') {
@@ -632,7 +639,7 @@ function act(a) {
 }
 function applyRes(r) {
   try { skillGain(r.give, r.k || (r.rid && ACTK[r.rid])); } catch (e) { }
-  addInv(r.give); if (r.msg) toast(r.msg); if (r.dlg && !r.hev) showDialog(r.dlg); if (r.hev) setTimeout(() => { if (dynScene(r.hev)) playStory(r.hev); }, 150); poiRes(r);
+  addInv(r.give); if (r.bag) gotBag(r.bag); if (r.msg) toast(r.msg); if (r.dlg && !r.hev) showDialog(r.dlg); if (r.hev) setTimeout(() => { if (dynScene(r.hev)) playStory(r.hev); }, 150); poiRes(r);
   if (r.up) { const s = inv.find(q => q && q.id === r.up.tool); if (s) { s.lv = r.up.lv; buildHotbar(); saveInv(); if (!$('smithModal').classList.contains('hidden')) openSmith(); } }
   if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 8.5, y: 7.6, dir: 1 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} 💰)` : ''}`); }
 }
@@ -744,7 +751,7 @@ function faint() {
 }
 function onNewDay(d) {
   energy = wakeEnergy(d); me.hp = HPMAX; can = canMax(); endFishGame(false, true); fish = null; me.sleep = false; me.emote = null;
-  me.faint = false; $('faintBox').classList.add('hidden'); const hm = houseMap(), wk = MAPS[hm].wake; Object.assign(me, { map: hm, x: wk[0] + (role === 'guest' ? -1 : 0), y: wk[1], dir: 2 }); refreshEditBtn(); camX = null; particles.length = 0;
+  lastShip = null; me.faint = false; $('faintBox').classList.add('hidden'); const hm = houseMap(), wk = MAPS[hm].wake; Object.assign(me, { map: hm, x: wk[0] + (role === 'guest' ? -1 : 0), y: wk[1], dir: 2 }); refreshEditBtn(); camX = null; particles.length = 0;
   $('sleepBox').classList.add('hidden');
   if (d.weather) { W.weather = d.weather; W.tomorrow = d.tomorrow; }
   const sz = seasonOf(d.day), wt = WEATHER[d.weather || 'sun'], tw = WEATHER[d.tomorrow || 'sun'];
@@ -758,7 +765,7 @@ addEventListener('keydown', e => {
   if (!running || document.activeElement.tagName === 'INPUT') return;
   const k = e.key.toLowerCase(); keys[k] = true;
   if (e.key === ' ' || k === 'e' || e.key === 'Enter') { e.preventDefault(); doAction(); }
-  const n = parseInt(e.key); if (n >= 1 && n <= 9) selectSlot(n - 1);
+  const n = parseInt(e.key); if (n >= 1 && n <= HOT_N) selectSlot(n - 1);
   if (k === 't') { e.preventDefault(); openChat(); }
   if (k === 'i' || k === 'tab') { e.preventDefault(); toggleInv(); }
   if (e.key === 'Escape') togglePause();
@@ -825,7 +832,8 @@ function ctxAction() {
   if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
   if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
   if (ak === 'inn') return { e: '🍲', fn: () => { if (innOpen()) openInn(); else toast('Han mutfağı kapalı (11:00 – 23:00)'); } };
-  if (ak === 'bin') return { e: '📦', fn: () => { if (it && it.sell) act({ k: 'ship', item: id, n: inv[selIdx].n, mul: shipMul(id) }); else toast('Satmak için alttan bir ürün seç'); } };
+  if (ak === 'bin') return binCtx(it, id);
+  if (o && (o.k === 'p_bench' || o.k === 'p_picnic') && id !== 'axe' && id !== 'pick') return { e: '🪑', fn: () => sitAt(f.x, f.y) };
   if (m.house) {
     const fa = furnAt(m, f.x, f.y), rk = !fa && rugAt(m, f.x, f.y);
     if (editMode && (fa || rk)) return { e: '📤', fn: () => { if (!canFit((fa ? fa[1] : W.rugs[m.id][rk]).k, 1)) return toast('🎒 Envanterde yer yok'); act({ k: 'unplace', x: f.x, y: f.y }); } };
@@ -887,7 +895,7 @@ function fishTap() {
 }
 
 // ---------- Güncelleme ----------
-function blockedTile(tx, ty) { const m = MAPS[me.map]; if (mapSolid(m, tx, ty)) return true; if (m.id === 'farm' && plotSolid(tx, ty)) return true; const ob = O(m.id), o = ob[K(tx, ty)]; if (o && o.k !== 'grass' && o.k !== 'ladder' && !(FURN[o.k] && FURN[o.k].wall)) return true; const l = ob[K(tx - 1, ty)]; return !!(l && l.fw === 2); }
+function blockedTile(tx, ty) { const m = MAPS[me.map]; if (mapSolid(m, tx, ty)) return true; if (m.id === 'farm' && plotSolid(tx, ty)) return true; const ob = O(m.id), o = ob[K(tx, ty)]; if (o && o.k !== 'grass' && o.k !== 'ladder' && !(FURN[o.k] && FURN[o.k].wall) && !(GARDEN[o.k.slice(2)] && GARDEN[o.k.slice(2)].walk)) return true; const l = ob[K(tx - 1, ty)]; return !!(l && l.fw === 2); }
 function collides(x, y) {
   const rx = .3, ry = .2;
   return blockedTile(Math.floor(x - rx), Math.floor(y - ry)) || blockedTile(Math.floor(x + rx), Math.floor(y - ry)) || blockedTile(Math.floor(x - rx), Math.floor(y + ry)) || blockedTile(Math.floor(x + rx), Math.floor(y + ry));

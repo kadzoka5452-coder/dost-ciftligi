@@ -52,9 +52,9 @@ const CAVE_PAL = [
 ];
 
 function initGfx() {
-  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
+  initSprites(); buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const k in ICON) ICON_URL[k] = ICON[k].toDataURL(); buildMaps();
   for (const m of Object.values(MAPS)) prepMap(m);
-  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
+  if (document.fonts) document.fonts.ready.then(() => { seasonDone = -1; buildProps(); buildIcons3(); buildDecor(); buildContent(); buildLife(); buildLife2(); buildFurni(); buildGarden(); buildStoryIcons(); buildRomanceIcons(); buildCrops(); buildInnSprites(); buildRanchSprites(); buildPoiSprites(); bossIcon(); fishDbIcons(); poiIcons(); for (const m of Object.values(MAPS)) prepMap(m); });
 }
 
 // ---------- Eşya sprite'ları ----------
@@ -580,6 +580,7 @@ function render(dt) {
     else if (o.k === 'mchest') ents.push({ y: y + .8, f: () => { g.drawImage(SPR.mchest, X, Y + 2); if (Math.floor(now / 300) % 3 === 0) { g.fillStyle = '#fff'; g.fillRect(X + 12, Y, 1, 3); g.fillRect(X + 11, Y + 1, 3, 1); } } });
     else if (o.k === 'forage') { const ic = ICON[o.item]; ents.push({ y: y + .5, f: () => { g.fillStyle = '#0002'; g.beginPath(); g.ellipse(X + 8, Y + 14, 5, 1.5, 0, 0, 7); g.fill(); g.drawImage(ic, X, Y); } }); }
     else if (MACHINES[o.k]) ents.push({ y: y + .8, f: () => drawMachine(g, o, X, Y, now) });
+    else if (o.k.startsWith('p_') && gardenEnt(ents, g, objs, o, x, y, X, Y, now)) { }
     else if (o.k.startsWith('p_')) { const ic = ICON['c_' + o.k.slice(2)]; ents.push({ y: y + .8, f: () => { if (o.k === 'p_fence') drawFence(g, objs, x, y, X, Y); else g.drawImage(ic, X, Y - (o.k === 'p_torch' || o.k === 'p_scarecrow' ? 4 : 0)); } }); }
     else { const sp = o.k === 'ore' ? SPR.ore[o.o] : SPR[o.k]; ents.push({ y: y + .8, f: () => { g.drawImage(sp, X + Math.round(sh), Y); if (o.mx && o.hp < o.mx && (o.k === 'rock' || o.k === 'ore')) { const fr = 1 - o.hp / o.mx; g.strokeStyle = '#2a2a2a'; g.lineWidth = .8; g.beginPath(); g.moveTo(X + 8, Y + 5); g.lineTo(X + 6, Y + 9); g.lineTo(X + 9, Y + 12); if (fr > .4) { g.moveTo(X + 6, Y + 9); g.lineTo(X + 3, Y + 10); g.moveTo(X + 9, Y + 8); g.lineTo(X + 12, Y + 7); g.lineTo(X + 13, Y + 10); } if (fr > .7) { g.moveTo(X + 9, Y + 12); g.lineTo(X + 12, Y + 14); g.moveTo(X + 4, Y + 7); g.lineTo(X + 5, Y + 4); } g.stroke(); } } }); }
   }
@@ -705,7 +706,7 @@ function render(dt) {
     lg.fillStyle = m.cave ? `rgba(8,6,4,${dark})` : `rgba(12,18,60,${dark})`; lg.fillRect(0, 0, cv.width, cv.height);
     lg.globalCompositeOperation = 'destination-out';
     const lights = [...m.lights];
-    for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp' || (FURN[o.k] && FURN[o.k].light)) { const [x, y] = key.split(',').map(Number); lights.push([x * T + 8, y * T, 50]); }
+    for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp' || (FURN[o.k] && FURN[o.k].light) || gardenLight(o.k)) { const [x, y] = key.split(',').map(Number); lights.push([x * T + 8, y * T, 50]); }
     for (const p of plist) if (!p.sleep) lights.push([(p === me ? p.x : p.rx) * T, (p === me ? p.y : p.ry) * T - 8, (m.cave ? 44 : 22) * (p === me && gearStats().glow ? 1.8 : 1)]);
     for (const q of (W.proj && W.proj[m.id]) || []) if (q.k === 'fire') lights.push([q.x * T, q.y * T, 26]);
     for (const [wx, wy, r] of lights) {
