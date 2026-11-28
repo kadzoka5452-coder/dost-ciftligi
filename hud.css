@@ -1,0 +1,73 @@
+/* =========================================================
+   HUD 2.0 — koyu ceviz paneller, altın kenar, okunaklı yazı
+   ========================================================= */
+:root {
+  --hud-bg: linear-gradient(180deg, rgba(74, 46, 28, .94), rgba(44, 27, 16, .94));
+  --hud-edge: #1a0e06; --hud-gold: #d8b25a; --hud-text: #f8ead0; --hud-dim: #c9b08a;
+  --hud-shadow: 0 3px 0 rgba(0, 0, 0, .45), 0 6px 16px rgba(0, 0, 0, .28);
+}
+#hud .wood, #hotbar, #actBtn, #storyBox, #selName, #emoteMenu, #chatBar {
+  background: var(--hud-bg) !important; border: 2px solid var(--hud-edge) !important; border-radius: 10px !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .45), inset 0 1px 0 rgba(255, 255, 255, .08), var(--hud-shadow) !important; color: var(--hud-text) !important;
+}
+/* ---------- sol üst düğmeler ---------- */
+#menuBtn, #chatBtn, #emoteBtn, #mapBtn { width: 42px !important; height: 42px !important; font-size: 19px !important; padding: 0 !important; display: flex; align-items: center; justify-content: center; transition: transform .1s, filter .12s; }
+#menuBtn { left: 8px !important; } #chatBtn { left: 56px !important; } #emoteBtn { left: 104px !important; } #mapBtn { left: 152px !important; }
+#menuBtn { color: var(--hud-gold) !important; font-weight: 900; }
+#menuBtn:hover, #chatBtn:hover, #emoteBtn:hover, #mapBtn:hover { filter: brightness(1.15); }
+#room { left: 202px !important; height: 42px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px !important; font-size: 14px !important; color: var(--hud-gold) !important; }
+/* ---------- saat paneli ---------- */
+#clockBox { display: grid !important; grid-template-columns: 46px 1fr; grid-template-rows: auto auto auto; column-gap: 8px; align-items: center; padding: 7px 10px 8px 8px !important; min-width: 150px !important; text-align: right; }
+#clockDial { grid-row: 1 / 3; width: 46px; height: 46px; border-radius: 50%; position: relative; overflow: hidden; border: 2px solid var(--hud-edge); box-shadow: inset 0 0 0 1px var(--hud-gold), inset 0 -6px 10px rgba(0, 0, 0, .35); }
+#clockDial .sky { position: absolute; inset: 0; transition: background 1s; }
+#clockDial .orb { position: absolute; width: 14px; height: 14px; border-radius: 50%; left: 50%; top: 50%; margin: -7px; transition: transform .6s linear; }
+#clockDial .hill { position: absolute; left: -10%; right: -10%; bottom: -30%; height: 60%; border-radius: 50%; background: #3f7a32; box-shadow: inset 0 3px 0 #5a9a42; }
+#dayV { border: none !important; padding: 0 !important; font-size: 13px !important; color: var(--hud-dim); font-weight: 700; letter-spacing: .3px; }
+#timeV { font-size: 22px !important; font-weight: 900 !important; letter-spacing: 1px; color: var(--hud-text); text-shadow: 0 2px 0 rgba(0, 0, 0, .4); line-height: 1.1 !important; }
+#goldRow { grid-column: 1 / -1; margin-top: 6px; background: rgba(0, 0, 0, .35) !important; border: 1px solid rgba(216, 178, 90, .6) !important; border-radius: 14px !important; padding: 2px 10px !important; color: #ffe08a !important; font-size: 16px !important; font-weight: 900; justify-content: space-between !important; }
+#goldRow img { width: 18px; height: 18px; image-rendering: pixelated; }
+#goldRow.bump { animation: goldBump .45s ease; } @keyframes goldBump { 40% { transform: scale(1.08); color: #fff; } }
+/* ---------- mini harita ---------- */
+#mini { border-radius: 10px !important; padding: 3px !important; }
+/* ---------- can ve enerji ---------- */
+#energyBox, #hpBox { width: 34px !important; padding: 6px 6px 5px !important; border-radius: 18px !important; gap: 4px; }
+#energy, #hp { background: rgba(0, 0, 0, .55) !important; border-radius: 10px !important; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .6); position: relative; }
+#energyFill { background: linear-gradient(90deg, #4aa82a, #9be05a 45%, #4a9a26) !important; border-radius: 10px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35); }
+#hpFill { background: linear-gradient(90deg, #c0302a, #ff7a6a 45%, #a82820) !important; border-radius: 10px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .3); }
+#energyBox b, #hpBox b { font-size: 13px !important; line-height: 1; text-shadow: 0 1px 0 #000; }
+#energyBox b { color: #b6f06a !important; } #hpBox b { color: #ff8a7a !important; }
+#energyBox.low #energyFill { animation: lowPulse 1s ease-in-out infinite; } #hpBox.low #hpFill { animation: lowPulse .8s ease-in-out infinite; }
+@keyframes lowPulse { 50% { filter: brightness(1.6) saturate(1.3); } }
+.barTip { position: absolute; right: 120%; bottom: 50%; transform: translateY(50%); background: rgba(0, 0, 0, .8); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; white-space: nowrap; opacity: 0; transition: opacity .15s; pointer-events: none; }
+#energyBox:hover .barTip, #hpBox:hover .barTip, #energyBox.show .barTip, #hpBox.show .barTip { opacity: 1; }
+#energyBox, #hpBox { pointer-events: auto; }
+/* ---------- alt çubuk ---------- */
+#hotbar { padding: 6px !important; gap: 4px !important; border-radius: 14px !important; counter-reset: hb; }
+#hotbar .slot { background: linear-gradient(180deg, #6a4a32, #4e3422) !important; border: 2px solid #22140a !important; border-radius: 8px !important; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), inset 0 -3px 0 rgba(0, 0, 0, .3) !important; counter-increment: hb; transition: transform .12s, box-shadow .12s; }
+#hotbar .slot::before { content: counter(hb); position: absolute; left: 4px; top: 2px; font-size: 9px; font-weight: 900; color: rgba(248, 234, 208, .55); line-height: 1; }
+#hotbar .slot.bag::before { content: ''; }
+#hotbar .slot img { filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .35)); }
+#hotbar .slot.sel { border-color: var(--hud-gold) !important; background: linear-gradient(180deg, #8a6440, #5e4028) !important; box-shadow: 0 0 0 2px rgba(216, 178, 90, .45), 0 0 12px rgba(255, 210, 110, .45), inset 0 2px 0 rgba(255, 255, 255, .15) !important; transform: translateY(-3px); }
+#hotbar .slot.sel::before { color: #ffe08a; }
+#hotbar .slot .cnt { color: #fff; font-size: 12px !important; }
+#selName { font-size: 13px !important; font-weight: 800; padding: 3px 12px !important; border-radius: 14px !important; }
+/* ---------- eylem düğmesi ---------- */
+#actBtn { background: radial-gradient(circle at 50% 35%, #ffd27a, #f0a030 55%, #c8741a) !important; border: 3px solid #5a2e0c !important; border-radius: 50% !important;
+  box-shadow: 0 0 0 4px rgba(26, 14, 6, .55), 0 0 0 6px rgba(216, 178, 90, .55), inset 0 -5px 0 #b0601a, inset 0 3px 0 rgba(255, 255, 255, .45), 0 6px 14px rgba(0, 0, 0, .35) !important; color: #4a2208 !important; }
+#actBtn:active { transform: translateY(2px) scale(.97); }
+/* ---------- görev kutusu ---------- */
+#storyBox { padding: 8px 22px 8px 10px !important; font-size: 12px; text-shadow: none !important; max-width: 250px; }
+#storyBox b { color: var(--hud-gold) !important; font-size: 12px !important; letter-spacing: .5px; text-transform: uppercase; border-bottom: 1px solid rgba(216, 178, 90, .35); padding-bottom: 3px; margin-bottom: 4px !important; }
+#storyBox .ok { color: #9fd08a; }
+/* ---------- sohbet ve ifade menüsü ---------- */
+#chatLog div { background: rgba(26, 14, 6, .75) !important; border: 1px solid rgba(216, 178, 90, .25); border-radius: 8px !important; }
+#emoteMenu button { background: rgba(255, 255, 255, .06) !important; border: 1px solid rgba(216, 178, 90, .35) !important; border-radius: 8px !important; color: var(--hud-text) !important; }
+#emoteMenu button:hover { background: rgba(255, 210, 110, .18) !important; }
+#emoteMenu .emoH { color: var(--hud-gold) !important; text-shadow: none !important; border-bottom: 1px solid rgba(216, 178, 90, .3); padding-bottom: 2px; }
+#chatBar input { background: rgba(0, 0, 0, .35) !important; color: #fff !important; border: 1px solid rgba(216, 178, 90, .4) !important; border-radius: 8px !important; }
+#mapName { letter-spacing: 1px; }
+#editBtn { background: var(--hud-bg) !important; color: var(--hud-text) !important; border: 2px solid var(--hud-edge) !important; border-radius: 10px !important; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .45), var(--hud-shadow) !important; }
+/* yatay ekran */
+body.land #menuBtn, body.land #chatBtn, body.land #emoteBtn, body.land #mapBtn { width: 36px !important; height: 36px !important; font-size: 16px !important; }
+body.land #chatBtn { left: 48px !important; } body.land #emoteBtn { left: 88px !important; } body.land #mapBtn { left: 128px !important; } body.land #room { left: 170px !important; height: 36px; }
+#dayV, #timeV { grid-column: 2; }
