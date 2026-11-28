@@ -408,7 +408,7 @@ function showDayScreen(d) {
       <div class="dweather"><span>Bugün<br><b>${wt.e} ${wt.n}</b></span><span>Yarın<br><b>${tw.e} ${tw.n}</b></span></div>
       ${d.seasonMsg ? `<p><b>${d.seasonMsg}</b></p>` : ''}${d.built ? `<p>🏗️ <b>${d.built}</b> tamamlandı!</p>` : ''}
       ${passed ? `<p class="warn">😵 Gece 01:00'de uyuyakaldın. Doktor Selin seni eve taşıdı${d.fee ? ` (−${d.fee} ₺)` : ''}. Bugün enerjin yarım.</p>` : ''}
-      ${!ids.length ? '<p class="dim">Dün hiçbir şey satılmadı.</p>' : ''}<button class="big" id="dayGo">Güne başla ☀️</button>`;
+      ${!ids.length ? '<p class="dim">Dün hiçbir şey satılmadı.</p>' : ''}${typeof dayTip === 'function' ? dayTip(d.day) : ''}<button class="big" id="dayGo">Güne başla ☀️</button>`;
     $('dayGo').onclick = () => { ds.classList.remove('dawn'); close(); };
     showDayScreen.t = setTimeout(() => { ds.classList.remove('dawn'); close(); }, 9000);
   };

@@ -365,7 +365,7 @@ function talkLine(id, pname, h, again) {
   if (W.day <= 3) pool.push('Kasabaya alışabildin mi? İlk günler hep zordur.');
   if (an) pool.push(`${an} hayvanın olmuş duydum, maşallah! Onlara iyi bak.`);
   if (soil > 25) pool.push('Tarlan gittikçe büyüyor, herkes konuşuyor!');
-  if (W.money > 5000) pool.push('İşlerin iyi gidiyor galiba, yüzün gülüyor!');
+  if (W.money > TL(500)) pool.push('İşlerin iyi gidiyor galiba, yüzün gülüyor!');
   if (W.built && W.built.coop) pool.push('Kümesin çok güzel olmuş, Ahmet usta iyi iş çıkarmış.');
   if (W.built && W.built.barn) pool.push('Ahırın da varmış artık. Gerçek bir çiftçi oldun!');
   const key = pname + '|' + id, lastSet = W.lastLine[key] || [];

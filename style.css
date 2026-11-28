@@ -481,3 +481,7 @@ body.land .crBox { max-height: 44vh; } body.land #crPrev { width: 96px; height: 
 #haggleBox { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 90px); z-index: 40; width: min(92vw, 420px); padding: 8px 10px; color: #3b1d08; font-size: 14px; }
 #haggleBox .hg { display: flex; gap: 8px; align-items: center; } #haggleBox .hg > img { width: 48px; height: 48px; image-rendering: pixelated; border-radius: 4px; }
 #haggleBox .hgb { display: flex; gap: 5px; margin-top: 7px; } #haggleBox .hgb button { flex: 1; padding: 7px 4px; font-weight: 800; border: 2px solid #5b2f12; border-radius: 4px; background: #f3cf95; font-size: 12px; }
+
+/* günün ipucu */
+.dayTip { display: flex; gap: 8px; align-items: flex-start; text-align: left; background: #fff3d6; border: 2px solid #c8945a; border-radius: 6px; padding: 7px 9px; margin: 8px 0; font-size: 13px; line-height: 1.35; }
+.dayTip > span { font-size: 24px; line-height: 1; } .dayTip b { display: block; color: #8a4a12; margin-bottom: 2px; }
