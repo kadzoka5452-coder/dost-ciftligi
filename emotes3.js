@@ -11,7 +11,7 @@ Object.assign(EMOTES, {
   pillow: { e: '🪶', n: 'Yastık savaşı', dur: 5200 }, situp2: { e: '🦶', n: 'Mekik tut', dur: 20000 }, holdfeet: { e: '🦶', n: '', dur: 20000 },
   toss: { e: '🎈', n: 'Havaya at', dur: 1600 }, tossed: { e: '😵', n: '', dur: 2200 },
   snowball: { e: '❄️', n: 'Kartopu at', dur: 1200 }, splat: { e: '🥶', n: '', dur: 2200 },
-  serenade: { e: '🎸', n: 'Serenat yap', dur: 7000 }, swoon: { e: '😍', n: '', dur: 7000 },
+  serenade: { e: '🎻', n: 'Serenat yap', dur: 7000 }, swoon: { e: '😍', n: '', dur: 7000 },
 });
 const SOC3 = ['cheers', 'fistbump', 'pillow', 'situp2', 'toss', 'snowball', 'serenade'];
 EMO_CAT.social.push(...SOC3);
@@ -49,9 +49,9 @@ function drawSitup(g, p, em, look, X, Y, now, held) {
   const shown = Math.max(0, Math.floor((t - P * .45) / P) + 1);
   const face = p.dir === 1 ? 1 : 2, fs = face === 2 ? 1 : -1, hx = X - 3 * fs, hy = Y - 2;
   // mat
-  g.fillStyle = '#2f7a5a'; g.fillRect(fs > 0 ? X - 22 : X - 10, Y - 1, 32, 2); g.fillStyle = '#46a07a'; g.fillRect(fs > 0 ? X - 22 : X - 10, Y - 1, 32, 1);
+  g.fillStyle = '#2f7a5a'; g.fillRect(fs > 0 ? X - 22 : X - 4, Y - 1, 26, 2); g.fillStyle = '#46a07a'; g.fillRect(fs > 0 ? X - 22 : X - 4, Y - 1, 26, 1);
   // bacaklar: diz yukarıda
-  const kx = hx + 6 * fs, ky = Y - 8.5, fx = hx + 10.5 * fs, fy = Y - 1;
+  const kx = hx + 2.6 * fs, ky = Y - 5, fx = hx + 5.2 * fs, fy = Y - 1;
   K2.leg([hx, hy], [kx, ky], [fx, fy]);
   // gövde (baş + üst gövde) kalçada döner
   const a = (-Math.PI / 2 + e * (Math.PI / 2 + .28)) * fs, strain = e > .75;
@@ -140,11 +140,24 @@ function drawEmote4(g, p, em, look, X, Y, now) {
       if (t < 1600) bubble(g, win ? 'Brrr! 🥶' : 'Sırılsıklam! 💦', X, Y - 34); K2.tag(); return true;
     }
     case 'serenade': {
-      K2.body(d0); const strum = Math.sin(now / 90) * 1.2, gx = X + side * 1, gy = Y - 8;
-      g.fillStyle = OUTC; g.beginPath(); g.ellipse(gx - side * 1, gy + 1, 4, 3.2, 0, 0, 7); g.fill(); g.fillStyle = '#c87a3a'; g.beginPath(); g.ellipse(gx - side * 1, gy + 1, 3.2, 2.5, 0, 0, 7); g.fill(); g.fillStyle = '#3a2210'; g.beginPath(); g.arc(gx - side * 1, gy + 1, .9, 0, 7); g.fill();
-      g.fillStyle = OUTC; g.save(); g.translate(gx, gy); g.rotate(-.5 * side); g.fillRect(side > 0 ? 1 : -9, -1, 8, 2); g.fillStyle = '#8a5a2e'; g.fillRect(side > 0 ? 2 : -8, -.5, 6, 1); g.restore();
-      K2.arm([side > 0 ? R : L, S], [gx + side * 5, gy - 3.5]); K2.arm([side > 0 ? L : R, S], [gx - side * 1 + strum * .4, gy + strum * .3]);
-      for (let i = 0; i < 3; i++) { const u = ((now / 1500) + i / 3) % 1; g.globalAlpha = 1 - u; emoteIcon(g, i % 2 ? '🎶' : '🎵', X + side * (6 + u * 14), Y - 18 - u * 12 + Math.sin(u * 9) * 2); } g.globalAlpha = 1;
+      // keman çenenin altında (sap yukarı-ileri), yay öbür elde ileri geri
+      K2.body(d0); const sw = Math.sin(now / 260), vx = X + side * 1.5, vy = Y - 13.5;
+      const bx = X - side * (2.5 - sw * 3), by = Y - 9;
+      K2.arm([side > 0 ? L : R, S], [bx, by]);
+      g.save(); g.translate(vx, vy); g.scale(side, 1); g.rotate(-.38);
+      g.fillStyle = OUTC; g.beginPath(); g.ellipse(-2, 0, 3.4, 2.8, 0, 0, 7); g.ellipse(2, 0, 2.9, 2.4, 0, 0, 7); g.fill(); g.fillRect(4, -1.1, 7.5, 2.2); g.fillRect(11, -1.8, 2.4, 3.6);
+      g.fillStyle = '#b8541c'; g.beginPath(); g.ellipse(-2, 0, 2.6, 2.1, 0, 0, 7); g.ellipse(2, 0, 2.1, 1.7, 0, 0, 7); g.fill();
+      g.fillStyle = '#e08a44'; g.fillRect(-3.6, -1.4, 2, .8); g.fillStyle = '#5a2a10'; g.fillRect(-.3, -1.6, .7, .9); g.fillRect(-.3, .7, .7, .9);
+      g.fillStyle = '#1e140c'; g.fillRect(1, -.45, 10.4, .9); g.fillStyle = '#e8dcc0'; g.fillRect(-1.2, -1, .6, 2);
+      g.fillStyle = '#4a2a12'; g.fillRect(11.4, -1.2, 1.6, 2.4);
+      g.restore();
+      // yay
+      g.lineCap = 'round'; g.strokeStyle = OUTC; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx - side * 1.5, by + 1.2); g.lineTo(bx + side * 10, by - 4.5); g.stroke();
+      g.strokeStyle = '#e8dcc0'; g.lineWidth = .7; g.beginPath(); g.moveTo(bx - side * 1, by + .9); g.lineTo(bx + side * 9.6, by - 4.3); g.stroke(); g.lineCap = 'butt';
+      // öbür el sapta
+      const nx = vx + side * 10 * Math.cos(.38), ny = vy - 10 * Math.sin(.38);
+      K2.arm([side > 0 ? R : L, S], [nx, ny + .5]);
+      for (let i = 0; i < 3; i++) { const u = ((now / 1500) + i / 3) % 1; g.globalAlpha = 1 - u; emoteIcon(g, i % 2 ? '🎶' : '🎵', X + side * (8 + u * 14), Y - 22 - u * 12 + Math.sin(u * 9) * 2); } g.globalAlpha = 1;
       K2.tag(); return true;
     }
     case 'swoon': {
@@ -174,7 +187,7 @@ setEmote = function (k) {
   else if (k === 'situp2') { ixSend(o.id, { k: 'holdReq' }); toast(`🦶 ${o.name} ayaklarını tutarsa mekiğe başlayacaksın…`); }
   else if (k === 'toss') { me.emote = { k, t }; ixSend(o.id, { k: 'toss' }); sfx('whoosh'); }
   else if (k === 'snowball') { const w = winterNow(); me.emote = { k, t, w, dx: o.x - me.x, dy: o.y - me.y }; sfx('whoosh', .5); setTimeout(() => ixSend(o.id, { k: 'snow', w }), 700); }
-  else if (k === 'serenade') { me.emote = { k, t }; ixSend(o.id, { k: 'ser' }); toast(`🎸 ${o.name} için serenat yapıyorsun!`); }
+  else if (k === 'serenade') { me.emote = { k, t }; ixSend(o.id, { k: 'ser' }); toast(`🎻 ${o.name} için serenat yapıyorsun!`); }
 };
 const _onIxF = onIx;
 onIx = function (m) {
@@ -188,7 +201,7 @@ onIx = function (m) {
     case 'holdOk': { me.dir = o && o.x < me.x ? 1 : 2; me.emote = { k: 'situp2', t, cheer: `${who} tutuyor 💪` }; toast(`🦶 ${who} ayaklarını tutuyor, başla!`); return; }
     case 'toss': if (busy) return; face(); me.emote = { k: 'tossed', t }; vibrate(60); setTimeout(() => { sfx('hit', .5); shake(2); }, 1100); toast(`🎈 ${who} seni havaya attı!`); return;
     case 'snow': if (busy) return; me.dir = 0; me.emote = { k: 'splat', t, w: m.w }; sfx('hurt', .4); vibrate(50); toast(m.w ? `❄️ ${who} sana kartopu attı!` : `💦 ${who} sana su balonu attı!`); return;
-    case 'ser': if (busy) return; face(); me.emote = { k: 'swoon', t }; toast(`🎸 ${who} sana serenat yapıyor! 💕`); return;
+    case 'ser': if (busy) return; face(); me.emote = { k: 'swoon', t }; toast(`🎻 ${who} sana keman çalıyor! 💕`); return;
   }
   return _onIxF(m);
 };
