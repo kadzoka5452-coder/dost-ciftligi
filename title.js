@@ -51,6 +51,7 @@ function openSettings() {
   vol('sfx', '🔊 Efekt sesi'); vol('amb', '🌿 Ortam sesi'); vol('mus', '🎵 Müzik');
   row('📳 Titreşim', tog('vibe'));
   row('⚔️ Otomatik saldırı', tog('auto'), 'Silahın varsa yakındaki canavara kendiliğinden vurur');
+  if (typeof backupRow === 'function') backupRow(row);
   document.getElementById('settings').classList.remove('hidden');
 }
 
