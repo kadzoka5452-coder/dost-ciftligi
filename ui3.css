@@ -1,0 +1,57 @@
+/* =========================================================
+   Takvim ve ayarlar — HUD ile aynı koyu ceviz + altın tema
+   ========================================================= */
+.cal2, .set2 {
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10) !important; border: 3px solid #1a0e06 !important; border-radius: 16px !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), 0 10px 40px rgba(0, 0, 0, .55) !important; padding: 12px !important;
+}
+/* ---------- takvim ---------- */
+.cal2 { --sc: #e86a9a; width: min(860px, 100%); max-height: 94vh; display: flex; flex-direction: column; gap: 8px; }
+.c2Head { display: flex; align-items: center; gap: 8px; }
+.c2Title { flex: 1; text-align: center; } .c2Title h2 { margin: 0; color: #ffe08a; text-shadow: 0 2px 0 #000; font-size: 22px; } .c2Title span { font-size: 12px; color: #c9b08a; font-weight: 700; }
+.c2Nav { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(180deg, #6a4a32, #4e3422); border: 2px solid #1a0e06; color: #ffe08a; font-weight: 900; padding: 0; }
+.c2Wx { display: flex; gap: 6px; } .c2Wx div { flex: 1; background: rgba(0, 0, 0, .3); border: 1px solid rgba(216, 178, 90, .35); border-radius: 10px; padding: 5px 8px; text-align: center; }
+.c2Wx span { display: block; font-size: 10px; color: #c9b08a; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; } .c2Wx b { font-size: 13px; }
+.c2Body { display: flex; gap: 10px; min-height: 0; flex: 1; }
+.c2Grid { flex: 1.6; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; background: #f6e7c8; border: 2px solid #1a0e06; border-radius: 12px; padding: 8px; box-shadow: inset 0 0 0 2px #d8b25a, inset 0 6px 0 var(--sc); align-content: start; }
+.c2Dn { text-align: center; font-size: 11px; font-weight: 900; color: #7a4e22; padding: 4px 0 2px; }
+.c2Day { position: relative; min-height: 50px; background: #fffaf0; border: 1px solid #e0c898; border-radius: 8px; padding: 3px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 2px; color: #3b1d08; }
+.c2Day b { width: 100%; font-size: 12px; } .c2Day img { width: 20px; height: 20px; border-radius: 50%; border: 1px solid #3b1d08; image-rendering: pixelated; background: #f0dcb0; }
+.c2Day .c2E { font-size: 18px; line-height: 1; }
+.c2Day.past { opacity: .45; } .c2Day.fest { background: linear-gradient(160deg, #fff, #ffe8f0); border-color: var(--sc); }
+.c2Day.bday { box-shadow: inset 0 -3px 0 #f0b030; }
+.c2Day.today { border: 2px solid #c0501a; background: #fff1d6; box-shadow: 0 0 0 2px rgba(255, 154, 58, .45); }
+.c2Day em { position: absolute; right: 3px; top: 3px; font-style: normal; font-size: 8px; font-weight: 900; color: #fff; background: #c0501a; border-radius: 6px; padding: 0 4px; }
+.c2Side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.c2Lbl { font-size: 11px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: var(--hud-gold, #d8b25a); border-bottom: 1px solid rgba(216, 178, 90, .3); padding-bottom: 3px; }
+.c2Ev { display: flex; gap: 8px; background: rgba(0, 0, 0, .28); border: 1px solid rgba(216, 178, 90, .3); border-left: 4px solid #f0b030; border-radius: 10px; padding: 7px; }
+.c2Ev.fest { border-left-color: var(--sc); }
+.c2Ic { width: 34px; height: 34px; flex: none; font-size: 26px; line-height: 34px; text-align: center; border-radius: 50%; image-rendering: pixelated; background: #f6e7c8; border: 2px solid #1a0e06; }
+.c2Ev b { display: block; font-size: 13px; } .c2Ev small { color: #ffd08a; font-weight: 800; font-size: 11px; } .c2Ev p { margin: 2px 0 0; font-size: 11px; color: #e0ccaa; }
+.c2None { font-size: 12px; color: #c9b08a; padding: 8px; }
+.c2FishL { font-size: 11px; color: #e8d8b8; background: rgba(0, 0, 0, .25); border-radius: 10px; padding: 6px 8px; }
+.c2FishL img { image-rendering: pixelated; }
+@media (max-width: 700px) { .c2Body { flex-direction: column; } .c2Day { min-height: 40px; } .c2Day img { width: 16px; height: 16px; } }
+/* ---------- ayarlar ---------- */
+.set2 { width: min(560px, 100%); max-height: 92vh; display: flex; flex-direction: column; }
+.s2Head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; } .s2Head h2 { margin: 0; color: #ffe08a; text-shadow: 0 2px 0 #000; }
+.s2Tabs { display: flex; gap: 4px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(216, 178, 90, .3); border-radius: 12px; padding: 4px; margin-bottom: 8px; }
+.s2Tabs button { flex: 1; background: transparent; border: none; box-shadow: none; color: #c9b08a; font-weight: 800; font-size: 13px; padding: 7px 4px; border-radius: 9px; white-space: nowrap; }
+.s2Tabs button.on { background: linear-gradient(180deg, #8a6440, #5e4028); color: #fff; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .6); }
+.set2 #setRows { overflow-y: auto; flex: 1; background: #f6e7c8; color: #3b1d08; border: 2px solid #1a0e06; border-radius: 12px; padding: 4px 10px; box-shadow: inset 0 0 0 2px #d8b25a; min-height: 220px; }
+.set2 .setRow { border-bottom: 1px solid #e0c898 !important; padding: 11px 2px !important; }
+.set2 .setRow:last-child { border-bottom: none !important; }
+.set2 .setRow b { font-size: 14px; } .set2 .setRow small { color: #7a5a3a; opacity: 1 !important; }
+/* anahtar görünümlü açma/kapama */
+.tg.sw { position: relative; min-width: 0 !important; width: 74px; height: 30px; padding: 0 10px 0 32px !important; border-radius: 16px !important; background: #c8b08a !important; border: 2px solid #8a6a4a !important; color: #5a3a1a !important; font-size: 11px; font-weight: 900; text-align: right; transition: background .15s; }
+.tg.sw::before { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 0 rgba(0, 0, 0, .3); transition: left .15s; }
+.tg.sw.on { background: #5aa83e !important; border-color: #2f6a1a !important; color: #fff !important; padding: 0 32px 0 10px !important; text-align: left; }
+.tg.sw.on::before { left: 47px; }
+.set2 .seg { background: #e8d4a8; border-radius: 10px; padding: 3px; gap: 2px !important; }
+.set2 .seg button { background: transparent !important; border: none !important; border-radius: 8px !important; padding: 6px 9px !important; color: #6a3e1a; font-weight: 800; }
+.set2 .seg button.on { background: #a0521a !important; color: #fff !important; box-shadow: 0 2px 0 #6a3010; }
+.set2 input[type=range] { accent-color: #c0501a; }
+.set2 .zv { color: #a0521a; font-weight: 900; }
+.set2 #setClose { margin-top: 10px; background: linear-gradient(180deg, #7ac05a, #4a8a32) !important; color: #fff !important; border: 2px solid #1a0e06 !important; border-radius: 10px !important; text-shadow: 0 1px 0 #0006; }
+.set2 .setRow > div:first-child { flex: 1; min-width: 0; }
+.tg.sw { flex: none !important; width: 74px !important; max-width: 74px; line-height: 26px; box-sizing: border-box; }
