@@ -406,6 +406,7 @@ function performAction(pid, a) {
       }
       break;
     }
+    case 'tornado': case 'sunpull': ringAction(a, r, m); break;
     case 'shoot': {
       W.proj = W.proj || {}; const pl = W.proj[m.id] || (W.proj[m.id] = []);
       pl.push({ id: W.nid++, k: 'arrow', own: 'p', x: a.x, y: a.y, vx: Math.cos(a.ang) * 11, vy: Math.sin(a.ang) * 11, dmg: a.pow, crit: a.crit, life: .9 });
@@ -715,7 +716,7 @@ function monsterUpdate(dt) {
     for (let i = pl.length - 1; i >= 0; i--) {
       const pr = pl[i]; pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt;
       let dead = pr.life <= 0 || mapSolid(m, Math.floor(pr.x), Math.floor(pr.y));
-      if (!dead && pr.own === 'p') { for (let j = list.length - 1; j >= 0; j--) { const mo = list[j]; if (Math.hypot(mo.x - pr.x, mo.y - .35 - pr.y) < .6) { hitMonster(m, list, j, pr.dmg, pr.crit, pr.vx, pr.vy); dead = true; break; } } }
+      if (!dead && pr.own === 'p') { for (let j = list.length - 1; j >= 0; j--) { const mo = list[j]; if (Math.hypot(mo.x - pr.x, mo.y - .35 - pr.y) < (pr.pierce ? .9 : .6)) { if (pr.pierce) { if (pr.hits[mo.id]) continue; pr.hits[mo.id] = 1; hitMonster(m, list, j, pr.dmg, false, pr.vx * .3, pr.vy * .3); continue; } hitMonster(m, list, j, pr.dmg, pr.crit, pr.vx, pr.vy); dead = true; break; } } }
       else if (!dead && pr.own === 'm') { for (const pp of here) if (Math.hypot(pp.x - pr.x, pp.y - .45 - pr.y) < .45) { hurtPlayer(pp, pr.dmg, pr.x, pr.y); dead = true; break; } }
       if (dead) pl.splice(i, 1);
     }

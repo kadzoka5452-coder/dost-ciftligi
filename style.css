@@ -432,3 +432,13 @@ body.land #storyCv { max-height: 64vh; } body.land #storyPic { width: 44px; heig
 #quotaBox b { color: #2f5a1a; } #quotaBox small { color: #7a4a24; }
 #quotaBox .qbar { height: 6px; background: #c8a070; border-radius: 3px; overflow: hidden; margin: 3px 0 1px; } #quotaBox .qbar i { display: block; height: 100%; }
 body.land #quotaBox { top: calc(env(safe-area-inset-top) + 176px); width: 130px; font-size: 11px; }
+
+/* efsanevi yüzükler */
+#ringHud { position: fixed; left: calc(env(safe-area-inset-left) + 10px); bottom: calc(env(safe-area-inset-bottom) + 84px); z-index: 5; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+#ringHud .rh { display: flex; align-items: center; gap: 5px; background: #1a1418cc; border: 2px solid #5a4a3a; border-radius: 6px; padding: 3px 7px; color: #f2e6d0; font-size: 13px; }
+#ringHud .bar { width: 70px; height: 7px; background: #3a2e2a; border-radius: 4px; overflow: hidden; } #ringHud .bar i { display: block; height: 100%; transition: width .1s; }
+#ringHud .dots i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #3a4a5a; margin-right: 2px; border: 1px solid #8fd0ff55; } #ringHud .dots i.on { background: #8fd0ff; box-shadow: 0 0 6px #8fd0ff; }
+#ringHud .sh { color: #bfe6ff; }
+#sunBtn { position: fixed; right: calc(env(safe-area-inset-right) + 116px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 62px; height: 62px; border-radius: 50%; z-index: 6; font-size: 28px; background: radial-gradient(circle at 35% 30%, #ffd870, #f07a20 70%, #a8501a); border: 3px solid #5a2a0a; box-shadow: 0 4px 0 #0006, 0 0 14px #f0a03088; color: #fff; }
+#sunBtn.cd { filter: grayscale(.85) brightness(.75); box-shadow: 0 4px 0 #0006; } #sunBtn span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; text-shadow: 0 2px 0 #000; }
+body.land #sunBtn { right: calc(env(safe-area-inset-right) + 102px); width: 54px; height: 54px; font-size: 24px; }

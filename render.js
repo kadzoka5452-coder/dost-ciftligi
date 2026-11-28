@@ -273,6 +273,7 @@ function fx(k, tx, ty) {
 
 // ---------- Karakterler ----------
 function drawPlayer(g, p, x, y) {
+  if (p === me && typeof drawSunFx === 'function') drawSunFx(g, Math.round(x * T), Math.round(y * T) + 3, performance.now());
   if (p === me && me.inv && Date.now() < me.inv && Math.floor(Date.now() / 80) % 2) return;
   let X = Math.round(x * T), Y = Math.round(y * T) + 3;
   const LK = lookWithGear(p.look || playerLook(p.color), p === me ? gearLook() : p.gl);
@@ -627,6 +628,7 @@ function render(dt) {
     const el = q._t ? Math.min(.2, (performance.now() - q._t) / 1000) : 0, qx = q.x + q.vx * el, qy = q.y + q.vy * el;
     ents.push({ y: qy + .6, f: () => {
       const X = qx * T, Y = qy * T; g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 9, 3, 1.2, 0, 0, 7); g.fill();
+      if (q.k === 'tornado') { drawTornado(g, X, Y, now); return; }
       if (q.k === 'fire') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(X, Y, 0, X, Y, 10); gr.addColorStop(0, 'rgba(255,150,40,.6)'); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(X - 10, Y - 10, 20, 20); g.restore(); g.drawImage(SPR.fireball, X - 5, Y - 5); if (Math.random() < .5) particles.push({ x: X, y: Y, vx: (Math.random() - .5) * 20, vy: -10, l: .3, c: '#ffb347', s: 1 }); }
       else if (q.k === 'rock') { g.fillStyle = OUTC; g.beginPath(); g.arc(X, Y, 3.6, 0, 7); g.fill(); g.fillStyle = '#8f979a'; g.beginPath(); g.arc(X, Y, 2.6, 0, 7); g.fill(); g.fillStyle = '#b8bec0'; g.fillRect(X - 1.5, Y - 1.5, 1.5, 1); }
       else { g.save(); g.translate(X, Y); g.rotate(Math.atan2(q.vy, q.vx)); g.drawImage(SPR.arrow, -6, -2.5); g.restore(); }
