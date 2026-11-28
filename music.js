@@ -81,7 +81,7 @@ function mperc(t, kind) {
 }
 function musSchedule() {
   const c = SND.ctx; if (!c) return; musBus();
-  const target = SETTINGS.mus * (document.hidden ? 0 : 1) * .9;
+  const target = SETTINGS.mus * (document.hidden ? 0 : 1) * .9 * (typeof storyPlaying !== 'undefined' && storyPlaying ? .35 : 1);
   const mode = musMode();
   if (mode !== MUS.mode) { if (MUS.mode && MUS.fade > 0) { MUS.fade -= .06; MUS.bus.gain.setTargetAtTime(target * Math.max(0, MUS.fade), c.currentTime, .08); if (MUS.fade > 0) return; } MUS.mode = mode; MUS.step = 0; MUS.bar = 0; MUS.next = c.currentTime + .2; }
   MUS.fade = Math.min(1, MUS.fade + .04); MUS.bus.gain.setTargetAtTime(target * MUS.fade, c.currentTime, .4);

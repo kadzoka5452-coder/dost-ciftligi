@@ -91,8 +91,10 @@ drawScene = function (g, sc, t, now) {
       const fl = .7 + .3 * Math.sin(now / 80); const gr = g.createRadialGradient(160, 140, 0, 160, 140, 110); gr.addColorStop(0, `rgba(255,120,40,${.45 * fl})`); gr.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = gr; g.fillRect(0, 0, W2, H);
       sigil(160, 148, 60, .5 + .3 * Math.sin(now / 400));
       g.fillStyle = '#5a3a1a'; g.fillRect(150, 142, 20, 4); g.fillStyle = '#ff8a2a'; g.beginPath(); g.moveTo(152, 142); g.quadraticCurveTo(160, 120 - 6 * fl, 168, 142); g.fill(); g.fillStyle = '#ffd84a'; g.beginPath(); g.moveTo(156, 142); g.quadraticCurveTo(160, 130 - 4 * fl, 164, 142); g.fill();
-      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6, x = 160 + Math.cos(a) * 55, y = 150 + Math.sin(a) * 16, b = Math.sin(now / 300 + i) * 1.5; robe(x, y + b, .9); }
-      ch(me2, 290, 118, 1, 0); return;
+      const al = typeof CINE !== 'undefined' && CINE.alert && CINE.sc === sc ? (now - CINE.alert) / 1000 : -1;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6, x = 160 + Math.cos(a) * 55, y = 150 + Math.sin(a) * 16, b = al >= 0 ? 0 : Math.sin(now / 300 + i) * 1.5; robe(x + (al >= 0 ? Math.min(1, al) * 4 : 0), y + b, .9, al >= 0); }
+      if (al < 0) ch(me2, 266, 118, 1, 0); else if (al < 2.5) g.drawImage(charSpr(me2, 2, [1, 0, 2, 0][Math.floor(al * 10) % 4]), Math.round(266 + Math.max(0, al - .4) * 110), 118, 32, 48);
+      return;
     }
     case 'gate': case 'gate2': {
       const won = sc.bg === 'gate2'; sky('#0a0610', '#1a1020'); for (let i = 0; i < 20; i++) { g.fillStyle = '#2a1e28'; g.fillRect((i * 41) % W2, (i * 23) % 90, 18, 10); } g.fillStyle = '#20161e'; g.fillRect(0, 130, W2, 50);

@@ -92,7 +92,7 @@ function playStory(id) {
   M.classList.remove('hidden');
   const scenes = SCENES[id]; let si = 0, li = 0, shown = 0, full = '', t0 = performance.now(), raf = 0;
   const done = () => { cancelAnimationFrame(raf); M.classList.add('hidden'); storyPlaying = false; const s = storySeen(); s.push(id); localStorage.setItem(seenKey(), JSON.stringify(s)); if (id === 'fin') toast('🌻 Hikayeyi bitirdin! Tebrikler!'); };
-  const setLine = () => { const [who, text] = scenes[si].lines[li]; $('storyWho').textContent = who; $('storyWho').style.display = who ? '' : 'none'; full = text; shown = 0; };
+  const setLine = () => { const [who, text, fx] = scenes[si].lines[li]; $('storyWho').textContent = who; $('storyWho').style.display = who ? '' : 'none'; full = text; shown = 0; if (typeof cineLine === 'function') cineLine(fx, who, scenes[si]); };
   const next = () => {
     if (shown < full.length) { shown = full.length; return; }
     li++; if (li >= scenes[si].lines.length) { si++; li = 0; t0 = performance.now(); if (si >= scenes.length) return done(); }

@@ -413,3 +413,13 @@ body.land #placeBtn, body.land #placeBar { top: calc(env(safe-area-inset-top) + 
 .qCard { background: #fff3d6; border: 2px solid #c8945a; border-radius: 4px; padding: 6px 9px; margin: 4px 0; font-size: 14px; color: #3b1d08; text-align: left; }
 .qCard b { display: block; margin-bottom: 2px; } .qCard .ok, .qCard.ok { color: #3f7a26; } .qCard small { color: #8a5a2e; } .qCard.dim { color: #8a6a4a; }
 .bdCard.acc { box-shadow: inset 0 0 0 3px #6ab04c; }
+
+/* sinematik ara sahneler */
+#storyCut { background: #000; gap: 8px; }
+#storyCv { border: 0; border-radius: 0; max-height: 70vh; box-shadow: 0 0 60px #0008; }
+#storyTxt { background: linear-gradient(#1a1418f2, #0e0a0ef2); border: 2px solid #5a4a3a; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #8a6a4a55; color: #f2e6d0; display: flex; gap: 12px; align-items: flex-start; min-height: 76px; }
+#storyTxt b { color: #e8b86a; } #storyTxt i { color: #e8b86a; }
+#storyCol { flex: 1; min-width: 0; }
+#storyPic { width: 56px; height: 56px; flex: 0 0 56px; image-rendering: pixelated; border: 2px solid #8a6a4a; border-radius: 4px; background: #2a1e2a; }
+#storySkip { background: #1a1418cc; color: #e8d8c0; border-color: #5a4a3a; }
+body.land #storyCv { max-height: 64vh; } body.land #storyPic { width: 44px; height: 44px; flex-basis: 44px; }
