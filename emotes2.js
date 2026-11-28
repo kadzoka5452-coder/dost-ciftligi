@@ -22,7 +22,7 @@ if (typeof PFR_IX !== 'undefined') Object.assign(PFR_IX, { hf: 6, hs: 5, selfie:
 // ---------------- yüz ifadeleri ----------------
 const EMO_FACE = {
   laugh: ['happy', 'grin'], happy: ['happy', 'smile'], love: ['happy', 'smile'], surprised: ['round', 'o'], scared: ['round', 'o'], sad: ['sleepy', 'sad'], cry: ['sleepy', 'sad'],
-  angry: ['sharp', 'flat'], question: ['normal', 'smirk'], wave: ['normal', 'grin'], dance: ['happy', 'grin'], twerk: ['sharp', 'smirk'], pushup: ['sharp', 'flat'], situp: ['sharp', 'flat'],
+  angry: ['sharp', 'flat'], question: ['normal', 'smirk'], wave: ['normal', 'grin'], dance: ['happy', 'grin'], pushup: ['sharp', 'flat'], situp: ['sharp', 'flat'],
   handstand: ['round', 'grin'], hug: ['happy', 'smile'], carry: ['happy', 'grin'], carried: ['happy', 'smile'], punch: ['sharp', 'grin'], dizzy: ['dot', 'o'], prank: ['sharp', 'smirk'],
   tickled: ['happy', 'grin'], blush: ['happy', 'smile'], boo: ['sharp', 'o'], halay: ['happy', 'grin'], arm: ['sharp', 'flat'], passout: ['happy', 'o'], lie: ['happy', 'flat'], sit: [null, 'smile'],
   clap: ['happy', 'grin'], cheer: ['happy', 'grin'], yawn: ['sleepy', 'o'], shrug: ['normal', 'flat'], facepalm: ['sleepy', 'flat'], kiss: ['happy', 'o'], jump: ['happy', 'grin'], flex: ['sharp', 'grin'],

@@ -78,13 +78,13 @@ function canTill(m, x, y) { return canTillAny(m, x, y); }
 Object.assign(EMOTES, {
   happy: { e: '😊', n: 'Mutlu', dur: 3000 }, surprised: { e: '😮', n: 'Şaşkın', dur: 2500 }, scared: { e: '😱', n: 'Korkmuş', dur: 3000 },
   sad: { e: '😔', n: 'Üzgün', dur: 4000 }, question: { e: '🤔', n: 'Sorgula', dur: 3000 },
-  twerk: { e: '🍑', n: 'Twerk', dur: 6000 }, pushup: { e: '💪', n: 'Şınav', dur: 10000 }, situp: { e: '🔥', n: 'Mekik', dur: 10000 }, handstand: { e: '🤸', n: 'Amuda kalk', dur: 6000 },
+  pushup: { e: '💪', n: 'Şınav', dur: 10000 }, situp: { e: '🔥', n: 'Mekik', dur: 10000 }, handstand: { e: '🤸', n: 'Amuda kalk', dur: 6000 },
   carry: { e: '👰', n: 'Kucağına al', keep: 1 }, carried: { e: '💕', n: '', keep: 1 }, punch: { e: '👊', n: 'Şakadan vur', dur: 700 }, dizzy: { e: '💫', n: '', dur: 1800 },
   prank: { e: '🤡', n: 'Şaka yap', dur: 2500 }, tickled: { e: '😂', n: '', dur: 2600 }, blush: { e: '😳', n: '', dur: 2600 },
   boo: { e: '👻', n: 'Korkut', dur: 1300 }, halay: { e: '🪘', n: 'Halay', dur: 15000 }, arm: { e: '💪', n: 'Bilek güreşi', keep: 1 },
 });
 Object.assign(EMOTES, { passout: { e: '😵', n: '', keep: 1 } });
-const EMO_CAT = { mood: ['laugh', 'happy', 'love', 'surprised', 'scared', 'sad', 'cry', 'angry', 'question', 'wave'], move: ['sit', 'lie', 'dance', 'twerk', 'pushup', 'situp', 'handstand'], social: ['hug', 'carry', 'punch', 'prank', 'boo', 'halay', 'arm'] };
+const EMO_CAT = { mood: ['laugh', 'happy', 'love', 'surprised', 'scared', 'sad', 'cry', 'angry', 'question', 'wave'], move: ['sit', 'lie', 'dance', 'pushup', 'situp', 'handstand'], social: ['hug', 'carry', 'punch', 'prank', 'boo', 'halay', 'arm'] };
 const SOCIAL = new Set(EMO_CAT.social);
 function buildEmoteMenu() {
   const em = $('emoteMenu'); em.innerHTML = '';
@@ -113,7 +113,6 @@ function setEmote(k) {
     if (k === 'arm') { if (aw) return; ixSend(o.id, { k: 'armReq' }); return toast(`💪 ${o.name} arkadaşına bilek güreşi teklif edildi…`); }
   }
   if (k === 'lie' || k === 'sit' || k === 'pushup' || k === 'situp' || k === 'handstand') me.dir = 0;
-  if (k === 'twerk') me.dir = 3;
   me.emote = { k, t: Date.now() };
 }
 
@@ -238,13 +237,6 @@ function drawEmote2(g, p, em, look, X, Y, now) {
     case 'question': {
       g.save(); g.translate(X, Y - 12); g.rotate(Math.sin(now / 500) * .14); g.drawImage(charSpr(look, 0, 0), -8, -11, 16, 24); g.restore();
       txt('?', X + 8 + Math.sin(now / 200), Y - 30, '#ffd23a', 10); tag(); icon('🤔', -4); say(); return true;
-    }
-    case 'twerk': {
-      const spr = charSpr(look, 3, 0), w = Math.round(Math.sin(now / 65) * 1.6), b = Math.round(Math.abs(Math.sin(now / 65)) * 1.5), base = Y - 21;
-      g.drawImage(spr, 0, 26, 32, 22, X - 8 + w, base + 13 - b, 16, 11);
-      g.drawImage(spr, 0, 0, 32, 26, X - 8, base + 1, 16, 13);
-      if (Math.floor(now / 500) % 2) emoteIcon(g, '🎵', X + 11, Y - 30 + Math.sin(now / 200) * 3);
-      tag(); icon('🍑'); say(); return true;
     }
     case 'pushup': {
       const ph = (Math.sin(now / 330) + 1) / 2, a = .03 + ph * .3, px = X + 11, py = Y - 3, th = -Math.PI / 2 + a;
