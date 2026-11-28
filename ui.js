@@ -4,10 +4,10 @@
    sohbet, dükkan, inşaat ve sandık pencereleri, ana menü
    ========================================================= */
 const SKINS = ['#f8dcc0', '#f3c391', '#e0a878', '#c98c5a', '#9a6440', '#6e4428'];
-const HAIRC = ['#1f1410', '#4a2f1a', '#7a4a24', '#c4472a', '#e8c56a', '#b9b4ad', '#3d6fc4', '#e84393', '#2f8f6a'];
-const CLOTH = ['#e74c3c', '#3498db', '#9b59b6', '#f39c12', '#1abc9c', '#e84393', '#2c3e50', '#6a8a3a', '#f6f0e2', '#8a5a2e', '#f4d03f', '#111111'];
-const PANTC = ['#3d5a8a', '#2c3e50', '#5a4a3a', '#6e4a2a', '#8e5aa8', '#c0392b', '#3f7a5a', '#f6f0e2', '#e84393', '#111111'];
-const HSTY = [['short', 'Kısa'], ['long', 'Uzun'], ['pony', 'At kuyruğu'], ['bun', 'Topuz'], ['spiky', 'Dikenli'], ['wavy', 'Dalgalı'], ['braid', 'Örgü'], ['pig', 'İki örgü'], ['bob', 'Küt'], ['curly', 'Kıvırcık'], ['afro', 'Afro'], ['side', 'Yan ayrık'], ['mohawk', 'Mohikan'], ['bald', 'Kel']];
+const HAIRC = ['#1f1410', '#4a2f1a', '#7a4a24', '#a8623a', '#c4472a', '#e8c56a', '#f2e6b0', '#b9b4ad', '#f4f4f4', '#3d6fc4', '#7a4ab0', '#e84393', '#f08aa8', '#2f8f6a', '#3ab0b0'];
+const CLOTH = ['#e74c3c', '#3498db', '#9b59b6', '#f39c12', '#1abc9c', '#e84393', '#2c3e50', '#6a8a3a', '#f6f0e2', '#8a5a2e', '#f4d03f', '#111111', '#f8b8c8', '#a8d8f0', '#b8e0a0', '#c8b0e8', '#7a1a2a', '#3a5a3a', '#8a8a92', '#e8a060'];
+const PANTC = ['#3d5a8a', '#2c3e50', '#5a4a3a', '#6e4a2a', '#8e5aa8', '#c0392b', '#3f7a5a', '#f6f0e2', '#e84393', '#111111', '#a8c8e8', '#d8b888', '#8a8a92', '#2a6a8a'];
+const HSTY = [['short', 'Kısa'], ['long', 'Uzun'], ['pony', 'At kuyruğu'], ['bun', 'Topuz'], ['spiky', 'Dikenli'], ['wavy', 'Dalgalı'], ['braid', 'Örgü'], ['pig', 'İki örgü'], ['bob', 'Küt'], ['curly', 'Kıvırcık'], ['afro', 'Afro'], ['side', 'Yan ayrık'], ['mohawk', 'Mohikan'], ['bald', 'Kel'], ['buzz', 'Asker tıraşı'], ['undercut', 'Undercut'], ['curtain', 'Orta ayrık'], ['emo', 'Emo kâkül'], ['topknot', 'Samuray topuzu'], ['twin', 'İki topuz'], ['sidepony', 'Yan at kuyruğu'], ['hime', 'Düz kâküllü uzun'], ['shag', 'Katlı'], ['dread', 'Rasta']];
 const HATS = [[null, 'Yok'], ['scarf', 'Eşarp'], ['bandana', 'Bandana'], ['straw', 'Hasır şapka'], ['cap', 'Kep'], ['beanie', 'Bere'], ['beret', 'Fransız bere'], ['flower', 'Çiçek taç'], ['bow', 'Kurdele'], ['helmet', 'Baret']];
 const BEARDS = [[null, 'Yok'], ['stubble', 'Kirli sakal'], ['mus', 'Bıyık'], [true, 'Sakal']];
 const GLASSES = [[null, 'Yok'], ['round', 'Yuvarlak'], ['sun', 'Güneş']];

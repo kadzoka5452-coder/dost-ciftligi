@@ -4,8 +4,11 @@
    göz ve ağız şekilleri yüz önizlemeleriyle, büyük dönebilen
    önizleme ve rastgele karakter düğmesi
    ========================================================= */
-const EYE_ST = [['normal', 'Normal'], ['round', 'Kocaman'], ['sharp', 'Keskin'], ['sleepy', 'Uykulu'], ['happy', 'Mutlu'], ['dot', 'Nokta']];
-const MOUTH_ST = [['smile', 'Gülümseme'], ['grin', 'Sırıtma'], ['flat', 'Düz'], ['smirk', 'Yan gülüş'], ['o', 'Şaşkın'], ['tongue', 'Dil'], ['sad', 'Üzgün']];
+const EYE_ST = [['normal', 'Normal'], ['round', 'Kocaman'], ['cute', 'Parlak'], ['sharp', 'Keskin'], ['sleepy', 'Uykulu'], ['tired', 'Yorgun'], ['happy', 'Mutlu'], ['wink', 'Göz kırp'], ['dot', 'Nokta']];
+const MOUTH_ST = [['smile', 'Gülümseme'], ['grin', 'Sırıtma'], ['teeth', 'Kocaman gülüş'], ['cat', 'Kedi ağzı'], ['flat', 'Düz'], ['smirk', 'Yan gülüş'], ['pout', 'Büzük'], ['o', 'Şaşkın'], ['tongue', 'Dil'], ['sad', 'Üzgün']];
+const BROWS = [[null, 'Normal'], ['thin', 'İnce'], ['thick', 'Kalın'], ['angry', 'Çatık'], ['worried', 'Endişeli']];
+const TOPS = [['hoodie', 'Kapüşonlu'], ['tshirt', 'Tişört'], ['stripes', 'Çizgili'], ['sweater', 'Kazak'], ['jacket', 'Ceket'], ['vest', 'Yelek'], ['overalls', 'Bahçıvan tulumu']];
+const TOP2 = ['#f6f0e2', '#111111', '#e74c3c', '#3498db', '#f4d03f', '#6a8a3a', '#e84393', '#8a5a2e', '#2c3e50', '#f39c12'];
 let crTab = 'face', crSpinHold = 0;
 const FACE_CACHE = {};
 function facePreview(look) {
@@ -30,13 +33,18 @@ buildCreator = function () {
     sec('Göz şekli', chips(EYE_ST, 'es', true));
     sec('Göz rengi', sw(EYES, 'eye'));
     sec('Ağız', chips(MOUTH_ST, 'ms', true));
+    sec('Kaşlar', chips(BROWS, 'brow', true));
+    sec('Yüz detayı', chips([[false, 'Yok'], [true, 'Çiller']], 'frk', true));
+    sec('Allık', chips([[false, 'Yok'], [true, 'Pembe yanak']], 'blush', true));
     sec('Sakal / bıyık', chips(BEARDS, 'beard'));
     sec('Gözlük', chips(GLASSES, 'glasses'));
   } else if (crTab === 'hair') {
     sec('Saç modeli', chips(HSTY, 'hs', true));
     sec('Saç rengi', sw(HAIRC, 'hair'));
   } else {
-    sec('Üst', sw(CLOTH, 'shirt'));
+    sec('Üst tipi', chips(TOPS, 'top'));
+    sec('Üst rengi', sw(CLOTH, 'shirt'));
+    if (['stripes', 'jacket', 'vest'].includes(crLook.top)) sec(crLook.top === 'stripes' ? 'Çizgi rengi' : crLook.top === 'jacket' ? 'İç tişört rengi' : 'Yelek rengi', sw(TOP2, 'top2'));
     sec('Alt', chips([[false, '👖 Pantolon'], [true, '👗 Etek']], 'dress'));
     sec('Alt rengi', sw(PANTC, 'pants'));
     sec('Şapka', chips(HATS, 'hat'));
@@ -56,6 +64,6 @@ function crPrevTools() {
 function crRandom() {
   const p = a => a[Math.floor(Math.random() * a.length)];
   const g = Math.random() < .5 ? 'm' : 'f';
-  Object.assign(crLook, { g, skin: p(SKINS), hair: p(HAIRC), eye: p(EYES), es: p(EYE_ST)[0], ms: p(MOUTH_ST.slice(0, 5))[0], hs: p(HSTY)[0], shirt: p(CLOTH), pants: p(PANTC), dress: g === 'f' && Math.random() < .4, hat: Math.random() < .5 ? null : p(HATS)[0], hatCol: p(HATC.filter(Boolean)), beard: g === 'm' && Math.random() < .35 ? p(BEARDS)[0] : null, glasses: Math.random() < .2 ? p(GLASSES)[0] : null });
+  Object.assign(crLook, { g, skin: p(SKINS), hair: p(HAIRC), eye: p(EYES), es: p(EYE_ST)[0], ms: p(MOUTH_ST.slice(0, 5))[0], hs: p(HSTY)[0], shirt: p(CLOTH), top: p(TOPS)[0], top2: p(TOP2), brow: p(BROWS)[0], frk: Math.random() < .25, blush: Math.random() < .25, pants: p(PANTC), dress: g === 'f' && Math.random() < .4, hat: Math.random() < .5 ? null : p(HATS)[0], hatCol: p(HATC.filter(Boolean)), beard: g === 'm' && Math.random() < .35 ? p(BEARDS)[0] : null, glasses: Math.random() < .2 ? p(GLASSES)[0] : null });
   sfx('pickup'); buildCreator();
 }
