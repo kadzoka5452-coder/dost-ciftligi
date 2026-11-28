@@ -358,7 +358,7 @@ function talkLine(id, pname, h, again) {
   if (home) pool.push(...L.home); else pool.push(...L.work);
   pool.push(WEEK[(W.day - 1) % 7], pick(SEASON_TALK[seasonOf(W.day)]), pick(SEASON_TALK[seasonOf(W.day)]), pick(WEATHER_TALK[W.weather || 'sun']));
   // dedikodu: önce aile, sonra herkes
-  const others = Object.keys(NPCS).filter(k => k !== id), famPick = d.fam.length && Math.random() < .6 ? pick(d.fam) : pick(others);
+  const others = Object.keys(NPCS).filter(k => k !== id), famPick = (d.fam || []).length && Math.random() < .6 ? pick(d.fam) : pick(others);
   pool.push(`${pick(GOSSIP_IN)}${NPCS[famPick].n.replace(/^(Usta|Doktor|Ressam|Çoban|Ormancı|Madenci|Demirci|Balıkçı|Muhtar) /, '')} ${pick(NPCS[famPick].lines.about)}.`);
   // çiftlik yorumları
   const an = W.animals.length, soil = Object.keys(W.soil).length;

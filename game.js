@@ -823,8 +823,8 @@ function ctxAction() {
   const fp = faintedAt(f); if (fp) return { e: '🤝', fn: () => act({ k: 'revive', target: fp.id }) };
   if (ak === 'bed') return { e: '🛏️', fn: () => { me.sleep = true; me.bedT = W.time; $('sleepBox').classList.remove('hidden'); } };
   if (ak === 'seat') return { e: '🪑', fn: () => sitAt(f.x, f.y) };
-  if (ak === 'shop') return { e: '🛒', fn: () => { if (shopOpen()) openShop(); else toast(W.time < 540 || W.time >= 1020 ? 'Dükkan kapalı (09:00 – 17:00)' : 'Fatma Teyze tezgahta değil'); } };
-  if (ak === 'build') return { e: '🔨', fn: () => { if (builderOpen() || W.build) openBuild(); else toast(W.time < 540 || W.time >= 1020 ? 'Atölye kapalı (09:00 – 17:00)' : 'Usta Ahmet tezgahta değil'); } };
+  if (ak === 'shop') return { e: '🛒', fn: () => { if (shopOpen()) openShop(); else toast(closedMsg('Fatma Teyze', W.time < 540 || W.time >= 1020 ? 'Dükkan kapalı (09:00 – 17:00)' : 'Fatma Teyze tezgahta değil')); } };
+  if (ak === 'build') return { e: '🔨', fn: () => { if (builderOpen() || W.build) openBuild(); else toast(closedMsg('Usta Ahmet', W.time < 540 || W.time >= 1020 ? 'Atölye kapalı (09:00 – 17:00)' : 'Usta Ahmet tezgahta değil')); } };
   if (ak === 'cook') return { e: '🍳', fn: openCook };
   if (ak === 'bundles') return { e: '📜', fn: openCC };
   if (ak === 'board') return { e: '📋', fn: openBoard };
@@ -836,7 +836,7 @@ function ctxAction() {
   { const pc = poiCtx(ak); if (pc) return pc; }
   if (ak === 'elevator') return { e: '🛗', fn: openElevator };
   if (o && o.k === 'mchest') return { e: '🧰', fn: () => act({ k: 'openChest', x: f.x, y: f.y }) };
-  if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast('Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.'); } };
+  if (ak === 'smith') return { e: '⚒️', fn: () => { if (smithOpen()) openSmith(); else toast(closedMsg('Demirci Zeynep', 'Demirhane kapalı. Zeynep 08:00–13:00 ve 15:00–18:00 arası ocağın başında.')); } };
   if (ak === 'inn') return { e: '🍲', fn: () => { if (innOpen()) openInn(); else toast('Han mutfağı kapalı (11:00 – 23:00)'); } };
   if (ak === 'bin') return binCtx(it, id);
   if (o && (o.k === 'p_bench' || o.k === 'p_picnic') && id !== 'axe' && id !== 'pick') return { e: '🪑', fn: () => sitAt(f.x, f.y) };
