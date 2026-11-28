@@ -30,7 +30,7 @@ function festTick() {
 }
 function festAction(pid, a, r) {
   const p = pid === 'host' ? me : others[pid], name = (p && p.name) || 'Çiftçi';
-  if (a.k === 'festPrize') { W.money += Math.max(0, Math.min(2500, a.amt | 0)); r.ok = true; dirty = true; }
+  if (a.k === 'festPrize') { W.money += Math.max(0, Math.min(TL(2500), a.amt | 0)); r.ok = true; dirty = true; }
   else if (a.k === 'buyFest' && IT[a.item]) { const price = Math.max(1, a.price | 0); if (W.money < price) { r.msg = 'Yeterli paran yok 💸'; return; } W.money -= price; r.give[a.item] = (r.give[a.item] || 0) + Math.min(20, a.n | 0 || 1); r.msg = `🛒 ${IT[a.item].n} aldın`; r.ok = true; dirty = true; }
   else if (a.k === 'festFriend' && NPCS[a.npc]) { const fr = W.friend[name] || (W.friend[name] = {}); fr[a.npc] = Math.min(Math.max(heartCap(name, a.npc), fr[a.npc] || 0), (fr[a.npc] || 0) + Math.min(120, a.n | 0)); r.ok = true; dirty = true; }
 }
@@ -101,7 +101,7 @@ function openFestival() {
     if (!done) { const seen = new Set(); for (const s of inv) { if (!s || seen.has(s.id) || !IT[s.id].sell || IT[s.id].tool || IT[s.id].armor) continue; seen.add(s.id); const b = btn(box, '', () => giftPal(pal, s.id, f, M)); b.innerHTML = `<img class="inl" src="${ICON_URL[s.id] || ''}"> ${IT[s.id].n}`; } }
   }
   const shop = sec('🛒 Festival Tezgahı', '<p>Bu güne özel eşyalar:</p>');
-  for (const [id, n, price] of festShop(f)) { if (!IT[id]) continue; const b = btn(shop, '', () => { if (W.money < price) return toast('Yeterli paran yok 💸'); if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buyFest', item: id, n, price }); }); b.innerHTML = `<img class="inl" src="${ICON_URL[id] || ''}"> ${IT[id].n}${n > 1 ? ' ×' + n : ''} — ${price} 💰`; }
+  for (const [id, n, price] of festShop(f)) { if (!IT[id]) continue; const b = btn(shop, '', () => { if (W.money < price) return toast('Yeterli paran yok 💸'); if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buyFest', item: id, n, price }); }); b.innerHTML = `<img class="inl" src="${ICON_URL[id] || ''}"> ${IT[id].n}${n > 1 ? ' ×' + n : ''} — ${price} ₺`; }
   M.classList.remove('hidden');
 }
 function festShop(f) {
@@ -118,8 +118,8 @@ function judgeHarvest(id, f, M) {
   const it = IT[id], base = (it.sell || 0) * (ARTISAN.has(id) ? 1.3 : 1) * (CROPS[id] ? 1.2 : 1);
   const rivals = [['Fatma Teyze', 180 + Math.random() * 120], ['Usta Ahmet', 120 + Math.random() * 200], ['Burak', 200 + Math.random() * 200]];
   const all = [...rivals, [me.name, base]].sort((a, b) => b[1] - a[1]), place = all.findIndex(e => e[0] === me.name) + 1;
-  const prize = [1000, 500, 200][place - 1] || 50; setFestDone(f); act({ k: 'festPrize', amt: prize }); M.classList.add('hidden');
-  toast(place === 1 ? `🥇 ${it.n} birinci oldu! +${prize} 💰` : place === 2 ? `🥈 İkinci oldun! +${prize} 💰` : place === 3 ? `🥉 Üçüncü oldun! +${prize} 💰` : `Katılım ödülü: +${prize} 💰`);
+  const prize = TL([1000, 500, 200][place - 1] || 50); setFestDone(f); act({ k: 'festPrize', amt: prize }); M.classList.add('hidden');
+  toast(place === 1 ? `🥇 ${it.n} birinci oldu! +${prize} ₺` : place === 2 ? `🥈 İkinci oldun! +${prize} ₺` : place === 3 ? `🥉 Üçüncü oldun! +${prize} ₺` : `Katılım ödülü: +${prize} ₺`);
   sfx(place <= 2 ? 'catch' : 'coin');
 }
 function fishContestCatch() { if (fishContest && fishContest.day === W.day && W.time < fishContest.end) { fishContest.n++; toast(`🎣 Yarışma: ${fishContest.n} balık!`); } }
@@ -129,7 +129,7 @@ function fishContestTick() {
   const riv = [['Balıkçı Rıza', 4 + Math.floor(Math.random() * 3)], ['Çiçekçi Burak', 2 + Math.floor(Math.random() * 3)], ['Gitarist Kaan', 1 + Math.floor(Math.random() * 2)]];
   const all = [...riv, [me.name, fc.n]].sort((a, b) => b[1] - a[1]), place = all.findIndex(e => e[0] === me.name) + 1, prize = [1500, 700, 300][place - 1] || 50;
   act({ k: 'festPrize', amt: prize });
-  toast(`🎣 Yarışma bitti! ${fc.n} balıkla ${place}. oldun! +${prize} 💰 (${all.map(e => e[0].split(' ').pop() + ':' + e[1]).join(', ')})`);
+  toast(`🎣 Yarışma bitti! ${fc.n} balıkla ${place}. oldun! +${prize} ₺ (${all.map(e => e[0].split(' ').pop() + ':' + e[1]).join(', ')})`);
 }
 
 // ---------------- takvim ----------------

@@ -413,7 +413,7 @@ function performAction(pid, a) {
     }
     case 'openChest': {
       if (!o || o.k !== 'mchest') break;
-      delete objs[key]; for (const [id, n] of o.loot) add(id, n); if (o.gold) { W.money += o.gold; r.msg = `💰 Sandıktan ${o.gold} altın çıktı!`; } r.ok = true; break;
+      delete objs[key]; for (const [id, n] of o.loot) add(id, n); if (o.gold) { W.money += o.gold; r.msg = `₺ Sandıktan ${fmtTL(o.gold)} çıktı!`; } r.ok = true; break;
     }
     case 'upgrade': {
       const tr = TIERS[a.lv]; if (!tr || !IT[a.tool] || !IT[a.tool].tool) break;
@@ -426,7 +426,7 @@ function performAction(pid, a) {
       if (a.target === 'host') doRevive(name); else { const c = conns.find(c => c.peer === a.target); c && c.send({ t: 'revive', by: name }); }
       r.msg = '🤝 Arkadaşını ayağa kaldırdın!'; r.ok = true; break;
     }
-    case 'doctor': { const fee = Math.min(150, W.money); W.money -= fee; r.doctor = fee; r.ok = true; break; }
+    case 'doctor': { const fee = Math.min(TL(150), W.money); W.money -= fee; r.doctor = fee; r.ok = true; break; }
     case 'unplace': {
       if (!m.house) break;
       let ok = objs[key] && objs[key].k.startsWith('f_') ? key : null;
@@ -496,8 +496,8 @@ function hostNewDay() {
   for (const k of Object.keys(W.objs)) if (k.startsWith('mine_')) delete W.objs[k];
   W.mons = {}; W.mineDay = {}; W.proj = {}; W.drops = W.drops.filter(d => !(d.map || '').startsWith('mine_'));
   const earned = W.bin, ship = W.binItems || {}; W.binItems = {}; W.binLast = {};
-  W.money += W.bin; W.bin = 0; W.day++; W.time = 360;
-  npcNewDay();
+  quotaEarn(W.bin); W.money += W.bin; W.bin = 0; W.day++; W.time = 360;
+  npcNewDay(); econApply(); quotaCheck();
   W.weather = W.tomorrow || rollWeather(W.day); W.tomorrow = rollWeather(W.day + 1);
   let seasonMsg = null;
   if (seasonDay(W.day) === 1 && W.day > 1) {
@@ -508,7 +508,7 @@ function hostNewDay() {
   }
   if (isWet()) for (const s of Object.values(W.soil)) s.w = 1;
   dirty = true;
-  let fee = 0; for (const _ of passOut) { const f2 = Math.min(300, Math.floor(W.money * .1)); W.money -= f2; fee += f2; }
+  let fee = 0; for (const _ of passOut) { const f2 = Math.min(TL(300), Math.floor(W.money * .1)); W.money -= f2; fee += f2; }
   const d = { t: 'day', day: W.day, earned, built, weather: W.weather, tomorrow: W.tomorrow, seasonMsg, ship, passOut, fee };
   broadcast(d); onNewDay(d); saveWorld(); flushWorld();
 }
@@ -647,7 +647,7 @@ function applyRes(r) {
   try { skillGain(r.give, r.k || (r.rid && ACTK[r.rid])); } catch (e) { }
   addInv(r.give); if (r.bag) gotBag(r.bag); if (r.msg) toast(r.msg); if (r.dlg && !r.hev) showDialog(r.dlg); if (r.hev) setTimeout(() => { if (dynScene(r.hev)) playStory(r.hev); }, 150); poiRes(r);
   if (r.up) { const s = inv.find(q => q && q.id === r.up.tool); if (s) { s.lv = r.up.lv; buildHotbar(); saveInv(); if (!$('smithModal').classList.contains('hidden')) openSmith(); } }
-  if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 3.5, y: 11.6, dir: 3 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} 💰)` : ''}`); }
+  if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 3.5, y: 11.6, dir: 3 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} ₺)` : ''}`); }
 }
 function doRevive(by) { if (!me.faint) return; me.faint = false; energy = Math.max(energy, 30); me.hp = Math.max(me.hp, 40); $('faintBox').classList.add('hidden'); toast(`🤝 ${by} seni ayağa kaldırdı!`); }
 function hurtMe(dmg, fx0, fy0) {
@@ -675,12 +675,12 @@ function genMineFloor(n) {
   }
   if (n % 5 === 0 || n === MINE_MAX) {
     const [x, y] = take(), loot = [[n >= 20 ? 'gold' : 'iron', ri(3, 6)], ['gem', ri(1, 2 + (n >> 4))], [n >= 30 ? 'elmas' : 'copper', n >= 30 ? 1 : ri(5, 9)]];
-    objs[K(x, y)] = { k: 'mchest', loot: loot.concat(rollChestLoot(n, true)), gold: n * 40 };
+    objs[K(x, y)] = { k: 'mchest', loot: loot.concat(rollChestLoot(n, true)), gold: TL(n * 40) };
     if (n < MINE_MAX) { const [lx, ly] = take(); objs[K(lx, ly)] = { k: 'ladder' }; }
     spawnBoss(n, mons, m);
     if (n % 5 !== 0) {}
   } else {
-    if (Math.random() < .3) { const [cx2, cy2] = take(); objs[K(cx2, cy2)] = { k: 'mchest', loot: rollChestLoot(n, false), gold: n * 10 }; }
+    if (Math.random() < .3) { const [cx2, cy2] = take(); objs[K(cx2, cy2)] = { k: 'mchest', loot: rollChestLoot(n, false), gold: TL(n * 10) }; }
     const cnt = Math.min(10, 3 + Math.floor(n / 5)), tier = n >= 20 ? 2 : n >= 10 ? 1 : 0, sc = 1 + n * .08, dsc = 1 + n * .04;
     for (let i = 0; i < cnt && open.length; i++) {
       const [x, y] = take(), r = Math.random(), k = n >= 28 && r < .18 ? 'spirit' : n >= 20 && r < .38 ? 'skel' : n >= 15 && r < .55 ? 'crab' : n >= 5 && r < .75 ? 'bat' : 'slime', M = MONS[k];
@@ -974,7 +974,7 @@ function update(dt) {
   if (role === 'guest' && hostConn && hostConn.open && (sendT -= dt) <= 0) { sendT = .08; hostConn.send({ t: 'p', p: pubMe() }); }
   $('dayV').textContent = SEASONS[seasonOf(W.day)].e + ' ' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][(W.day - 1) % 7] + '. ' + seasonDay(W.day);
   $('timeV').textContent = (WEATHER[W.weather || 'sun'].e) + ' ' + fmtTime(W.time);
-  $('moneyV').textContent = W.money; $('shopMoney').textContent = W.money; $('smithMoney').textContent = W.money;
+  $('moneyV').textContent = fmtTL(W.money); $('shopMoney').textContent = fmtTL(W.money); $('smithMoney').textContent = fmtTL(W.money);
   $('energyFill').style.height = (energy / ENERGYMAX * 100) + '%'; $('hpFill').style.height = (me.hp / HPMAX * 100) + '%';
   sel = selId(); const a = ctxAction().e; if (a !== lastAct) { $('actBtn').textContent = a; lastAct = a; }
 }
@@ -1006,7 +1006,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir, name: a.name })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, quota: W.quota, econ: W.econ, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir, name: a.name })) } });
 }
 
 // ---------- Döngü ----------

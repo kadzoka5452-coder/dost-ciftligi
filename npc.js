@@ -400,8 +400,8 @@ function npcAction(pid, a, r) {
     else if (!it || !it.sell) return;
     else if (wish && !wish.done && wish.item === item) {
       if ((a.have || 0) >= wish.n) {
-        const pay = it.sell * wish.n * 3 + 50; add(item, -wish.n); W.money += pay; wish.done = 1, wish.doneDay = W.day; addF(60);
-        text = pick([`Harikasın! Tam da bunu arıyordum. Al bakalım, ${pay} altın senin! 🙏`, `Aaa, getirmişsin! Çok teşekkürler, ${pay} altın senin.`, `Sen bir tanesin! Şu ${pay} altını al, hak ettin.`]);
+        const pay = it.sell * wish.n * 3 + TL(50); add(item, -wish.n); W.money += pay; quotaEarn(pay); wish.done = 1, wish.doneDay = W.day; addF(60);
+        text = pick([`Harikasın! Tam da bunu arıyordum. Al bakalım, ${fmtTL(pay)} senin! 🙏`, `Aaa, getirmişsin! Çok teşekkürler, ${fmtTL(pay)} senin.`, `Sen bir tanesin! Şu ${fmtTL(pay)} senin, hak ettin.`]);
       } else text = `Bana ${wish.n} tane ${it.n} lazım, sende ${a.have || 0} tane var. Biraz daha bulabilir misin?`;
     } else if (W.gifted[key] === W.day) text = pick(['Bugün zaten bir hediye verdin, çok naziksin! Yarın yine gel.', 'Bu kadar hediyeyi hak etmiyorum, yarın görüşelim!']);
     else {

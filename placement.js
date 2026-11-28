@@ -99,14 +99,14 @@ function questsHTML() {
   h += '<h3>📋 Görevler</h3>'; let any = false;
   for (const [id, w] of Object.entries(myAccepted())) {
     const it = IT[w.item]; if (!it) continue; any = true; const have = invCount(w.item), left = w.exp - W.day;
-    h += `<div class="qCard${w.done ? ' ok' : ''}"><b><img class="inl" src="${ICON_URL[w.item] || ''}"> ${NPCS[id].n}: ${w.n} ${it.n}</b><div>${w.done ? '✅ Teslim edildi' : `Sende: ${have}/${w.n} · Ödül: ${wishReward(id)} 💰 · ⏳ ${left <= 0 ? 'Son gün!' : (left + 1) + ' gün'}`}</div><small>Teslim için dükkanın önündeki ilan panosuna git.</small></div>`;
+    h += `<div class="qCard${w.done ? ' ok' : ''}"><b><img class="inl" src="${ICON_URL[w.item] || ''}"> ${NPCS[id].n}: ${w.n} ${it.n}</b><div>${w.done ? '✅ Teslim edildi' : `Sende: ${have}/${w.n} · Ödül: ${wishReward(id)} ₺ · ⏳ ${left <= 0 ? 'Son gün!' : (left + 1) + ' gün'}`}</div><small>Teslim için dükkanın önündeki ilan panosuna git.</small></div>`;
   }
   const q = W.hunt && W.hunt.active;
-  if (q && MONS[q.k]) { any = true; h += `<div class="qCard${q.got >= q.n ? ' ok' : ''}"><b>⚔️ Bahattin: ${q.n} ${MONS[q.k].n} avla</b><div>${q.got >= q.n ? '✅ Tamam! Ödülünü madenin girişinde Bahattin\'den al' : `İlerleme: ${q.got || 0}/${q.n} · Ödül: ${q.pay} 💰`}</div></div>`; }
+  if (q && MONS[q.k]) { any = true; h += `<div class="qCard${q.got >= q.n ? ' ok' : ''}"><b>⚔️ Bahattin: ${q.n} ${MONS[q.k].n} avla</b><div>${q.got >= q.n ? '✅ Tamam! Ödülünü madenin girişinde Bahattin\'den al' : `İlerleme: ${q.got || 0}/${q.n} · Ödül: ${q.pay} ₺`}</div></div>`; }
   if (!any) h += '<div class="qCard dim">Aktif görevin yok. Dükkanın önündeki 📋 ilan panosundan görev kabul edebilirsin.</div>';
   return h;
 }
-function wishReward(id) { const w = W.wish[id], it = IT[w.item]; return (it.sell || 10) * w.n * 3 + 50; }
+function wishReward(id) { const w = W.wish[id], it = IT[w.item]; return (it.sell || 10) * w.n * 3 + TL(50); }
 function openBoard() {
   let M = $('boardModal');
   if (!M) { M = document.createElement('div'); M.id = 'boardModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide"><h2>📋 Köy İlan Panosu</h2><p class="hint">Birkaç köylü aradığını buraya asıyor (en fazla 4 ilan). Bir ilanı kabul et, istenen eşyayı getirip teslim et, ödülü kap! Kabul ettiklerin ☰ Menüde görünür. Süresi dolan ilan kalkar.</p><div id="boardList"></div><button class="big" id="boardClose">Kapat</button></div>'; document.body.appendChild(M); $('boardClose').onclick = () => M.classList.add('hidden'); }
@@ -114,7 +114,7 @@ function openBoard() {
   const ids = Object.keys(W.wish || {}).filter(id => NPCS[id] && IT[W.wish[id].item]).sort((a, b) => (W.wish[a].done ? 1 : 0) - (W.wish[b].done ? 1 : 0));
   for (const id of ids) {
     const w = W.wish[id], it = IT[w.item], have = invCount(w.item), card = document.createElement('div'); card.className = 'bdCard' + (w.done ? ' done' : '');
-    card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${w.n} tane <b>${it.n}</b> arıyor</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} 💰 + arkadaşlık · Sende: ${have}/${w.n} · ⏳ ${w.exp - W.day <= 0 ? 'Son gün!' : (w.exp - W.day + 1) + ' gün kaldı'}`}</small></div>`;
+    card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${w.n} tane <b>${it.n}</b> arıyor</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} ₺ + arkadaşlık · Sende: ${have}/${w.n} · ⏳ ${w.exp - W.day <= 0 ? 'Son gün!' : (w.exp - W.day + 1) + ' gün kaldı'}`}</small></div>`;
     if (!w.done) {
       const mine = !!myAccepted()[id], b = document.createElement('button'); b.className = 'jRe';
       if (!mine) { b.textContent = '📋 Kabul et'; b.onclick = () => { acceptWish(id); openBoard(); }; }

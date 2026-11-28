@@ -120,8 +120,8 @@ function poiAction(pid, a, r) {
   } else if (a.id === 'lockbox') {
     if (P.box) { r.msg = '📦 Sandık boş. İçindekiler artık senin hikâyende.'; return; }
     if (!(a.key > 0)) { r.msg = '🔒 Paslı, eski bir sandık. Kilidi var ama anahtarı yok...'; return; }
-    P.box = name; r.give.pasli_anahtar = -1; r.give.dede_mektup = 1; r.give.r_luck = 1; r.give.pinar = 1; W.money += 2000;
-    r.msg = '🔓 Anahtar döndü! İçinde bir mektup, şans yüzüğü, Pınar Suyu ve 2000 altın!';
+    P.box = name; r.give.pasli_anahtar = -1; r.give.dede_mektup = 1; r.give.r_luck = 1; r.give.pinar = 1; W.money += TL(2000);
+    r.msg = `🔓 Anahtar döndü! İçinde bir mektup, şans yüzüğü, Pınar Suyu ve ${fmtTL(TL(2000))}!`;
     const txt = `🗝️ ${name} ormandaki gizli sandığı açtı!`; showChat('npc', '🌲 Orman', txt); broadcast({ t: 'chat', id: 'npc', name: '🌲 Orman', text: txt });
   } else if (a.id === 'wreck') {
     const wk = Math.floor(day / 7), k = 'wreck|' + name; if (P[k] === wk) { r.msg = '⛵ Batık kayıkta bu hafta başka bir şey yok.'; return; } P[k] = wk;

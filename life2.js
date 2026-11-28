@@ -163,11 +163,11 @@ function ccAction(pid, a, r) {
   if ((a.have || 0) < n) { r.msg = `${n} tane ${IT[id].n} gerekli`; return; }
   st[a.i] = 1; r.give[id] = (r.give[id] || 0) - n; r.ok = true; dirty = true; r.msg = `📜 ${IT[id].n} bağışlandı`;
   if (bundleDone(a.ri, a.bi)) {
-    const [rid, rn] = B.rew; if (rid === '$') W.money += rn; else r.give[rid] = (r.give[rid] || 0) + rn;
-    r.msg = `🎁 ${B.n} tamamlandı! Ödül: ${rid === '$' ? rn + ' 💰' : IT[rid].n + (rn > 1 ? ' ×' + rn : '')}`;
+    const [rid, rn] = B.rew; if (rid === '$') W.money += TL(rn); else r.give[rid] = (r.give[rid] || 0) + rn;
+    r.msg = `🎁 ${B.n} tamamlandı! Ödül: ${rid === '$' ? rn + ' ₺' : IT[rid].n + (rn > 1 ? ' ×' + rn : '')}`;
     const say = txt => { showChat('npc', '📜 Muhtar Hasan', txt); broadcast({ t: 'chat', id: 'npc', name: '📜 Muhtar Hasan', text: txt }); };
     if (roomDone(a.ri)) { W.unlock = W.unlock || {}; W.unlock[R.id] = true; say(`${R.e} ${R.n} tamamlandı! Kasabaya yeni bir nimet geldi: ${R.unlock}. ${R.ud}`); }
-    if (CC_ROOMS.every((_, ri) => roomDone(ri)) && !W.ccFinal) { W.ccFinal = 1; W.money += 10000; say('🎉 Bütün odalar tamamlandı! Kasaba yeniden doğdu. Hepimiz adına teşekkürler, işte 10.000 altın! Bu gece şenlik var!'); }
+    if (CC_ROOMS.every((_, ri) => roomDone(ri)) && !W.ccFinal) { W.ccFinal = 1; W.money += TL(10000); say('🎉 Bütün odalar tamamlandı! Kasaba yeniden doğdu. Hepimiz adına teşekkürler, işte 10.000 altın! Bu gece şenlik var!'); }
   }
 }
 let ccRoom = 0;
@@ -192,7 +192,7 @@ function renderCC() {
   R.bundles.forEach((B, bi) => {
     const st = ccState(ccRoom, bi), done = bundleDone(ccRoom, bi), card = document.createElement('div'); card.className = 'ccBundle' + (done ? ' done' : '');
     const [rid, rn] = B.rew;
-    card.innerHTML = `<div class="ccH"><b>${done ? '🎁' : '📦'} ${B.n}</b><span>Ödül: ${rid === '$' ? rn + ' 💰' : `<img class="inl" src="${ICON_URL[rid] || ''}"> ${IT[rid] ? IT[rid].n : rid}${rn > 1 ? ' ×' + rn : ''}`}</span></div><div class="ccSlots"></div>`;
+    card.innerHTML = `<div class="ccH"><b>${done ? '🎁' : '📦'} ${B.n}</b><span>Ödül: ${rid === '$' ? rn + ' ₺' : `<img class="inl" src="${ICON_URL[rid] || ''}"> ${IT[rid] ? IT[rid].n : rid}${rn > 1 ? ' ×' + rn : ''}`}</span></div><div class="ccSlots"></div>`;
     const slots = card.querySelector('.ccSlots');
     B.need.forEach(([id, n], i) => {
       const it = IT[id], have = it ? invCount(id) : 0, s = document.createElement('button'); s.className = 'ccSlot' + (st[i] ? ' got' : have >= n ? ' can' : '');

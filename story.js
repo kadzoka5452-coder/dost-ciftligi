@@ -63,9 +63,9 @@ function storyTick() {
   const S = W.story, C = STORY[S.ch]; if (!C) return;
   if (C.steps.every(stepDone)) {
     S.ev.push(C.end); S.ch++;
-    const [money, item] = C.rew; W.money += money;
+    const [money0, item] = C.rew, money = TL(money0); W.money += money;
     if (item) for (let i = 0; i < item[1]; i++) W.drops.push({ id: W.nid++, map: 'farm', x: 27.5 + (i % 3) * .4 - .4, y: 12.3 + Math.floor(i / 3) * .3, item: item[0], n: 1 });
-    const txt = `📖 Bölüm tamamlandı: ${C.t}! Ödül: ${money} 💰${item ? ` + ${IT[item[0]].n}${item[1] > 1 ? ' ×' + item[1] : ''} (çiftlik evinin önünde)` : ''}`;
+    const txt = `📖 Bölüm tamamlandı: ${C.t}! Ödül: ${fmtTL(money)}${item ? ` + ${IT[item[0]].n}${item[1] > 1 ? ' ×' + item[1] : ''} (çiftlik evinin önünde)` : ''}`;
     showChat('npc', '📖 Hikaye', txt); broadcast({ t: 'chat', id: 'npc', name: '📖 Hikaye', text: txt });
     sfx('catch'); dirty = true;
   }
@@ -197,7 +197,7 @@ function openJournal() {
   STORY.forEach((C, i) => {
     const st = i < S.ch ? 'done' : i === S.ch ? 'now' : 'lock';
     h += `<div class="jCh ${st}"><b>${st === 'done' ? '✅' : st === 'now' ? '📍' : '🔒'} Bölüm ${i + 1}: ${st === 'lock' ? '???' : C.t}</b>`;
-    if (st !== 'lock') h += C.steps.map(s => `<div>${stepDone(s) || st === 'done' ? '✅' : '▫️'} ${s.d}</div>`).join('') + `<small>Ödül: ${C.rew[0]} 💰${C.rew[1] ? ' + ' + IT[C.rew[1][0]].n : ''}</small>`;
+    if (st !== 'lock') h += C.steps.map(s => `<div>${stepDone(s) || st === 'done' ? '✅' : '▫️'} ${s.d}</div>`).join('') + `<small>Ödül: ${C.rew[0]} ₺${C.rew[1] ? ' + ' + IT[C.rew[1][0]].n : ''}</small>`;
     if (st === 'done') h += `<button class="jRe" data-ev="${C.end}">▶ Sahneyi tekrar izle</button>`;
     h += '</div>';
   });

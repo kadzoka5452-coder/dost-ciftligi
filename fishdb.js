@@ -86,8 +86,8 @@ const d0 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function bossKilled(m, mo) {
   W.bossDead = (W.bossDead || 0) + 1;
   for (const [id, n] of [['kral_kiskac', 1], ['elmas', 3], ['obsidian', 3], ['iksir', 5]]) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + (Math.random() - .5), y: mo.y + (Math.random() - .5), item: id, n });
-  W.money += 5000;
-  const txt = '🦀 Dev Taş Yengeci yenildi! Bahattin\'in intikamı alındı. +5000 💰'; showChat('npc', '⚔️ Bahattin', txt); broadcast({ t: 'chat', id: 'npc', name: '⚔️ Bahattin', text: txt });
+  W.money += TL(5000);
+  const txt = '🦀 Dev Taş Yengeci yenildi! Bahattin\'in intikamı alındı. +5000 ₺'; showChat('npc', '⚔️ Bahattin', txt); broadcast({ t: 'chat', id: 'npc', name: '⚔️ Bahattin', text: txt });
   if (W.story) W.story.ev.push('boss:' + W.day);
 }
 const _dynScene3 = dynScene;

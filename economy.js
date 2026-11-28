@@ -1,0 +1,73 @@
+'use strict';
+/* =========================================================
+   Ekonomi: Türk Lirası (₺), haftalık enflasyon ve 3 günlük
+   banka taksiti (kota). Dede Osman çiftliği ipotek ettirmiş;
+   banka her 3 günde bir taksit ister. Kazanç taksiti
+   karşılamazsa icra memurları gelir ve hacze el koyar.
+   ========================================================= */
+const ECON = { k: 10, rate: .03 }; // 1 eski birim = 10 ₺; haftada %3 enflasyon
+const econE = () => W ? Math.pow(1 + ECON.rate, Math.floor((W.day - 1) / 7)) : 1;
+const TL = v => Math.round((v || 0) * ECON.k * econE());
+const fmtTL = n => Math.round(n || 0).toLocaleString('tr-TR') + ' ₺';
+// fiyat tablolarını TL ve enflasyona göre güncelle (her gün)
+function econApply() {
+  if (!W) return; const K = ECON.k, E = econE(), r5 = v => v >= 100 ? Math.round(v / 5) * 5 : Math.round(v);
+  for (const it of Object.values(IT)) { if (it._bp === undefined) { it._bp = it.price || 0; it._bs = it.sell || 0; } if (it._bp) it.price = r5(it._bp * K * E); if (it._bs) it.sell = Math.max(1, Math.round(it._bs * K * E)); }
+  const tab = o => { if (!o) return; if (o._bp === undefined) o._bp = o.price || 0; if (o._bp) o.price = r5(o._bp * K * E); };
+  TIERS.forEach(tab); Object.values(HOUSE_UPG).forEach(tab); Object.values(PLOTS).forEach(tab); Object.values(FURN).forEach(tab);
+  if (!BAG_PRICE._b) BAG_PRICE._b = BAG_PRICE.slice(); BAG_PRICE._b.forEach((v, i) => BAG_PRICE[i] = r5(v * K * E));
+  // eski kayıt: parayı bir kerelik TL'ye çevir
+  if (role === 'host' && W.econ !== 1) { W.econ = 1; W.money = Math.round((W.money || 0) * K); W.bin = Math.round((W.bin || 0) * K); dirty = true; }
+  econApply.day = W.day;
+}
+setInterval(() => { try { if (W && running && econApply.day !== W.day) { const first = !econApply.day; econApply(); if (!first && W.day % 7 === 1) toast(`📈 Enflasyon: fiyatlar bu hafta %${Math.round(ECON.rate * 100)} arttı.`); } quotaHud(); } catch (e) { } }, 400);
+
+// ---------------- banka taksiti (kota) ----------------
+const QUOTA_DAYS = 3, qDays = Q => Q.n === 0 && !Q.fails ? 6 : QUOTA_DAYS; // ilk taksit 6 gün, sonrakiler 3 gün
+const quotaTarget = n => TL(250 + 220 * n + 45 * n * n);
+function quotaInit() { if (!W.quota) { W.quota = { n: 0, start: W.day, target: quotaTarget(0), earned: 0, fails: 0 }; dirty = true; const txt = '🏦 Banka: Dede Osman çiftliği ipotek ettirmiş. İlk taksit için 6 günün var, sonra her 3 günde bir taksit. Ödenmezse icra gelir!'; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } }
+function quotaEarn(v) { if (W && W.quota && v > 0) { W.quota.earned += Math.round(v); dirty = true; } }
+// host: yeni günde (gün sayacı arttıktan sonra) kontrol
+function quotaCheck() {
+  if (role !== 'host' || !W) return; quotaInit(); const Q = W.quota;
+  if (W.day < Q.start + qDays(Q)) { const left = Q.start + qDays(Q) - W.day; if (left === 1 && Q.earned < Q.target) { const txt = `⚠️ Banka: Taksit için son gün! ${fmtTL(Q.earned)} / ${fmtTL(Q.target)}. Yarın sabah icra kapıda olabilir.`; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } return; }
+  let txt;
+  if (Q.earned >= Q.target) { txt = `✅ Banka: ${fmtTL(Q.target)} taksit ödendi. Sonraki taksit daha yüksek: ${fmtTL(quotaTarget(Q.n + 1))}.`; W.quota = { n: Q.n + 1, start: W.day, target: quotaTarget(Q.n + 1), earned: Math.max(0, Q.earned - Q.target), fails: Q.fails }; }
+  else { const seized = icraSeize(); txt = `⚖️ İCRA! Taksit ödenmedi (${fmtTL(Q.earned)} / ${fmtTL(Q.target)}). Memurlar ${seized} haczetti.`; W.quota = { n: Q.n, start: W.day, target: quotaTarget(Q.n), earned: 0, fails: Q.fails + 1 }; W.story = W.story || { ch: 0, ev: [] }; W.story.ev.push('icra:' + W.day); }
+  showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); dirty = true;
+}
+// haciz: kasadaki paranın tamamı, sandıklardaki eşyaların yarısı ve bir çiftlik hayvanı
+function icraSeize() {
+  const out = []; if (W.money > 0) { out.push(fmtTL(W.money)); W.money = 0; }
+  let items = 0; for (const objs of Object.values(W.objs || {})) for (const o of Object.values(objs)) if ((o.k === 'p_chest' || o.k === 'f_xfridge') && o.items) o.items.forEach((s, i) => { if (s && Math.random() < .5) { o.items[i] = null; items++; } });
+  if (items) out.push(items + ' sandık eşyasını');
+  const farmA = W.animals.filter(a => ANIMALS[a.k] && ANIMALS[a.k].home !== 'pet'); if (farmA.length) { const a = pick(farmA); W.animals.splice(W.animals.indexOf(a), 1); out.push((a.name || IT[a.k].n) + ' adlı hayvanı'); }
+  return out.length ? out.join(', ') : 'hiçbir şey bulamadı ama tutanak tuttu';
+}
+// HUD: taksit kutusu
+function quotaHud() {
+  let b = $('quotaBox'); const Q = W && W.quota; if (!running || !Q) { if (b) b.classList.add('hidden'); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'quotaBox'; b.className = 'wood'; document.body.appendChild(b); b.onclick = () => toast('🏦 Satış kutusuna koyduğun ürünler, Bahattin\'e satışlar ve pano ödülleri taksite sayılır. Süre dolunca ödenmezse icra gelir.'); }
+  const left = Math.max(0, Q.start + qDays(Q) - W.day), pct = Math.min(100, Math.round(Q.earned / Q.target * 100)), pend = (W.bin || 0);
+  const html = `🏦 Taksit <b>${fmtTL(Q.earned)}</b> / ${fmtTL(Q.target)}${pend ? ` <small>(+${fmtTL(pend)} kutuda)</small>` : ''}<div class="qbar"><i style="width:${pct}%;background:${pct >= 100 ? '#6ab04c' : left <= 1 ? '#e05a3a' : '#e0a83a'}"></i></div><small>${left <= 1 ? '⚠️ Son gün!' : left + ' gün kaldı'}</small>`;
+  if (b._h !== html) { b._h = html; b.innerHTML = html; } b.classList.toggle('hidden', !!anyModalOpen() || !!storyPlaying);
+}
+// icra ara sahnesi
+const _dynSceneE = dynScene;
+dynScene = function (id) {
+  if (typeof id === 'string' && id.startsWith('icra:')) { SCENES[id] = [
+    { bg: 'icra', lines: [N('', 'Sabah kapı sertçe çalındı. Bahçede siyah bir araba duruyordu.'), N('İcra Memuru', 'Yeşiltepe Bankası adına geldik. Taksit ödenmedi. Kanun gereği haciz işlemi başlatıyoruz.', 'beat'), N('İcra Memuru', 'Kasadaki para, sandıklar, hayvanlar... Tutanağa geçiyor. İmzalayın lütfen.'), N('', 'Memurlar giderken komşular pencerelerden izliyordu. Bir sonraki taksiti kaçırmamalısın.')] }]; return true; }
+  return _dynSceneE(id);
+};
+const _drawSceneE = drawScene;
+drawScene = function (g, sc, t, now) {
+  if (sc.bg !== 'icra') return _drawSceneE(g, sc, t, now);
+  _drawSceneE(g, { bg: 'farm' }, t, now);
+  const ch = (look, x, y, dir = 0) => g.drawImage(charSpr(look, dir, 0), Math.round(x), Math.round(y), 32, 48), suit = { hair: '#2a2a30', hs: 'short', shirt: '#22242c', pants: '#22242c', skin: '#e0b090' };
+  const cx = Math.min(64, -80 + t * 160); g.fillStyle = '#141418'; g.fillRect(cx, 130, 76, 22); g.fillRect(cx + 14, 118, 44, 14); g.fillStyle = '#4a5a6a'; g.fillRect(cx + 18, 121, 16, 9); g.fillRect(cx + 38, 121, 16, 9); g.fillStyle = '#2a2a30'; g.beginPath(); g.arc(cx + 16, 152, 6, 0, 7); g.arc(cx + 60, 152, 6, 0, 7); g.fill();
+  if (t > 1.2) { ch(suit, 236, 104, 1); ch(suit, 266, 106, 1); g.fillStyle = '#f2f2f2'; g.fillRect(238, 132, 8, 10); g.fillStyle = '#c0392b'; g.fillRect(239, 140, 6, 1); }
+};
+
+// festival tezgâhı fiyatları da TL
+const _festShopE = festShop;
+festShop = function (f) { const r = _festShopE(f); return Array.isArray(r) ? r.map(([id, n, p]) => [id, n, TL(p)]) : r; };

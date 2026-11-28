@@ -84,7 +84,7 @@ function openGardenTab(L) {
   $('buildNote').textContent = 'Bahçe dekorları çantana gelir. Çiftlikte seçip önündeki boş yere koy; baltayla geri alırsın. Bank ve piknik masasına oturulur.';
   for (const k of Object.keys(GARDEN)) {
     const id = 'c_' + k, it = IT[id], row = document.createElement('div'); row.className = 'shopRow';
-    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} 💰</b>${it.d}</div>`;
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} ₺</b>${it.d}</div>`;
     for (const n of GARDEN[k].walk || k === 'sfence' ? [1, 10] : [1]) { const bt = document.createElement('button'); bt.textContent = n === 1 ? 'Al' : '×10'; bt.disabled = W.money < it.price * n; bt.onclick = () => { if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); setTimeout(openBuild, 300); }; row.appendChild(bt); }
     L.appendChild(row);
   }
@@ -93,7 +93,7 @@ function openGardenTab(L) {
 function shopBagRow(L) {
   const nx = bagLv + 1, row = document.createElement('div'); row.className = 'shopRow';
   if (nx >= BAG_CAP.length) { row.innerHTML = `<div class="e" style="font-size:26px">🎒</div><div class="info"><b>🎒 Çantan en büyük hâlinde</b>${invCap()} eşya alanı ✓</div>`; L.prepend(row); return; }
-  row.innerHTML = `<div class="e" style="font-size:26px">🎒</div><div class="info"><b>${BAG_NAME[nx]} — ${BAG_PRICE[nx]} 💰</b>Envanter alanı ${invCap()} → ${BAG_CAP[nx]} kutu</div>`;
+  row.innerHTML = `<div class="e" style="font-size:26px">🎒</div><div class="info"><b>${BAG_NAME[nx]} — ${BAG_PRICE[nx]} ₺</b>Envanter alanı ${invCap()} → ${BAG_CAP[nx]} kutu</div>`;
   const bt = document.createElement('button'); bt.textContent = 'Al'; bt.disabled = W.money < BAG_PRICE[nx];
   bt.onclick = () => act({ k: 'bagUp', lv: nx }); row.appendChild(bt); L.prepend(row);
 }

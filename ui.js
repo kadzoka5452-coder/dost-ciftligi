@@ -41,7 +41,7 @@ function openSmith() {
     const it = IT[t], has = hasTool(t), lv = toolLv(t), row = document.createElement('div'); row.className = 'shopRow';
     const bt = document.createElement('button');
     if (!has) {
-      row.innerHTML = `<div class="e"><img src="${ICON_URL[t]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} 💰</b>${TOOL_FX[t]}</div>`;
+      row.innerHTML = `<div class="e"><img src="${ICON_URL[t]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} ₺</b>${TOOL_FX[t]}</div>`;
       bt.textContent = 'Satın al'; bt.disabled = W.money < it.price;
       bt.onclick = () => { if (!canFit(t, 1)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: t, n: 1 }); setTimeout(openSmith, 400); };
     } else if (lv >= 3) {
@@ -58,7 +58,7 @@ function openSmith() {
   const hd = document.createElement('h3'); hd.className = 'smithH'; hd.textContent = '⚔️ Silahlar ve zırhlar'; L.appendChild(hd);
   for (const id of ['w_dg1', 'w_dg2', 'w_bow1', 'w_bow2', 'w_sw2', 'ok', 'a_h1', 'a_c1', 'a_b1', 'a_h2', 'a_c2', 'a_b2', 'r_cop']) {
     const it = IT[id]; if (!it || !it.price) continue; const n = id === 'ok' ? 10 : 1, cost = it.price * n, row = document.createElement('div'); row.className = 'shopRow';
-    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n}${n > 1 ? ' ×' + n : ''} — ${cost} 💰</b>${it.d || ''}</div>`;
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n}${n > 1 ? ' ×' + n : ''} — ${cost} ₺</b>${it.d || ''}</div>`;
     const bt = document.createElement('button'); bt.textContent = 'Satın al'; bt.disabled = W.money < cost;
     bt.onclick = () => { if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); setTimeout(openSmith, 400); };
     row.appendChild(bt); L.appendChild(row);
@@ -69,7 +69,7 @@ function openInn() {
   const L = $('innList'); L.innerHTML = '';
   for (const id of INN_LIST) {
     const it = IT[id], row = document.createElement('div'); row.className = 'shopRow';
-    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} 💰</b>${it.d}</div>`;
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} ₺</b>${it.d}</div>`;
     for (const n of [1, 5]) { const bt = document.createElement('button'); bt.textContent = n === 1 ? 'Al' : '×5'; bt.onclick = () => { if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); }; row.appendChild(bt); }
     L.appendChild(row);
   }
@@ -87,7 +87,7 @@ function openCook() {
   $('cookModal').querySelector('.hint').textContent = home ? 'Çantandaki ve buzdolabındaki malzemelerle pişir. Yemekler enerji ve can verir, satınca da iyi para eder.' : 'Malzemelerin varsa pişir. Yemekler enerji ve can verir, satınca da iyi para eder.';
   for (const [k, d] of Object.entries(DISHES)) {
     const ok = Object.entries(d.need).every(([id, n]) => haveCount(id) >= n), row = document.createElement('div'); row.className = 'shopRow';
-    row.innerHTML = `<div class="e"><img src="${ICON_URL[k]}" alt=""></div><div class="info"><b>${d.n}</b>+${d.food} enerji · satış ${d.sell} 💰<div class="need">${Object.entries(d.need).map(([id, n]) => `<span class="${haveCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${haveCount(id)}/${n}${fridgeCount(id) ? ' 🧊' : ''}</span>`).join('')}</div></div>`;
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[k]}" alt=""></div><div class="info"><b>${d.n}</b>+${d.food} enerji · satış ${d.sell} ₺<div class="need">${Object.entries(d.need).map(([id, n]) => `<span class="${haveCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${haveCount(id)}/${n}${fridgeCount(id) ? ' 🧊' : ''}</span>`).join('')}</div></div>`;
     const bt = document.createElement('button'); bt.textContent = 'Pişir'; bt.disabled = !ok;
     bt.onclick = () => {
       if (!Object.entries(d.need).every(([id, n]) => haveCount(id) >= n)) return;
@@ -227,7 +227,7 @@ function showInvTab(t) {
 function itemInfo(s) {
   if (!s) return 'Bir eşyaya dokun, sonra taşımak istediğin yere dokun.';
   const it = IT[s.id];
-  return `<b>${it.n}</b>${s.n > 1 ? ' ×' + s.n : ''}<br>${it.d || (it.seed ? `${CROPS[it.seed].days} günde büyür.` : it.sell ? `Satış: ${it.sell} 💰` : '')}`;
+  return `<b>${it.n}</b>${s.n > 1 ? ' ×' + s.n : ''}<br>${it.d || (it.seed ? `${CROPS[it.seed].days} günde büyür.` : it.sell ? `Satış: ${it.sell} ₺` : '')}`;
 }
 function refreshInvUI() {
   if ($('invModal').classList.contains('hidden')) return;
@@ -284,7 +284,7 @@ function openShop() {
     if (it.seed) { const c = CROPS[it.seed]; info = `${c.days} günde büyür${c.regrow ? `, sonra her ${c.regrow} günde bir verir` : ''} · satış ${IT[it.seed].sell}`; }
     else if (it.animal) { const A = ANIMALS[it.animal]; info = A.home === 'pet' ? 'Evcil hayvan · çiftliğinde dolaşır, sevilmeyi sever' : `${A.home === 'coop' ? 'Kümes' : 'Ahır'} gerekir · ${A.every === 1 ? 'her gün' : A.every + ' günde bir'} ${IT[A.prod].n} ${W.built && W.built[A.home] ? '' : '(henüz yok)'}`; }
     else if (id === 'hay') info = 'Hayvan yemi (tırpanla ottan da çıkar)';
-    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} 💰</b>${info}</div>`;
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[id]}" alt=""></div><div class="info"><b>${it.n} — ${it.price} ₺</b>${info}</div>`;
     for (const n of it.animal ? [1] : [1, 5]) { const bt = document.createElement('button'); bt.textContent = n === 1 ? 'Al' : '×5'; bt.onclick = () => { if (!it.animal && !canFit(id, n)) return toast('🎒 Envanterde yer yok'); if (it.animal) { if (W.money < it.price) return toast('Yeterli paran yok! 💸'); askAnimalName(id, name => act({ k: 'buy', item: id, n: 1, name })); return; } act({ k: 'buy', item: id, n }); }; row.appendChild(bt); }
     L.appendChild(row);
   }
@@ -302,7 +302,7 @@ function openBuild() {
     $('buildNote').textContent = 'Mobilyalar çantana gelir. Evinde seçip yerleştir; taşımak için evde 🛋️ Düzenle tuşunu aç.';
     for (const [k, f] of Object.entries(FURN)) {
       const row = document.createElement('div'); row.className = 'shopRow';
-      row.innerHTML = `<div class="e"><img src="${ICON_URL[k]}" alt=""></div><div class="info"><b>${f.n} — ${f.price} 💰</b>${IT[k].d}</div>`;
+      row.innerHTML = `<div class="e"><img src="${ICON_URL[k]}" alt=""></div><div class="info"><b>${f.n} — ${f.price} ₺</b>${IT[k].d}</div>`;
       const bt = document.createElement('button'); bt.textContent = 'Al'; bt.disabled = W.money < f.price;
       bt.onclick = () => { if (!canFit(k, 1)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: k, n: 1 }); setTimeout(openBuild, 300); };
       row.appendChild(bt); L.appendChild(row);
@@ -312,7 +312,7 @@ function openBuild() {
   { const lv = (W.houseLvl || 0) + 1, u = HOUSE_UPG[lv], row = document.createElement('div'); row.className = 'shopRow';
     const sp = PSPR['bld_farmhouse' + (u ? lv : 2)];
     if (u) {
-      row.innerHTML = `<div class="e"><img src="${sp.toDataURL()}" alt=""></div><div class="info"><b>🏠 ${u.n} — ${u.price} 💰 · ${u.days} gün</b>${u.info}<div class="need">${Object.entries(u.need).map(([id, n]) => `<span class="${invCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${invCount(id)}/${n}</span>`).join('')}</div></div>`;
+      row.innerHTML = `<div class="e"><img src="${sp.toDataURL()}" alt=""></div><div class="info"><b>🏠 ${u.n} — ${u.price} ₺ · ${u.days} gün</b>${u.info}<div class="need">${Object.entries(u.need).map(([id, n]) => `<span class="${invCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${invCount(id)}/${n}</span>`).join('')}</div></div>`;
       const bt = document.createElement('button'), cur = W.build && W.build.b === 'house';
       bt.textContent = cur ? `${W.build.left} gün` : 'Yaptır'; bt.disabled = !!W.build || W.money < u.price || !Object.entries(u.need).every(([id, n]) => invCount(id) >= n);
       bt.onclick = () => { const have = {}; for (const id of Object.keys(u.need)) have[id] = invCount(id); act({ k: 'build', b: 'house', have }); $('buildModal').classList.add('hidden'); };
@@ -324,7 +324,7 @@ function openBuild() {
     const row = document.createElement('div'); row.className = 'shopRow';
     const done = W.built && W.built[k], cur = W.build && W.build.b === k;
     const icon = k === 'silo' ? PSPR.silo : PSPR['bld_' + k];
-    row.innerHTML = `<div class="e"><img src="${icon.toDataURL()}" alt=""></div><div class="info"><b>${p.n} — ${p.price} 💰 · ${p.days} gün</b>${p.info}<div class="need">${Object.entries(p.need).map(([id, n]) => `<span class="${invCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${invCount(id)}/${n}</span>`).join('')}</div></div>`;
+    row.innerHTML = `<div class="e"><img src="${icon.toDataURL()}" alt=""></div><div class="info"><b>${p.n} — ${p.price} ₺ · ${p.days} gün</b>${p.info}<div class="need">${Object.entries(p.need).map(([id, n]) => `<span class="${invCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${invCount(id)}/${n}</span>`).join('')}</div></div>`;
     const bt = document.createElement('button');
     if (done) { bt.textContent = '🔀 Taşı'; bt.onclick = () => { plc.want = k; $('buildModal').classList.add('hidden'); toast(`🔀 Çiftliğine git ve "📍 ${p.n} için yer seç" düğmesine bas`); }; }
     else if (cur) { bt.textContent = `${W.build.left} gün`; bt.disabled = true; }

@@ -405,7 +405,7 @@ function showDayScreen(d) {
     box.innerHTML = `<div class="sunrise">🌅</div><h2>${SEASONS[sz].e} ${SEASONS[sz].n} ${seasonDay(d.day)}</h2><div class="dsub">${dn} · ${yearOf(d.day)}. yıl</div>
       <div class="dweather"><span>Bugün<br><b>${wt.e} ${wt.n}</b></span><span>Yarın<br><b>${tw.e} ${tw.n}</b></span></div>
       ${d.seasonMsg ? `<p><b>${d.seasonMsg}</b></p>` : ''}${d.built ? `<p>🏗️ <b>${d.built}</b> tamamlandı!</p>` : ''}
-      ${passed ? `<p class="warn">😵 Gece 01:00'de uyuyakaldın. Doktor Selin seni eve taşıdı${d.fee ? ` (−${d.fee} 💰)` : ''}. Bugün enerjin yarım.</p>` : ''}
+      ${passed ? `<p class="warn">😵 Gece 01:00'de uyuyakaldın. Doktor Selin seni eve taşıdı${d.fee ? ` (−${d.fee} ₺)` : ''}. Bugün enerjin yarım.</p>` : ''}
       ${!ids.length ? '<p class="dim">Dün hiçbir şey satılmadı.</p>' : ''}<button class="big" id="dayGo">Güne başla ☀️</button>`;
     $('dayGo').onclick = () => { ds.classList.remove('dawn'); close(); };
     showDayScreen.t = setTimeout(() => { ds.classList.remove('dawn'); close(); }, 9000);
@@ -413,9 +413,9 @@ function showDayScreen(d) {
   const ledger = () => {
     const sums = SHIP_CATS.map(() => 0); for (const id of ids) sums[shipCat(id)] += IT[id].sell * ship[id];
     box.className = 'card center dayCard ledger';
-    box.innerHTML = `<h2>📦 Satış Defteri</h2><div class="ledCats">${SHIP_CATS.map(([e, n], i) => sums[i] ? `<div class="lc"><span>${e} ${n}</span><b>${sums[i]} 💰</b></div>` : '').join('')}</div>
+    box.innerHTML = `<h2>📦 Satış Defteri</h2><div class="ledCats">${SHIP_CATS.map(([e, n], i) => sums[i] ? `<div class="lc"><span>${e} ${n}</span><b>${sums[i]} ₺</b></div>` : '').join('')}</div>
       <div class="ledItems">${ids.map(id => `<div class="li" title="${IT[id].n}"><img src="${ICON_URL[id]}"><span>×${ship[id]}</span></div>`).join('')}</div>
-      <div class="ledTot">Toplam: <b id="ledSum">0</b> 💰</div><button class="big" id="dayNext">Devam ▶</button>`;
+      <div class="ledTot">Toplam: <b id="ledSum">0</b> ₺</div><button class="big" id="dayNext">Devam ▶</button>`;
     const total = d.earned || 0, t0 = performance.now();
     const run = () => { const q = Math.min(1, (performance.now() - t0) / 1100); const el = $('ledSum'); if (!el) return; el.textContent = '+' + Math.round(total * q); if (q < 1) { if (Math.random() < .3) sfx('coin', .3); requestAnimationFrame(run); } else sfx('coin'); };
     requestAnimationFrame(run);
@@ -517,7 +517,7 @@ function genHunt() {
   const offers = [];
   for (let i = 0; i < 3; i++) {
     const k = pool[Math.floor(Math.random() * pool.length)], M = MONS[k], n = Math.max(3, Math.round(({ slime: 10, bat: 8, crab: 6, skel: 5, spirit: 4 })[k] * (.7 + Math.random() * .7)));
-    offers.push({ k, n, pay: Math.round(n * M.hp * 1.6 / 10) * 10 + 50, item: Math.random() < .45 ? rollChestLoot(Math.max(1, d), false)[0] : null });
+    offers.push({ k, n, pay: TL(Math.round(n * M.hp * 1.6 / 10) * 10 + 50), item: Math.random() < .45 ? rollChestLoot(Math.max(1, d), false)[0] : null });
   }
   W.hunt = { day: W.day, offers, active: (W.hunt && W.hunt.active) || null, done: (W.hunt && W.hunt.done) || 0 };
   dirty = true;
@@ -532,7 +532,7 @@ function huntAction(pid, a, r) {
   if (a.k === 'sell') {
     const it = IT[a.item], n = Math.max(1, a.n | 0);
     if (!it || !it.sell || !huntBuys(a.item) || (a.have || 0) < n) { r.msg = 'Bunu almam, evlat.'; return; }
-    W.money += it.sell * n; r.give[a.item] = (r.give[a.item] || 0) - n; r.msg = `💰 ${n} ${it.n} sattın (+${it.sell * n})`; r.ok = true; dirty = true; return;
+    W.money += it.sell * n; quotaEarn(it.sell * n); r.give[a.item] = (r.give[a.item] || 0) - n; r.msg = `₺ ${n} ${it.n} sattın (+${it.sell * n})`; r.ok = true; dirty = true; return;
   }
   const H = W.hunt; if (!H) return;
   if (a.op === 'accept') {
@@ -540,8 +540,8 @@ function huntAction(pid, a, r) {
     const o = H.offers[a.i]; if (!o || o.taken) return; o.taken = 1; H.active = { ...o, got: 0 }; r.msg = `📜 Görev alındı: ${o.n} ${MONS[o.k].n} avla!`;
   } else if (a.op === 'claim') {
     const q = H.active; if (!q || q.got < q.n) return;
-    W.money += q.pay; if (q.item) r.give[q.item[0]] = (r.give[q.item[0]] || 0) + q.item[1];
-    H.active = null; H.done = (H.done || 0) + 1; r.msg = `🏆 Görev tamam! +${q.pay} 💰${q.item ? ' + ' + IT[q.item[0]].n : ''}`; r.ok = true;
+    W.money += q.pay; quotaEarn(q.pay); if (q.item) r.give[q.item[0]] = (r.give[q.item[0]] || 0) + q.item[1];
+    H.active = null; H.done = (H.done || 0) + 1; r.msg = `🏆 Görev tamam! +${q.pay} ₺${q.item ? ' + ' + IT[q.item[0]].n : ''}`; r.ok = true;
   } else if (a.op === 'quit') { H.active = null; r.msg = 'Görev bırakıldı. Bir dahaki sefere, evlat.'; }
   dirty = true;
 }
@@ -551,8 +551,8 @@ function openHunter() {
   let M = $('hunterModal');
   if (!M) {
     M = document.createElement('div'); M.id = 'hunterModal'; M.className = 'modal dyn hidden';
-    M.innerHTML = `<div class="card"><h2>⚔️ Savaşçı Bahattin <span class="money">💰 <span id="hunterMoney"></span></span></h2><p class="hint" id="hunterSay"></p>
-      <div class="tabs" id="hunterTabs"><button data-t="q">📜 Görevler</button><button data-t="b">🛒 Satın al</button><button data-t="s">💰 Sat</button></div>
+    M.innerHTML = `<div class="card"><h2>⚔️ Savaşçı Bahattin <span class="money">₺ <span id="hunterMoney"></span></span></h2><p class="hint" id="hunterSay"></p>
+      <div class="tabs" id="hunterTabs"><button data-t="q">📜 Görevler</button><button data-t="b">🛒 Satın al</button><button data-t="s">₺ Sat</button></div>
       <div id="hunterBody"></div><div class="hRow"><button class="big" id="hunterTalk">💬 Sohbet</button><button class="big" id="hunterClose">Kapat</button></div></div>`;
     document.body.appendChild(M);
     for (const b of M.querySelectorAll('#hunterTabs button')) b.onclick = () => { huntTab = b.dataset.t; renderHunter(); };
@@ -575,24 +575,24 @@ function renderHunter() {
     if (!H) { B.innerHTML = '<p class="hint">Bugünün görevleri hazırlanıyor…</p>'; return; }
     if (H.active) {
       const q = H.active, pct = Math.round(q.got / q.n * 100);
-      row(mIcon(q.k), `🎯 ${q.n} ${MONS[q.k].n} avla`, `<div class="hBar"><div style="width:${pct}%"></div></div>${q.got}/${q.n} · Ödül: ${q.pay} 💰${q.item ? ` + <img class="inl" src="${ICON_URL[q.item[0]]}"> ${IT[q.item[0]].n}` : ''}`,
+      row(mIcon(q.k), `🎯 ${q.n} ${MONS[q.k].n} avla`, `<div class="hBar"><div style="width:${pct}%"></div></div>${q.got}/${q.n} · Ödül: ${q.pay} ₺${q.item ? ` + <img class="inl" src="${ICON_URL[q.item[0]]}"> ${IT[q.item[0]].n}` : ''}`,
         q.got >= q.n ? [btn('🏆 Ödülü al', () => act({ k: 'hunt', op: 'claim' }))] : [btn('Bırak', () => act({ k: 'hunt', op: 'quit' }))]);
     }
     const h = document.createElement('p'); h.className = 'hint'; h.textContent = H.active ? 'Bugünün diğer görevleri (önce aktif görevi bitir):' : 'Bugünün av görevleri. Birini seç:'; B.appendChild(h);
-    H.offers.forEach((o, i) => row(mIcon(o.k), `${o.n} ${MONS[o.k].n} avla`, `Ödül: <strong>${o.pay} 💰</strong>${o.item ? ` + <img class="inl" src="${ICON_URL[o.item[0]]}"> ${IT[o.item[0]].n}${o.item[1] > 1 ? ' ×' + o.item[1] : ''}` : ''}${o.taken ? ' · ✓ alındı' : ''}`,
+    H.offers.forEach((o, i) => row(mIcon(o.k), `${o.n} ${MONS[o.k].n} avla`, `Ödül: <strong>${o.pay} ₺</strong>${o.item ? ` + <img class="inl" src="${ICON_URL[o.item[0]]}"> ${IT[o.item[0]].n}${o.item[1] > 1 ? ' ×' + o.item[1] : ''}` : ''}${o.taken ? ' · ✓ alındı' : ''}`,
       [btn('Kabul et', () => act({ k: 'hunt', op: 'accept', i }), o.taken || H.active)]));
     const f = document.createElement('p'); f.className = 'hint'; f.textContent = `Tamamlanan görev: ${H.done || 0} · Her sabah yeni görevler gelir. Derine indikçe zor görevler açılır.`; B.appendChild(f);
   } else if (huntTab === 'b') {
     for (const id of HUNT_SHOP) {
       const it = IT[id]; if (!it || !it.price) continue; const n = id === 'ok' ? 10 : 1, cost = it.price * n;
-      row(`<img src="${ICON_URL[id]}">`, `${it.n}${n > 1 ? ' ×' + n : ''} — ${cost} 💰`, it.d || '', [btn('Satın al', () => { if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); }, W.money < cost)]);
+      row(`<img src="${ICON_URL[id]}">`, `${it.n}${n > 1 ? ' ×' + n : ''} — ${cost} ₺`, it.d || '', [btn('Satın al', () => { if (!canFit(id, n)) return toast('🎒 Envanterde yer yok'); act({ k: 'buy', item: id, n }); }, W.money < cost)]);
     }
   } else {
     const seen = new Set();
     for (const s of inv) {
       if (!s || seen.has(s.id) || !huntBuys(s.id) || !IT[s.id].sell) continue; seen.add(s.id);
       const it = IT[s.id], have = invCount(s.id);
-      row(`<img src="${ICON_URL[iconId(s)]}">`, `${it.n} ×${have}`, `Tanesi ${it.sell} 💰`, [btn('Sat', () => act({ k: 'sell', item: s.id, n: 1, have: invCount(s.id) })), btn('Hepsi', () => act({ k: 'sell', item: s.id, n: invCount(s.id), have: invCount(s.id) }), have < 2)]);
+      row(`<img src="${ICON_URL[iconId(s)]}">`, `${it.n} ×${have}`, `Tanesi ${it.sell} ₺`, [btn('Sat', () => act({ k: 'sell', item: s.id, n: 1, have: invCount(s.id) })), btn('Hepsi', () => act({ k: 'sell', item: s.id, n: invCount(s.id), have: invCount(s.id) }), have < 2)]);
     }
     if (!seen.size) B.innerHTML = '<p class="hint">Bahattin canavar ganimeti, cevher, mücevher, silah ve zırh alır. Çantanda satacak bir şey yok.</p>';
   }

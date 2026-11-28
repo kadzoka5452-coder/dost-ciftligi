@@ -118,7 +118,7 @@ function newDeck() { const d = []; for (const s of ['♠', '♥', '♦', '♣'])
 function openBlackjack() {
   if (npcAsleep('kordi')) return toast('💤 Kordi Seps uyuyor. Masa 22:00\'den sonra kapalı.');
   let M = $('bjModal');
-  if (!M) { M = document.createElement('div'); M.id = 'bjModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide bjCard"><h2>🃏 Kordi Seps\'in Masası <span class="money">💰 <span id="bjMoney"></span></span></h2><p class="hint" id="bjSay"></p><div class="bjRow"><b>Kordi</b><div id="bjD" class="bjHand"></div><span id="bjDV"></span></div><div class="bjRow"><b>Sen</b><div id="bjP" class="bjHand"></div><span id="bjPV"></span></div><div id="bjMsg"></div><div id="bjBtns" class="giveB"></div><button class="big" id="bjClose">Masadan kalk</button></div>'; document.body.appendChild(M); $('bjClose').onclick = () => M.classList.add('hidden'); }
+  if (!M) { M = document.createElement('div'); M.id = 'bjModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide bjCard"><h2>🃏 Kordi Seps\'in Masası <span class="money">₺ <span id="bjMoney"></span></span></h2><p class="hint" id="bjSay"></p><div class="bjRow"><b>Kordi</b><div id="bjD" class="bjHand"></div><span id="bjDV"></span></div><div class="bjRow"><b>Sen</b><div id="bjP" class="bjHand"></div><span id="bjPV"></span></div><div id="bjMsg"></div><div id="bjBtns" class="giveB"></div><button class="big" id="bjClose">Masadan kalk</button></div>'; document.body.appendChild(M); $('bjClose').onclick = () => M.classList.add('hidden'); }
   $('bjSay').textContent = pick(['"Bahsini koy, kartlar bekliyor."', '"Krupiye 17\'de durur. Kural kuraldır."', '"Blackjack 3\'e 2 öder, dostum."', '"Şans cesurlardan yanadır."']);
   BJ.phase = 'bet'; BJ.p = []; BJ.d = []; renderBJ(); M.classList.remove('hidden');
 }
@@ -129,8 +129,8 @@ function renderBJ() {
   $('bjD').innerHTML = BJ.d.map((c, i) => card(c, BJ.phase === 'play' && i === 1)).join(''); $('bjP').innerHTML = BJ.p.map(c => card(c)).join('');
   $('bjPV').textContent = BJ.p.length ? handVal(BJ.p) : ''; $('bjDV').textContent = BJ.d.length && BJ.phase !== 'play' ? handVal(BJ.d) : '';
   const B = $('bjBtns'); B.innerHTML = ''; const btn = (t, fn, dis) => { const b = document.createElement('button'); b.className = 'jRe'; b.textContent = t; b.disabled = !!dis; b.onclick = fn; B.appendChild(b); };
-  if (BJ.phase === 'bet' || BJ.phase === 'done') { for (const v of [10, 50, 100, 500]) btn(`${v} 💰 bahis`, () => bjDeal(v), W.money < v); }
-  else { btn('🃏 Kart çek', bjHit); btn('✋ Dur', bjStand); btn('💰 İkiye katla', bjDouble, BJ.p.length !== 2 || W.money < BJ.bet); }
+  if (BJ.phase === 'bet' || BJ.phase === 'done') { for (const v of [10, 50, 100, 500].map(TL)) btn(`${fmtTL(v)} bahis`, () => bjDeal(v), W.money < v); }
+  else { btn('🃏 Kart çek', bjHit); btn('✋ Dur', bjStand); btn('₺ İkiye katla', bjDouble, BJ.p.length !== 2 || W.money < BJ.bet); }
 }
 function bjDeal(bet) { if (W.money < bet) return; BJ.bet = bet; bjMoney(-bet); if (BJ.deck.length < 15) BJ.deck = newDeck(); BJ.p = [BJ.deck.pop(), BJ.deck.pop()]; BJ.d = [BJ.deck.pop(), BJ.deck.pop()]; BJ.phase = 'play'; $('bjMsg').textContent = ''; sfx('click'); if (handVal(BJ.p) === 21) return bjStand(true); setTimeout(renderBJ, 50); }
 function bjHit() { BJ.p.push(BJ.deck.pop()); sfx('click'); if (handVal(BJ.p) > 21) return bjEnd('💥 Battın! (' + handVal(BJ.p) + ')', 0); renderBJ(); }
@@ -142,8 +142,8 @@ function bjStand(natural) {
   if (d > 21) return bjEnd('🎉 Kordi battı, kazandın!', BJ.bet * 2);
   if (p > d) return bjEnd('🎉 Kazandın!', BJ.bet * 2); if (p === d) return bjEnd('🤝 Berabere, bahsin geri.', BJ.bet); bjEnd('😞 Kordi kazandı.', 0);
 }
-function bjEnd(msg, pay) { BJ.phase = 'done'; if (pay) { bjMoney(pay); sfx('coin'); } $('bjMsg').textContent = msg + (pay ? ` (+${pay} 💰)` : ''); setTimeout(renderBJ, 120); }
-function casinoAction(a, r) { const d = Math.round(a.d || 0); if (d < 0) W.money = Math.max(0, W.money + Math.max(d, -W.money)); else W.money += Math.min(d, 2000); r.ok = true; dirty = true; }
+function bjEnd(msg, pay) { BJ.phase = 'done'; if (pay) { bjMoney(pay); sfx('coin'); } $('bjMsg').textContent = msg + (pay ? ` (+${pay} ₺)` : ''); setTimeout(renderBJ, 120); }
+function casinoAction(a, r) { const d = Math.round(a.d || 0); if (d < 0) W.money = Math.max(0, W.money + Math.max(d, -W.money)); else W.money += Math.min(d, TL(2000)); r.ok = true; dirty = true; }
 // ---------------- satranç ----------------
 const CH = { on: false, b: null, turn: 'w', me: 'w', vs: null, sel: null, moves: [], ep: -1, cr: {}, last: null, over: null };
 const PIECE = { wk: '♔', wq: '♕', wr: '♖', wb: '♗', wn: '♘', wp: '♙', bk: '♚', bq: '♛', br: '♜', bb: '♝', bn: '♞', bp: '♟' };
@@ -331,10 +331,10 @@ function chatEgg(text) {
   if (t === 'hesoyam') toast('😏 Burası o oyun değil... ama al sana bir moral! ❤️');
 }
 function fountainWish() {
-  if (W.money < 10) return toast('🪙 Dilek tutmak için 10 altın lazım');
-  act({ k: 'casino', d: -10 }); sfx('plop'); splash(30.5, 19.5, 6);
+  if (W.money < TL(10)) return toast(`🪙 Dilek tutmak için ${fmtTL(TL(10))} lazım`);
+  act({ k: 'casino', d: -TL(10) }); sfx('plop'); splash(30.5, 19.5, 6);
   const r = Math.random();
-  if (r < .02) { act({ k: 'casino', d: 500 }); toast('✨ Çeşme parıldadı! Dileğin gerçek oldu: +500 altın!'); sfx('catch'); }
+  if (r < .02) { act({ k: 'casino', d: TL(500) }); toast(`✨ Çeşme parıldadı! Dileğin gerçek oldu: +${fmtTL(TL(500))}!`); sfx('catch'); }
   else if (r < .15) { buffs.spd = .2; buffs.spdUntil = Date.now() + 90000; toast('✨ İçin bir hafifledi... Bir süre daha hızlısın!'); }
   else toast(pick(['🪙 Bozuk para suya düştü. Dileğini tuttun.', '🪙 Çeşme sessizce dileğini dinledi.', '🪙 Belki bir gün gerçek olur...']));
 }
