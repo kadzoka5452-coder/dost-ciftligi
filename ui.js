@@ -83,16 +83,18 @@ function refreshEditBtn() {
 
 // ---------- Yemek pişirme ----------
 function openCook() {
-  const L = $('cookList'); L.innerHTML = '';
+  const L = $('cookList'); L.innerHTML = ''; const home = MAPS[me.map] && MAPS[me.map].house;
+  $('cookModal').querySelector('.hint').textContent = home ? 'Çantandaki ve buzdolabındaki malzemelerle pişir. Yemekler enerji ve can verir, satınca da iyi para eder.' : 'Malzemelerin varsa pişir. Yemekler enerji ve can verir, satınca da iyi para eder.';
   for (const [k, d] of Object.entries(DISHES)) {
-    const ok = Object.entries(d.need).every(([id, n]) => invCount(id) >= n), row = document.createElement('div'); row.className = 'shopRow';
-    row.innerHTML = `<div class="e"><img src="${ICON_URL[k]}" alt=""></div><div class="info"><b>${d.n}</b>+${d.food} enerji · satış ${d.sell} 💰<div class="need">${Object.entries(d.need).map(([id, n]) => `<span class="${invCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${invCount(id)}/${n}</span>`).join('')}</div></div>`;
+    const ok = Object.entries(d.need).every(([id, n]) => haveCount(id) >= n), row = document.createElement('div'); row.className = 'shopRow';
+    row.innerHTML = `<div class="e"><img src="${ICON_URL[k]}" alt=""></div><div class="info"><b>${d.n}</b>+${d.food} enerji · satış ${d.sell} 💰<div class="need">${Object.entries(d.need).map(([id, n]) => `<span class="${haveCount(id) >= n ? 'ok' : 'no'}"><img src="${ICON_URL[id]}">${haveCount(id)}/${n}${fridgeCount(id) ? ' 🧊' : ''}</span>`).join('')}</div></div>`;
     const bt = document.createElement('button'); bt.textContent = 'Pişir'; bt.disabled = !ok;
     bt.onclick = () => {
-      if (!Object.entries(d.need).every(([id, n]) => invCount(id) >= n)) return;
+      if (!Object.entries(d.need).every(([id, n]) => haveCount(id) >= n)) return;
       if (!canFit(k, 1)) return toast('🎒 Envanterde yer yok');
-      for (const [id, n] of Object.entries(d.need)) invRemove(id, n);
-      addInv({ [k]: 1 }); sfx('sizzle'); toast(`🍳 ${d.n} pişti! Mis gibi kokuyor.`); openCook();
+      const use = {}; for (const [id, n] of Object.entries(d.need)) { const fi = Math.min(n, invCount(id)); if (fi) invRemove(id, fi); if (n - fi > 0) use[id] = n - fi; }
+      if (Object.keys(use).length) { for (const o of Object.values(O(me.map))) if (o.k === 'f_xfridge' && o.items) for (const [id, n0] of Object.entries(use)) { let n = n0; for (let i = 0; i < o.items.length && n > 0; i++) { const s = o.items[i]; if (s && s.id === id) { const q = Math.min(n, s.n); s.n -= q; n -= q; if (!s.n) o.items[i] = null; } } } act({ k: 'fridgeUse', items: role === 'host' ? {} : use }); }
+      addInv({ [k]: 1 }); buildHotbar(); saveInv(); sfx('sizzle'); toast(`🍳 ${d.n} pişti! Mis gibi kokuyor.`); openCook();
     };
     row.appendChild(bt); L.appendChild(row);
   }
@@ -338,10 +340,14 @@ function openBuild() {
 
 // ---------- Sandık ----------
 let chestKey = null;
-function openChest(key) { chestKey = key; $('chestModal').classList.remove('hidden'); refreshChest(); }
+function openChest(key) { chestKey = key; const fr = (O(me.map)[key] || {}).k === 'f_xfridge'; $('chestModal').querySelector('h2').textContent = fr ? '🧊 Buzdolabı' : '🗃️ Sandık'; $('chestModal').querySelector('.hint').textContent = fr ? 'Yemek ve malzemeleri burada sakla. Mutfakta pişirirken buzdolabındakiler de kullanılır.' : 'Sandıktaki eşyaya dokun: çantana alırsın. Çantandaki eşyaya dokun: sandığa koyarsın.'; $('chestModal').classList.remove('hidden'); refreshChest(); }
+// buzdolabı: evdeki tüm buzdolaplarındaki malzemeler
+function fridgeCount(id) { const m = MAPS[me.map]; if (!m || !m.house) return 0; let n = 0; for (const o of Object.values(O(me.map))) if (o.k === 'f_xfridge' && o.items) for (const s of o.items) if (s && s.id === id) n += s.n; return n; }
+const haveCount = id => invCount(id) + fridgeCount(id);
 function refreshChest() {
   if (!chestKey || $('chestModal').classList.contains('hidden')) return;
-  const c = O('farm')[chestKey]; if (!c || c.k !== 'p_chest') { $('chestModal').classList.add('hidden'); return; }
+  const c = O(me.map)[chestKey]; if (!c || (c.k !== 'p_chest' && c.k !== 'f_xfridge')) { $('chestModal').classList.add('hidden'); return; }
+  if (!c.items) c.items = new Array(36).fill(null);
   const cg = $('chestGrid'); cg.innerHTML = '';
   c.items.forEach((s, i) => { const b = document.createElement('button'); b.className = 'slot'; b.innerHTML = slotHTML(s); b.onclick = () => { if (!s) return; if (!canFit(s.id, s.n)) return toast('🎒 Envanterde yer yok'); act({ k: 'chest', key: chestKey, op: 'take', slot: i }); }; cg.appendChild(b); });
   const ig = $('chestInvGrid'); ig.innerHTML = '';

@@ -27,7 +27,7 @@ Object.assign(NPCS, {
   deniz: {
     n: 'Veteriner Deniz', role: 'Veteriner · Muhtar Hasan\'ın yeğeni, hayvanlara bayılır', fam: ['hasan'],
     look: { g: 'f', hair: '#8a4a1a', hs: 'pony', shirt: '#5ab0a0', pants: '#3d5a8a', skin: '#f0c49a', eye: '#3f8f4a' },
-    sched: [[0, 'in_hall', 8, 7, 0], [540, 'farm', 31, 13, 0], [720, 'town', 22, 18, 0], [960, 'forest', 31, 31, 0], [1140, 'in_inn', 4, 8, 0], [1290, 'in_hall', 8, 7, 0]],
+    sched: [[0, 'in_hall', 19, 4, 0], [540, 'farm', 31, 13, 0], [720, 'town', 22, 18, 0], [960, 'forest', 31, 31, 0], [1140, 'in_inn', 4, 8, 0], [1290, 'in_hall', 19, 4, 0]],
     loves: ['milk', 'egg', 'peynir'], likes: ['berry', 'hazel', 'carrot', 'mayonez', 'cay'], hates: ['kemik', 'f_balon'],
     wishes: [['hay', 10], ['milk', 2], ['egg', 4]], gifts: ['hay', 10],
     lines: {

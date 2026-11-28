@@ -16,7 +16,7 @@ const NPCS = {
   fatma: {
     n: 'Fatma Teyze', role: 'Dükkan sahibi · Ayşe\'nin annesi, Elif ile Can\'ın anneannesi', fam: ['ayse', 'elif', 'can', 'riza'],
     look: { shirt: '#8e5aa8', hair: '#b9b4ad', bun: 1, apron: '#f3ead8', skin: '#eab88a' },
-    sched: [[0, 'in_shop', 11, 4, 0], [510, 'in_shop', 5, 4, 1], [1050, 'town', 27, 22, 2], [1230, 'in_shop', 11, 4, 0]],
+    sched: [[0, 'in_shop', 17, 5, 0], [510, 'in_shop', 5, 8, 1], [1050, 'town', 27, 22, 2], [1230, 'in_shop', 17, 5, 0]],
     loves: ['pumpkin', 'milk'], likes: ['corn', 'egg', 'potato', 'straw', 'berry'], hates: ['stone', 'f_balon'],
     wishes: [['egg', 2], ['milk', 1], ['potato', 3], ['carrot', 4], ['berry', 3]], gifts: ['s_pumpkin', 2],
     lines: {
@@ -48,7 +48,7 @@ const NPCS = {
   mert: {
     n: 'Madenci Mert', role: 'Madenci · Zeynep\'in eşi', fam: ['zeynep'],
     look: { shirt: '#c8622a', hair: '#2a1d14', hat: 'helmet', pants: '#4a4a52', skin: '#c98c5a', apron: '#6e4a2a' },
-    sched: [[0, 'in_purple', 10, 5, 0], [480, 'mine', 14, 10, 4], [1020, 'in_purple', 8, 6, 1], [1140, 'in_inn', 9, 8, 1], [1290, 'in_purple', 10, 5, 0]],
+    sched: [[0, 'in_purple', 17, 4, 0], [480, 'mine', 14, 10, 4], [1020, 'in_purple', 12, 5, 1], [1140, 'in_inn', 9, 8, 1], [1290, 'in_purple', 17, 4, 0]],
     loves: ['gem', 'iron'], likes: ['copper', 'potato', 'corn', 'milk', 'mushroom'], hates: ['straw', 'f_hamsi'],
     wishes: [['copper', 2], ['stone', 10], ['iron', 1], ['potato', 2]], gifts: ['iron', 3],
     lines: {
@@ -64,7 +64,7 @@ const NPCS = {
   zeynep: {
     n: 'Demirci Zeynep', role: 'Demirci · Mert\'in eşi', fam: ['mert'],
     look: { g: 'f', shirt: '#4a6a8a', hair: '#1f1410', long: 1, apron: '#5a3a22', skin: '#d9a06e', pants: '#3a3a44' },
-    sched: [[0, 'in_purple', 12, 5, 0], [480, 'in_purple', 3, 3, 0], [780, 'in_shop', 4, 7, 1], [900, 'in_purple', 3, 3, 0], [1080, 'town', 37, 16, 2], [1260, 'in_purple', 12, 5, 0]],
+    sched: [[0, 'in_purple', 19, 4, 0], [480, 'in_purple', 4, 8, 0], [780, 'in_shop', 12, 11, 1], [900, 'in_purple', 4, 8, 0], [1080, 'town', 37, 16, 2], [1260, 'in_purple', 19, 4, 0]],
     loves: ['iron', 'copper'], likes: ['corn', 'egg', 'f_levrek', 'herb'], hates: ['carrot'],
     wishes: [['copper', 3], ['wood', 10], ['egg', 1]], gifts: ['copper', 4],
     lines: {
@@ -80,7 +80,7 @@ const NPCS = {
   ahmet: {
     n: 'Usta Ahmet', role: 'Marangoz ve inşaat ustası · Ayşe\'nin eşi, Elif ile Can\'ın babası', fam: ['ayse', 'elif', 'can'],
     look: { shirt: '#6a8a3a', hair: '#4a2f1a', beard: 1, pants: '#3d5a8a', skin: '#e0a878' },
-    sched: [[0, 'in_blue', 3, 5, 0], [510, 'in_workshop', 4, 4, 0], [720, 'in_blue', 8, 5, 0], [810, 'in_workshop', 4, 4, 0], [1080, 'town', 33, 15, 3], [1200, 'in_blue', 3, 5, 0]],
+    sched: [[0, 'in_blue', 15, 4, 0], [510, 'in_workshop', 4, 4, 0], [720, 'in_blue', 3, 4, 0], [810, 'in_workshop', 4, 4, 0], [1080, 'town', 33, 15, 3], [1200, 'in_blue', 15, 4, 0]],
     loves: ['wood', 'corn'], likes: ['potato', 'milk', 'f_sazan', 'hazel'], hates: ['f_ahtapot'],
     wishes: [['wood', 15], ['wood', 10], ['potato', 2]], gifts: ['wood', 20],
     lines: {
@@ -96,7 +96,7 @@ const NPCS = {
   ayse: {
     n: 'Ayşe Yılmaz', role: 'Öğretmen · Ahmet\'in eşi, Fatma Teyze\'nin kızı', fam: ['ahmet', 'elif', 'can', 'fatma'],
     look: { g: 'f', shirt: '#d9534f', hair: '#7a3e1e', long: 1, dress: 1, skin: '#f0c08f' },
-    sched: [[0, 'in_blue', 4, 5, 0], [540, 'town', 23, 22, 2], [720, 'in_blue', 10, 3, 0], [840, 'in_shop', 6, 8, 1], [960, 'town', 47, 22, 2], [1140, 'in_blue', 10, 3, 0], [1260, 'in_blue', 4, 5, 0]],
+    sched: [[0, 'in_blue', 16, 4, 0], [540, 'town', 23, 22, 2], [720, 'in_blue', 12, 5, 0], [840, 'in_shop', 9, 11, 1], [960, 'town', 47, 22, 2], [1140, 'in_blue', 12, 5, 0], [1260, 'in_blue', 16, 4, 0]],
     loves: ['straw', 'pumpkin'], likes: ['egg', 'milk', 'carrot', 'herb'], hates: ['stone'],
     wishes: [['carrot', 3], ['egg', 2], ['straw', 2], ['herb', 2]], gifts: ['s_straw', 4],
     lines: {
@@ -112,7 +112,7 @@ const NPCS = {
   elif: {
     n: 'Elif', role: 'Ahmet ile Ayşe\'nin kızı · Can\'ın kardeşi', fam: ['ahmet', 'ayse', 'can', 'fatma'],
     look: { g: 'f', shirt: '#ef6fa0', hair: '#c4472a', long: 1, dress: 1, skin: '#f6cba3' },
-    sched: [[0, 'in_blue', 6, 4, 0], [600, 'town', 30, 22, 4], [780, 'farm', 21, 14, 2], [960, 'town', 33, 23, 3], [1110, 'in_blue', 6, 4, 0]],
+    sched: [[0, 'in_blue', 19, 4, 0], [600, 'town', 30, 22, 4], [780, 'farm', 21, 14, 2], [960, 'town', 33, 23, 3], [1110, 'in_blue', 19, 4, 0]],
     loves: ['straw', 'egg', 'berry'], likes: ['carrot', 'pumpkin', 'milk', 'f_balon', 'rfur'], hates: ['stone', 'wood'],
     wishes: [['straw', 1], ['carrot', 2], ['egg', 1], ['berry', 2]], gifts: ['s_straw', 3],
     lines: {
@@ -128,7 +128,7 @@ const NPCS = {
   can: {
     n: 'Can', role: 'Ahmet ile Ayşe\'nin oğlu · Elif\'in abisi', fam: ['ahmet', 'ayse', 'elif', 'riza'],
     look: { shirt: '#2c3e50', hair: '#3a2416', hs: 'spiky', pants: '#5a4a3a', skin: '#e8b688' },
-    sched: [[0, 'in_blue', 13, 4, 0], [660, 'lake', 40, 10, 1], [960, 'town', 36, 23, 1], [1140, 'lake', 22, 11, 1], [1290, 'in_blue', 13, 4, 0]],
+    sched: [[0, 'in_blue', 19, 5, 0], [660, 'lake', 40, 10, 1], [960, 'town', 36, 23, 1], [1140, 'lake', 22, 11, 1], [1290, 'in_blue', 19, 5, 0]],
     loves: ['f_balon', 'pumpkin'], likes: ['corn', 'straw', 'f_levrek', 'berry'], hates: ['milk', 'potato'],
     wishes: [['f_levrek', 1], ['corn', 2], ['pumpkin', 1]], gifts: ['f_levrek', 2],
     lines: {
@@ -144,7 +144,7 @@ const NPCS = {
   hasan: {
     n: 'Muhtar Hasan', role: 'Kasabanın muhtarı', fam: [],
     look: { shirt: '#3a3a5e', hair: '#d8d4cc', beard: 1, pants: '#2a2a3a', skin: '#e0b088', hat: 'cap', hatCol: '#3a3a5e' },
-    sched: [[0, 'in_hall', 9, 6, 0], [480, 'in_hall', 5, 3, 0], [720, 'town', 30, 14, 5], [840, 'in_hall', 5, 3, 0], [1080, 'in_inn', 6, 8, 1], [1260, 'in_hall', 9, 6, 0]],
+    sched: [[0, 'in_hall', 16, 4, 0], [480, 'in_hall', 15, 8, 0], [720, 'town', 30, 14, 5], [840, 'in_hall', 15, 8, 0], [1080, 'in_inn', 6, 8, 1], [1260, 'in_hall', 16, 4, 0]],
     loves: ['gem', 'pumpkin'], likes: ['milk', 'f_alabalik', 'corn', 'morel'], hates: ['f_hamsi'],
     wishes: [['pumpkin', 1], ['milk', 2], ['f_alabalik', 1]], gifts: ['gem', 1],
     lines: {
@@ -176,7 +176,7 @@ const NPCS = {
   emre: {
     n: 'Çoban Emre', role: 'Çoban · Selin\'in eşi, Ece\'nin babası, Selim Dede\'nin oğlu', fam: ['selin', 'ece', 'selim'],
     look: { shirt: '#8a5a2e', hair: '#3a2416', beard: 1, hat: 'beanie', hatCol: '#6a8a3a', pants: '#3d5a8a', skin: '#c98c5a' },
-    sched: [[0, 'in_green', 4, 5, 0], [420, 'forest', 31, 31, 4], [720, 'in_green', 7, 6, 0], [810, 'forest', 22, 36, 4], [1080, 'in_inn', 12, 8, 1], [1260, 'in_green', 4, 5, 0]],
+    sched: [[0, 'in_green', 15, 4, 0], [420, 'forest', 31, 31, 4], [720, 'in_green', 3, 4, 0], [810, 'forest', 22, 36, 4], [1080, 'in_inn', 12, 8, 1], [1260, 'in_green', 15, 4, 0]],
     loves: ['wool', 'gmilk'], likes: ['milk', 'corn', 'hay', 'hazel'], hates: ['f_ahtapot'],
     wishes: [['hay', 10], ['corn', 2], ['milk', 1]], gifts: ['hay', 15],
     lines: {
@@ -192,7 +192,7 @@ const NPCS = {
   selin: {
     n: 'Doktor Selin', role: 'Kasabanın doktoru · Emre\'nin eşi, Ece\'nin annesi', fam: ['emre', 'ece', 'selim'],
     look: { g: 'f', shirt: '#f6f0e2', hair: '#2a1d14', hs: 'pony', pants: '#3d6fc4', skin: '#e8b688', apron: '#ffffff' },
-    sched: [[0, 'in_green', 3, 6, 0], [480, 'in_green', 10, 3, 0], [720, 'town', 26, 14, 3], [840, 'lake', 18, 10, 2], [960, 'in_green', 10, 3, 0], [1140, 'town', 31, 23, 2], [1230, 'in_green', 3, 6, 0]],
+    sched: [[0, 'in_green', 17, 4, 0], [480, 'in_green', 6, 8, 0], [720, 'town', 26, 14, 3], [840, 'lake', 18, 10, 2], [960, 'in_green', 6, 8, 0], [1140, 'town', 31, 23, 2], [1230, 'in_green', 17, 4, 0]],
     loves: ['herb', 'straw'], likes: ['egg', 'gmilk', 'f_levrek', 'berry'], hates: ['f_balon'],
     wishes: [['herb', 3], ['egg', 2], ['berry', 3]], gifts: ['fert', 5],
     lines: {
@@ -208,7 +208,7 @@ const NPCS = {
   ece: {
     n: 'Ressam Ece', role: 'Selin ile Emre\'nin kızı · Selim Dede\'nin torunu', fam: ['selin', 'emre', 'selim'],
     look: { g: 'f', shirt: '#f4d03f', hair: '#7a3e1e', hs: 'bun', pants: '#2c3e50', skin: '#f0c08f', hat: 'beanie', hatCol: '#e84393' },
-    sched: [[0, 'in_green', 11, 5, 0], [600, 'lake', 24, 11, 1], [840, 'forest', 17, 17, 1], [1020, 'town', 27, 24, 2], [1170, 'in_green', 11, 5, 0]],
+    sched: [[0, 'in_green', 19, 4, 0], [600, 'lake', 24, 11, 1], [840, 'forest', 17, 17, 1], [1020, 'town', 27, 24, 2], [1170, 'in_green', 19, 4, 0]],
     loves: ['berry', 'f_balon'], likes: ['straw', 'pumpkin', 'herb', 'egg'], hates: ['stone', 'iron'],
     wishes: [['berry', 2], ['f_balon', 1], ['straw', 1]], gifts: ['berry', 5],
     lines: {

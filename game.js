@@ -314,7 +314,7 @@ function performAction(pid, a) {
       add(a.item, -1); r.ok = true; break;
     }
     case 'chest': {
-      const c = objs[a.key]; if (!c || c.k !== 'p_chest') break;
+      const c = objs[a.key]; if (!c || (c.k !== 'p_chest' && c.k !== 'f_xfridge')) break; if (!c.items) c.items = new Array(36).fill(null);
       if (a.op === 'take') { const st = c.items[a.slot]; if (st) { c.items[a.slot] = null; add(st.id, st.n); r.ok = true; } }
       else if (a.op === 'put') {
         let n = a.n;
@@ -327,6 +327,10 @@ function performAction(pid, a) {
     }
     case 'drop': { const p = playerById(pid); if (p && IT[a.item]) { W.drops.push({ id: W.nid++, map: p.map, x: p.x, y: p.y + .3, item: a.item, n: a.n }); r.ok = true; } break; }
     case 'pickup': { const i = W.drops.findIndex(d => d.id === a.id); if (i >= 0) { const d = W.drops[i]; W.drops.splice(i, 1); add(d.item, d.n || 1); r.ok = true; } break; }
+    case 'fridgeUse': {
+      for (let [id, n] of Object.entries(a.items || {})) for (const fo of Object.values(objs)) { if (fo.k !== 'f_xfridge' || !fo.items) continue; for (let i = 0; i < fo.items.length && n > 0; i++) { const st = fo.items[i]; if (st && st.id === id) { const k = Math.min(n, st.n); st.n -= k; n -= k; if (!st.n) fo.items[i] = null; } } }
+      r.ok = true; break;
+    }
     case 'bagUp': { const cost = BAG_PRICE[a.lv]; if (!cost) break; if (W.money < cost) { r.msg = 'Yeterli paran yok! 💸'; break; } W.money -= cost; r.bag = a.lv; r.ok = true; break; }
     case 'unship': {
       const L = W.binLast && W.binLast[pid]; if (!L) { r.msg = 'Kutuda geri alınacak bir şeyin yok'; break; }
@@ -426,6 +430,7 @@ function performAction(pid, a) {
       if (!m.house) break;
       let ok = objs[key] && objs[key].k.startsWith('f_') ? key : null;
       if (!ok) { const lk = K(a.x - 1, a.y); if (objs[lk] && objs[lk].fw === 2 && objs[lk].k.startsWith('f_')) ok = lk; }
+      if (ok && objs[ok].items && objs[ok].items.some(Boolean)) { r.msg = 'Önce buzdolabını boşalt'; break; }
       if (ok) { add(objs[ok].k, 1); delete objs[ok]; r.ok = true; break; }
       const rg = W.rugs[m.id] || {}; for (const rk of Object.keys(rg)) { const [rx, ry] = rk.split(',').map(Number); if (a.x >= rx && a.x <= rx + 1 && a.y >= ry && a.y <= ry + 1) { add(rg[rk].k, 1); delete rg[rk]; r.ok = true; break; } }
       break;
@@ -641,7 +646,7 @@ function applyRes(r) {
   try { skillGain(r.give, r.k || (r.rid && ACTK[r.rid])); } catch (e) { }
   addInv(r.give); if (r.bag) gotBag(r.bag); if (r.msg) toast(r.msg); if (r.dlg && !r.hev) showDialog(r.dlg); if (r.hev) setTimeout(() => { if (dynScene(r.hev)) playStory(r.hev); }, 150); poiRes(r);
   if (r.up) { const s = inv.find(q => q && q.id === r.up.tool); if (s) { s.lv = r.up.lv; buildHotbar(); saveInv(); if (!$('smithModal').classList.contains('hidden')) openSmith(); } }
-  if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 8.5, y: 7.6, dir: 1 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} 💰)` : ''}`); }
+  if (r.doctor !== undefined) { me.faint = false; $('faintBox').classList.add('hidden'); energy = 50; me.hp = HPMAX; Object.assign(me, { map: 'in_green', x: 3.5, y: 11.6, dir: 3 }); camX = null; refreshEditBtn(); toast(`🩺 Doktor Selin seni buldu ve iyileştirdi${r.doctor ? ` (-${r.doctor} 💰)` : ''}`); }
 }
 function doRevive(by) { if (!me.faint) return; me.faint = false; energy = Math.max(energy, 30); me.hp = Math.max(me.hp, 40); $('faintBox').classList.add('hidden'); toast(`🤝 ${by} seni ayağa kaldırdı!`); }
 function hurtMe(dmg, fx0, fy0) {
@@ -838,6 +843,8 @@ function ctxAction() {
     const fa = furnAt(m, f.x, f.y), rk = !fa && rugAt(m, f.x, f.y);
     if (editMode && (fa || rk)) return { e: '📤', fn: () => { if (!canFit((fa ? fa[1] : W.rugs[m.id][rk]).k, 1)) return toast('🎒 Envanterde yer yok'); act({ k: 'unplace', x: f.x, y: f.y }); } };
     if (it && it.furn) return { e: '📍', fn: () => act({ k: 'place', item: id, x: f.x, y: f.y }) };
+    if (fa && fa[1].k === 'f_xfridge') return { e: '🧊', fn: () => openChest(fa[0]) };
+    if (fa && (fa[1].k === 'f_xkcounter' || fa[1].k === 'f_xsink' || fa[1].k === 'f_xpot')) return { e: '🍳', fn: openCook };
     if (fa && FURN[fa[1].k].act === 'wardrobe') return { e: '👕', fn: () => openCreator(true) };
     if (fa && FURN[fa[1].k].sit) return { e: '🪑', fn: () => sitAt(f.x, f.y) };
     if (fa) return { e: '🛋️', fn: () => toast('Mobilyayı taşımak için üstteki 🛋️ Düzenle tuşunu aç') };
