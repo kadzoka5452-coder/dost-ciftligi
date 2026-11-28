@@ -246,6 +246,7 @@ function charSpr(look, dir, frame) {
   }
   const sw = frame === 1 ? 1 : frame === 2 ? -1 : 0;
   if (look.noArm) { } else if (side) { const ax = 14 - sw * 2; r(ax, 24, 4, 10, shD); r(ax, 24, 1, 10, sh); r(ax, 33, 4, 1, shDD); r(ax, 34, 4, 2, skin); r(ax, 35, 4, 1, skinD); }
+  else { arm(6, 24 + sw, sh, shD, skin); arm(23, 24 - sw, shD, shDD, skin); }
   // ---------- üst kıyafet tipleri ----------
   const top = look.top || 'hoodie', t2 = look.top2 || '#f6f0e2';
   if (top !== 'hoodie' && !back) {
@@ -257,7 +258,6 @@ function charSpr(look, dir, frame) {
     if (top === 'vest') { if (!side) { r(9, 24, 4, 10, t2); r(19, 24, 4, 10, t2); r(12, 24, 1, 10, shade(t2, -35)); r(19, 24, 1, 10, shade(t2, -35)); } else r(15, 24, 6, 10, t2); }
   }
   if (top === 'tshirt' && !look.noArm) { if (side) { const ax = 14 - sw * 2; r(ax, 29, 4, 5, skin); r(ax, 29, 1, 5, skinD); } else { r(6, 29 + sw, 3, 5, skin); r(23, 29 - sw, 3, 5, skin); r(6, 29 + sw, 1, 5, skinD); r(25, 29 - sw, 1, 5, skinD); } }
-  else { arm(6, 24 + sw, sh, shD, skin); arm(23, 24 - sw, shD, shDD, skin); }
 
   // ---------- kafa ----------
   if (side) {
