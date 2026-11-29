@@ -11,7 +11,7 @@
     const b = row.querySelector('.info > b'); if (!b) return;
     const m = b.textContent.match(/^(.*?)\s*[—–-]\s*([\d.,]+\s*₺)\s*$/);
     if (m) { b.innerHTML = ''; const nm = document.createElement('span'); nm.textContent = m[1]; const pr = document.createElement('span'); pr.className = 'prTag'; pr.textContent = m[2]; b.append(nm, pr); const v = +m[2].replace(/[^\d]/g, ''); if (typeof W !== 'undefined' && W && v > W.money) pr.classList.add('no'); }
-    row.querySelectorAll('button').forEach(bt => { if (/^(Al|Satın al|Ye|Yükselt|Sipariş|Yaptır|Pişir)/.test(bt.textContent.trim())) bt.classList.add('buyB'); });
+    row.querySelectorAll('button').forEach(bt => { if (/^(Al|Satın al|Ye|Yükselt|Sipariş|Yaptır|Pişir|Buy|Eat|Upgrade|Order|Build|Cook)/.test(bt.textContent.trim())) bt.classList.add('buyB'); });
   };
   const scan = root => root.querySelectorAll && root.querySelectorAll('.shopRow').forEach(fix);
   const mo = new MutationObserver(list => { for (const r of list) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.classList.contains('shopRow')) fix(n); else scan(n); } });

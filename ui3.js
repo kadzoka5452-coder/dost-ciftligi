@@ -57,7 +57,7 @@ openSettings = function () {
   tabs.querySelectorAll('[data-st]').forEach(b => b.onclick = () => { setTab = b.dataset.st; openSettings(); });
   const rows = [...$('setRows').querySelectorAll('.setRow')];
   for (const r of rows) {
-    const lbl = (r.querySelector('b') || {}).textContent || '', tab = (SET_TABS.find(([, , ks]) => ks.some(k => lbl.includes(k))) || SET_TABS[2])[0];
+    const lbl = (r.querySelector('b') || {}).textContent || '', tab = (SET_TABS.find(([, , ks]) => ks.some(k => lbl.includes(k) || (typeof tl === 'function' && lbl.includes(tl(k))))) || SET_TABS[2])[0];
     r.classList.toggle('hidden', tab !== setTab);
     const tg = r.querySelector('.tg'); if (tg && !tg.classList.contains('sw')) { tg.classList.add('sw'); }
   }

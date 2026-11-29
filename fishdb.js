@@ -57,7 +57,7 @@ function fishCaughtHook(id) {
 function legendAction(pid, a, r) { if (!LEGEND.has(a.id)) return; W.legend = W.legend || {}; W.legend[a.id] = yearOf(W.day); const p = pid === 'host' ? me : others[pid], txt = `🌟 ${(p && p.name) || 'Bir çiftçi'} efsanevi ${IT[a.id].n} balığını yakaladı!`; showChat('npc', '🎣 Göl', txt); broadcast({ t: 'chat', id: 'npc', name: '🎣 Göl', text: txt }); r.ok = true; dirty = true; }
 // Balık rehberi (bugün nerede ne çıkar)
 function fishGuideHTML() {
-  const rows = ['river', 'lake'].map(loc => `<b>${loc === 'river' ? '🏞️ Nehir (çiftlik, orman)' : '🌊 Göl (göl, yaşlı orman)'}</b>: ` + fishPool(loc).map(f => `${f[11] ? '🌟' : ''}${f[1]}`).join(', '));
+  const rows = ['river', 'lake'].map(loc => `<b>${loc === 'river' ? '🏞️ Nehir (çiftlik, orman)' : '🌊 Göl (göl, yaşlı orman)'}</b>: ` + fishPool(loc).map(f => `${f[11] ? '🌟' : ''}${IT[f[0]] ? IT[f[0]].n : f[1]}`).join(', '));
   return rows.join('<br>');
 }
 

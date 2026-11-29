@@ -101,7 +101,7 @@ function renderCraft2() {
       <div class="crHead"><div class="crBig"><img src="${ICON_URL[rc.id]}" alt=""></div><div><h3>${it.n}${rc.out > 1 ? ` <small>×${rc.out}</small>` : ''}</h3><div class="crCatTag">${(CR_CAT[crCat(rc.id)] || CR_CAT.misc).n}</div><div class="crHave">Çantanda: <b>${invCount(rc.id)}</b></div></div></div>
       <p class="crDesc">${it.d || ''}</p>
       <div class="crLbl">Malzemeler</div><div class="crNeeds">${need}</div>
-      <div class="crQty"><button data-q="-1">−</button><span><b>${CR2.qty}</b> kez · ${CR2.qty * rc.out} adet</span><button data-q="1">+</button><button data-q="max" class="mx">En çok</button></div>
+      <div class="crQty"><button data-q="-1">−</button><span><b>${CR2.qty}</b>${typeof EN === 'function' && EN() ? `× · ${CR2.qty * rc.out} pcs` : ` kez · ${CR2.qty * rc.out} adet`}</span><button data-q="1">+</button><button data-q="max" class="mx">En çok</button></div>
       <div class="crGo"><div class="crProg"><i id="crProgI"></i></div><button id="crMake" ${mx < CR2.qty || !mx ? 'disabled' : ''}>🔨 Üret</button></div>
     </div></div>`;
   P.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { CR2.cat = b.dataset.cat; CR2.sel = null; renderCraft2(); });

@@ -1337,4 +1337,8 @@ body.photo #hud, body.photo #hotbar, body.photo #actBtn, body.photo #storyBox, b
 .set2 .setRow { flex-wrap: wrap; }
 .set2 .setRow > div:first-child { min-width: 150px; }
 .set2 .setRow > .seg { margin-left: auto; max-width: 100%; justify-content: flex-end; }
+/* dil düğmesi */
+#langBtn { position: absolute; top: calc(env(safe-area-inset-top) + 10px); right: calc(env(safe-area-inset-right) + 10px); z-index: 3; display: flex; gap: 2px; background: rgba(44, 27, 16, .9); border: 2px solid #1a0e06; border-radius: 12px; padding: 3px; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .5); }
+#langBtn button { background: transparent; border: none; color: #c9b08a; font-weight: 900; font-size: 12px; padding: 4px 9px; border-radius: 8px; }
+#langBtn button.on { background: linear-gradient(180deg, #8a6440, #5e4028); color: #fff; }
 

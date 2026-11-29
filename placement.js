@@ -114,7 +114,7 @@ function openBoard() {
   const ids = Object.keys(W.wish || {}).filter(id => NPCS[id] && IT[W.wish[id].item]).sort((a, b) => (W.wish[a].done ? 1 : 0) - (W.wish[b].done ? 1 : 0));
   for (const id of ids) {
     const w = W.wish[id], it = IT[w.item], have = invCount(w.item), card = document.createElement('div'); card.className = 'bdCard' + (w.done ? ' done' : '');
-    card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${w.n} tane <b>${it.n}</b> arıyor</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} ₺ + arkadaşlık · Sende: ${have}/${w.n} · ⏳ ${w.exp - W.day <= 0 ? 'Son gün!' : (w.exp - W.day + 1) + ' gün kaldı'}`}</small></div>`;
+    card.innerHTML = `<img class="frPic" src="${portraitURL(id)}"><div class="bdInfo"><b>${NPCS[id].n}</b><div><img class="inl" src="${ICON_URL[w.item] || ''}"> ${typeof EN === 'function' && EN() ? `wants ${w.n}× <b>${it.n}</b>` : `${w.n} tane <b>${it.n}</b> arıyor`}</div><small>${w.done ? '✅ Bu ilan tamamlandı' : `Ödül: ${wishReward(id)} ₺ + arkadaşlık · Sende: ${have}/${w.n} · ⏳ ${w.exp - W.day <= 0 ? 'Son gün!' : (w.exp - W.day + 1) + ' gün kaldı'}`}</small></div>`;
     if (!w.done) {
       const mine = !!myAccepted()[id], b = document.createElement('button'); b.className = 'jRe';
       if (!mine) { b.textContent = '📋 Kabul et'; b.onclick = () => { acceptWish(id); openBoard(); }; }

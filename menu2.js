@@ -25,7 +25,7 @@ function pauseBuild() {
 }
 function pauseFill() {
   // başka dosyaların eklediği düğmeleri yeni stile al
-  const B = $('pzBtns'); if (B) B.querySelectorAll('button.big').forEach(b => { b.classList.remove('big'); b.classList.add('pzBtn'); if (b.id === 'qbJournal') b.innerHTML = '📖 Günlük'; if (b.textContent.includes('Takvim')) b.innerHTML = '📅 Takvim'; });
+  const B = $('pzBtns'); if (B) B.querySelectorAll('button.big').forEach(b => { b.classList.remove('big'); b.classList.add('pzBtn'); if (b.id === 'qbJournal') b.innerHTML = '📖 Günlük'; if (b.textContent.includes('Takvim') || b.textContent.includes('Calendar')) b.innerHTML = '📅 Takvim'; });
   const tg = $('qbToggle'); if (tg) { tg.classList.add('pzToggle'); tg.classList.toggle('on', !!SETTINGS.questBox); tg.innerHTML = `<span>👁 Görev kartı</span><i>${SETTINGS.questBox ? 'Açık' : 'Kapalı'}</i>`; tg.onclick = () => { SETTINGS.questBox = !SETTINGS.questBox; saveSettings(); const b = $('storyBox'); if (b) b._h = null; pauseFill(); }; }
   const html = $('pauseQuests').innerHTML, cut = html.indexOf('<h3>📋'), story = cut >= 0 ? html.slice(0, cut) : html, quests = cut >= 0 ? html.slice(cut) : '';
   $('pzContent').innerHTML = (pzTab === 'story' ? story : quests).replace(/<h3>[^<]*<\/h3>/, '');
