@@ -29,25 +29,39 @@ function makeBuilding(o) {
   // duvar
   const wall = o.wall, wallD = shade(wall, -35), beam = '#5a3a22';
   px(L, wallTop, o.w * 16, wallH, wall);
-  if (o.style === 'plank') for (let y = wallTop + 3; y < B; y += 4) px(L, y, o.w * 16, 1, wallD);
+  if (o.style === 'plank') for (let y = wallTop + 3, r = 0; y < B; y += 4, r++) {
+    px(L, y, o.w * 16, 1, wallD); px(L, y - 3, o.w * 16, 1, shade(wall, 14));
+    for (let x = L + ((r * 11) % 23); x < R; x += 23) { px(x, y - 3, 1, 3, wallD); }
+    for (let x = L + ((r * 7) % 13); x < R; x += 13) px(x, y - 2, 2, 1, shade(wall, -14));
+  }
+  if (o.style === 'timber') for (let i = 0; i < o.w * 9; i++) px(L + ((i * 37) % (o.w * 16)), wallTop + 3 + ((i * 53) % Math.max(4, wallH - 8)), 1, 1, shade(wall, -10));
   if (o.style === 'timber') {
     px(L, wallTop, o.w * 16, 2, beam);
     for (let x = L; x < R; x += 16) { px(x, wallTop, 2, wallH, beam); }
     px(L, wallTop + Math.round(wallH / 2), o.w * 16, 2, beam);
     px(R - 2, wallTop, 2, wallH, beam);
   }
-  px(L, B - 4, o.w * 16, 4, shade(wall, -60)); px(L, B - 4, o.w * 16, 1, shade(wall, -20));
+  px(L, B - 5, o.w * 16, 5, '#6e675e');
+  for (let x = L, i = 0; x < R; x += 7, i++) { const c = ['#9a9286', '#8a8276', '#a49c90'][i % 3]; px(x, B - 4, 6, 3, c); px(x, B - 4, 5, 1, shade(c, 25)); px(x, B - 2, 6, 1, shade(c, -25)); }
+  px(L, B - 5, o.w * 16, 1, shade(wall, -45));
+  // saçak gölgesi
+  for (let i = 0; i < 4; i++) { g.globalAlpha = .28 - i * .06; px(L, wallTop + i, o.w * 16, 1, '#000'); } g.globalAlpha = 1;
   // çatı
   const roof = o.roof, roofTop = 14, rows = Math.ceil((wallTop + 2 - roofTop) / 4);
   for (let r = 0; r < rows; r++) {
     const y = roofTop + r * 4, ins = Math.max(0, 5 - r) * 2, x0 = 1 + ins, x1 = cw - 1 - ins;
-    px(x0, y, x1 - x0, 4, r % 2 ? roof : shade(roof, 12));
-    for (let x = x0 + (r % 2) * 4; x < x1; x += 8) { px(x, y, 1, 4, shade(roof, -45)); px(x + 1, y, 2, 1, shade(roof, 40)); }
-    px(x0, y + 3, x1 - x0, 1, shade(roof, -35));
+    const rc = shade(roof, (r % 2 ? 0 : 10) - Math.round(r * 1.2));
+    px(x0, y, x1 - x0, 4, rc);
+    for (let x = x0 + (r % 2) * 4, k = 0; x < x1; x += 8, k++) {
+      const tc = shade(rc, ((k * 7 + r * 3) % 5 - 2) * 5); px(x + 1, y, Math.min(7, x1 - x - 1), 3, tc);
+      px(x, y, 1, 4, shade(roof, -50)); px(x + 1, y, Math.min(5, x1 - x - 1), 1, shade(tc, 38)); px(x + 6, y + 1, 1, 2, shade(tc, -18));
+    }
+    px(x0, y + 3, x1 - x0, 1, shade(roof, -42));
   }
-  px(1, wallTop - 1, cw - 2, 2, shade(roof, -55));
+  px(1, wallTop - 1, cw - 2, 2, shade(roof, -55)); px(1, wallTop - 2, cw - 2, 1, shade(roof, 25));
+  px(11, roofTop - 1, cw - 22, 2, shade(roof, -30)); px(11, roofTop - 2, cw - 22, 1, shade(roof, 30)); // mahya
   // baca
-  if (o.chimney) { const cx = R - 22; px(cx, 2, 11, 20, '#a2604a'); for (let y = 5; y < 22; y += 4) px(cx, y, 11, 1, '#7a4030'); px(cx - 1, 1, 13, 3, '#6b3a2b'); }
+  if (o.chimney) { const cx = R - 22; px(cx, 2, 11, 20, '#a8604a'); for (let y = 5, r = 0; y < 22; y += 4, r++) { px(cx, y, 11, 1, '#6e3a2a'); for (let x = cx + (r % 2) * 3; x < cx + 11; x += 6) px(x, y - 3, 1, 3, '#6e3a2a'); px(cx + 1, y - 3, 3, 1, '#c8806a'); } px(cx - 2, 0, 15, 3, '#5a5a62'); px(cx - 2, 0, 15, 1, '#8a8a92'); px(cx + 9, 2, 2, 20, '#7a4030'); }
   // üçgen alınlık
   const doorX = L + o.door * 16;
   if (o.gable) {
@@ -67,18 +81,31 @@ function makeBuilding(o) {
   // pencereler
   for (const wx of o.windows || []) {
     const X = Math.round(L + wx * 16), Y = wallTop + Math.round((wallH - 14) / 2) + (o.awning ? 4 : 0);
-    px(X - 1, Y - 1, 16, 14, OUTC); px(X, Y, 14, 12, '#f0e2c4'); px(X + 2, Y + 2, 10, 8, '#8fcbea');
-    px(X + 6, Y + 2, 2, 8, '#f0e2c4'); px(X + 2, Y + 5, 10, 1, '#f0e2c4'); px(X + 3, Y + 3, 2, 1, '#e6f6ff');
-    if (o.flowers) { px(X - 2, Y + 13, 18, 4, '#8a5a2e'); for (let i = 0; i < 4; i++) px(X + i * 4, Y + 11, 2, 2, ['#ff6b8b', '#ffd84a', '#b48cff', '#ff9f43'][i]); }
+    const sh = shade(o.roof, 10), shD = shade(o.roof, -30);
+    px(X - 5, Y - 1, 4, 14, OUTC); px(X - 4, Y, 2, 12, sh); px(X - 4, Y + 3, 2, 1, shD); px(X - 4, Y + 8, 2, 1, shD);
+    px(X + 15, Y - 1, 4, 14, OUTC); px(X + 16, Y, 2, 12, sh); px(X + 16, Y + 3, 2, 1, shD); px(X + 16, Y + 8, 2, 1, shD);
+    px(X - 1, Y - 1, 16, 14, OUTC); px(X, Y, 14, 12, '#f4e8cc'); px(X, Y + 11, 14, 1, '#c8b08a');
+    px(X + 2, Y + 2, 10, 8, '#6aa8d8'); px(X + 2, Y + 2, 10, 3, '#8fcbea'); px(X + 2, Y + 7, 10, 3, '#4a88b8');
+    px(X + 3, Y + 5, 1, 1, '#ffd88a'); px(X + 9, Y + 6, 2, 1, '#e8b860');
+    g.globalAlpha = .55; px(X + 3, Y + 6, 1, 1, '#fff'); px(X + 4, Y + 5, 1, 1, '#fff'); px(X + 5, Y + 4, 1, 1, '#fff'); px(X + 9, Y + 3, 2, 1, '#fff'); g.globalAlpha = 1;
+    px(X + 6, Y + 2, 2, 8, '#f4e8cc'); px(X + 2, Y + 5, 10, 1, '#f4e8cc'); px(X + 2, Y + 2, 10, 1, '#3a6a98');
+    px(X - 2, Y + 12, 18, 2, '#d8c8a8'); px(X - 2, Y + 12, 18, 1, '#f4e8cc');
+    if (o.flowers) { px(X - 2, Y + 14, 18, 3, '#7a4a24'); px(X - 2, Y + 14, 18, 1, '#a06a3a'); for (let i = 0; i < 6; i++) { const fx = X - 1 + i * 3; px(fx, Y + 12, 2, 2, '#4a9a32'); px(fx + (i % 2), Y + 11 - (i % 2), 2, 2, ['#ff6b8b', '#ffd84a', '#b48cff', '#ff9f43', '#ffffff', '#ff6b8b'][i]); } }
     lights.push([X + 7, Y + 6]);
   }
   // kapı
   if (o.barn) {
     px(doorX - 3, B - 26, 22, 26, OUTC); px(doorX - 2, B - 25, 20, 25, '#f2ead8'); px(doorX, B - 23, 16, 23, '#8f2a22');
+    for (let x = doorX + 3; x < doorX + 16; x += 4) px(x, B - 23, 1, 23, '#6e1e18');
     g.strokeStyle = '#f2ead8'; g.lineWidth = 2; g.beginPath(); g.moveTo(doorX, B - 23); g.lineTo(doorX + 16, B); g.moveTo(doorX + 16, B - 23); g.lineTo(doorX, B); g.stroke();
+    px(doorX + 7, B - 23, 2, 23, '#f2ead8'); px(doorX + 5, B - 13, 2, 3, '#3a3a40');
   } else {
-    px(doorX + 1, B - 25, 14, 25, OUTC); px(doorX + 2, B - 24, 12, 24, '#e8d7b5'); px(doorX + 3, B - 22, 10, 22, o.doorCol || '#7a4422');
-    px(doorX + 7, B - 22, 1, 22, '#5e3318'); px(doorX + 11, B - 12, 1, 2, '#f1c40f');
+    const dc = o.doorCol || '#7a4422', dcL = shade(dc, 28), dcD = shade(dc, -32);
+    px(doorX, B - 27, 16, 27, OUTC); px(doorX + 1, B - 26, 14, 26, '#e8d7b5'); px(doorX + 1, B - 26, 14, 2, '#c8b090');
+    px(doorX + 3, B - 23, 10, 22, dc); px(doorX + 3, B - 23, 10, 1, dcD);
+    for (const [ax, ay, aw, ah] of [[4, -21, 3, 8], [9, -21, 3, 8], [4, -11, 3, 8], [9, -11, 3, 8]]) { px(doorX + ax, B + ay, aw, ah, dcD); px(doorX + ax + 1, B + ay + 1, aw - 1, ah - 1, dcL); px(doorX + ax + 1, B + ay + 1, aw - 1, ah - 2, dc); }
+    px(doorX + 11, B - 13, 2, 2, '#f1c40f'); px(doorX + 11, B - 13, 1, 1, '#fff4b0');
+    px(doorX - 1, B - 1, 18, 2, '#8a8276'); px(doorX - 1, B - 1, 18, 1, '#b0a898');
   }
   // tabela
   if (o.sign) {

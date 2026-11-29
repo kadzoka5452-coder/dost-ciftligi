@@ -110,7 +110,8 @@ function renderMapBase(m) {
   const isPath = v => v === TT.D || v === TT.C || v === TT.BR;
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) {
     const v = t(x, y), X = x * T, Y = y * T;
-    switch (v) {
+    if (typeof TILE2 !== 'undefined' && TILE2[v] && TILE2[v](px, R, X, Y, x, y, t, m) !== false) { /* yeni karo */ }
+    else switch (v) {
       case TT.VOID: px(X, Y, T, T, '#0e0a08'); break;
       case TT.D: {
         px(X, Y, T, T, '#cfa064');
@@ -234,7 +235,10 @@ function renderMapBase(m) {
       const x = 2 + Math.floor(R() * (m.w - 4)), y = 2 + Math.floor(R() * (m.h - 4));
       if (t(x, y) !== TT.G || (m.field && inRect(m.field, x, y)) || (m.pen && inRect(m.pen, x, y)) || mapSolid(m, x, y)) continue;
       const X = x * T + 3 + Math.floor(R() * 9), Y = y * T + 3 + Math.floor(R() * 9), cc = FL[Math.floor(R() * FL.length)];
-      px(X + 1, Y + 2, 1, 3, '#3f8f2c'); px(X, Y, 3, 1, cc); px(X + 1, Y - 1, 1, 3, cc); px(X + 1, Y, 1, 1, '#ffe14d');
+      const n2 = 1 + Math.floor(R() * 3);
+      for (let k = 0; k < n2; k++) { const fx2 = X + (k === 1 ? 3 : k === 2 ? -2 : 0), fy2 = Y + (k ? 2 : 0), c2 = k ? FL[Math.floor(R() * FL.length)] : cc;
+        px(fx2 + 1, fy2 + 2, 1, 3, '#3a8a2a'); px(fx2 + 2, fy2 + 3, 1, 1, '#5aae3b'); px(fx2, fy2 + 4, 1, 1, '#5aae3b');
+        px(fx2, fy2, 3, 1, c2); px(fx2 + 1, fy2 - 1, 1, 3, c2); px(fx2 + 1, fy2, 1, 1, '#ffe14d'); px(fx2 + 2, fy2 - 1, 1, 1, shade(c2, 40)); }
     }
   }
   // çit
@@ -535,12 +539,8 @@ function render(dt) {
   if (m.id === 'farm') for (const [key, s] of Object.entries(W.soil)) {
     const [x, y] = KXY(key); if (!vis(x, y)) continue;
     const X = x * T, Y = y * T, has = (dx, dy) => !!W.soil[K(x + dx, y + dy)];
-    g.fillStyle = s.w ? '#6a4426' : '#a3703f'; g.fillRect(X, Y, T, T);
-    g.fillStyle = s.w ? '#553419' : '#8a5a30'; g.fillRect(X, Y + 4, T, 1); g.fillRect(X, Y + 10, T, 1);
-    g.fillStyle = s.w ? '#7d5432' : '#bd8a52'; g.fillRect(X, Y + 5, T, 1); g.fillRect(X, Y + 11, T, 1);
-    g.fillStyle = s.w ? '#3e2512' : '#6e4422';
-    if (!has(0, -1)) g.fillRect(X, Y, T, 2); if (!has(0, 1)) g.fillRect(X, Y + T - 1, T, 1);
-    if (!has(-1, 0)) g.fillRect(X, Y, 1, T); if (!has(1, 0)) g.fillRect(X + T - 1, Y, 1, T);
+    if (typeof soilSpr === 'function') g.drawImage(soilSpr(s.w, (has(0, -1) ? 1 : 0) | (has(0, 1) ? 2 : 0) | (has(-1, 0) ? 4 : 0) | (has(1, 0) ? 8 : 0)), X, Y);
+    else { g.fillStyle = s.w ? '#6a4426' : '#a3703f'; g.fillRect(X, Y, T, T); }
     if (s.c && s.c.dead) { ents.push({ y: y + .7, f: () => { g.fillStyle = '#6e4a2a'; for (const [a, h] of [[4, 7], [7, 10], [10, 8], [12, 5]]) g.fillRect(X + a, Y + 14 - h, 1, h); g.fillStyle = '#8a6a3a'; g.fillRect(X + 3, Y + 6, 3, 1); g.fillRect(X + 8, Y + 4, 3, 1); } }); }
     else if (s.c) {
       const cd = CROPS[s.c.t], p = s.c.g / cd.days, st = cropReady(s.c) ? 4 : p === 0 ? 0 : p < .4 ? 1 : p < .75 ? 2 : 3;
@@ -614,14 +614,14 @@ function render(dt) {
   }
   // canavarlar
   for (const mo of (W.mons && W.mons[m.id]) || []) {
-    const mx = mo.rx ?? mo.x, my = mo.ry ?? mo.y, set = mo.k === 'slime' ? SPR.slime[Math.min(2, mo.tier || 0)] : SPR[mo.k], fr = Math.floor(now / (mo.k === 'bat' ? 120 : 260) + mo.id) % 2, sp = set[fr], fly = MONS[mo.k] && MONS[mo.k].fly;
+    const mx = mo.rx ?? mo.x, my = mo.ry ?? mo.y, set = mo.k === 'slime' ? SPR.slime[Math.min(2, mo.tier || 0)] : SPR[mo.k], fr = Math.floor(now / (mo.k === 'bat' ? 90 : 260) + mo.id) % set.length, sp = set[fr], fly = MONS[mo.k] && MONS[mo.k].fly;
     ents.push({ y: fly ? my + .5 : my, f: () => {
       let X = Math.round(mx * T), Y = Math.round(my * T) - (fly ? 8 + Math.sin(now / 200 + mo.id) * 2 : 0);
       const wind = mo.st === 'wind'; if (wind) { X += Math.round(Math.sin(now / 25) * 1); if (mo.k === 'slime') Y += 2; }
       g.fillStyle = '#0004'; g.beginPath(); g.ellipse(X, Math.round(my * T) + 3, sp.width * .35, 2, 0, 0, 7); g.fill();
       if (mo.hit && Date.now() - mo.hit < 150) g.globalAlpha = .4;
       if (mo.k === 'spirit') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(X, Y - 8, 0, X, Y - 8, 18); gr.addColorStop(0, 'rgba(255,140,40,.45)'); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.fillRect(X - 18, Y - 26, 36, 36); g.restore(); }
-      g.drawImage(sp, X - (sp.width >> 1), Y - sp.height + 4); g.globalAlpha = 1;
+      if (typeof drawMon === 'function') drawMon(g, mo, sp, X, Y, now); else g.drawImage(sp, X - (sp.width >> 1), Y - sp.height + 4); g.globalAlpha = 1;
       if (wind) { if (Math.floor(now / 70) % 2) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(sp, X - (sp.width >> 1), Y - sp.height + 4); g.restore(); } g.font = `9px ${PFONT}`; g.textAlign = 'center'; g.lineWidth = 2; g.strokeStyle = '#000'; g.strokeText('!', X, Y - sp.height - 3); g.fillStyle = '#ff4a3a'; g.fillText('!', X, Y - sp.height - 3); }
       if (mo.hp < mo.max) { g.fillStyle = OUTC; g.fillRect(X - 7, Y - sp.height - 1, 14, 3); g.fillStyle = '#e74c3c'; g.fillRect(X - 6, Y - sp.height, Math.max(0, 12 * mo.hp / mo.max), 1); }
     } });
