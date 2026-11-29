@@ -877,7 +877,7 @@ function ctxAction() {
   if (it.seed) return { e: '🌱', fn: () => { const cs = CROPS[it.seed].s, sz = seasonOf(W.day); if (m.id !== 'farm') toast('Tohumları çiftliğine ek'); else if (!cs.includes(sz)) toast(sz === 3 ? '❄️ Kışın dışarıda bir şey yetişmez' : `${CROPS[it.seed].n} ${cs.map(i => SEASONS[i].n).join(' / ')} mevsiminde yetişir`); else if (!s) toast('Önce çapayla toprağı sür 🪏'); else if (s.c) toast('Burada zaten bir şey ekili'); else act({ k: 'plant', x: f.x, y: f.y, seed: id }); } };
   if (it.place) return { e: '📍', fn: () => { if (m.id !== 'farm') toast('Bunu çiftliğine yerleştirebilirsin'); else act({ k: 'place', item: id, x: f.x, y: f.y }); } };
   if (id === 'fert') return { e: '🟤', fn: () => { if (!s) toast('Gübreyi sürülmüş toprağa ser'); else act({ k: 'fert', x: f.x, y: f.y }); } };
-  if (it.food) return { e: '🍽️', fn: () => eat(id) };
+  if (it.food) return { e: '🍽️', fn: () => (typeof startEat === 'function' ? startEat(id) : eat(id)) };
   if (isWeapon(id)) { const wt = weaponOf(id).type; return { e: wt === 'bow' ? '🏹' : wt === 'dagger' ? '🔪' : '🗡️', fn: () => attackWith(selIdx) }; }
   if (it.armor) return { e: '🛡️', fn: () => equip(id) };
   switch (id) {
