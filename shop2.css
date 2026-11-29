@@ -10,7 +10,7 @@
 .shop2 .money { background: rgba(0, 0, 0, .4) !important; border: 1px solid rgba(216, 178, 90, .6) !important; color: #ffe08a !important; border-radius: 14px !important; padding: 3px 12px !important; font-size: 15px !important; text-shadow: none; }
 .shop2 .hint { color: #c9b08a !important; font-size: 12px; margin: 0 0 8px; }
 .shop2 #shopList, .shop2 #smithList, .shop2 #innList, .shop2 #buildList, .shop2 #hunterList { overflow-y: auto; }
-.shop2 #shopList, .shop2 #smithList, .shop2 #innList, .shop2 #buildList { flex: 1; min-height: 0; background: #f6e7c8; border: 2px solid #1a0e06; border-radius: 12px; padding: 8px; box-shadow: inset 0 0 0 2px #d8b25a; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; align-content: start; }
+.shop2 #shopList, .shop2 #smithList, .shop2 #innList, .shop2 #buildList, .shop2 #cookList { flex: 1; min-height: 0; background: #f6e7c8; border: 2px solid #1a0e06; border-radius: 12px; padding: 8px; box-shadow: inset 0 0 0 2px #d8b25a; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; align-content: start; }
 .shop2 .shopRow { margin: 0 !important; color: #3b1d08; background: #fffaf0 !important; border: 1px solid #e0c898 !important; border-radius: 10px !important; padding: 7px !important; gap: 8px !important; box-shadow: 0 2px 0 rgba(160, 110, 50, .25) !important; }
 .shop2 .shopRow:hover { border-color: #c8945a !important; box-shadow: 0 2px 0 rgba(160, 110, 50, .4), 0 0 0 2px rgba(255, 180, 90, .25) !important; }
 .shop2 .shopRow .e { width: 46px !important; height: 46px; flex: none; background: radial-gradient(circle at 50% 40%, #fff8e6, #efd8a8); border: 1px solid #d8b07a; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
@@ -74,3 +74,13 @@
 #dayScreen.dawn::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(10, 6, 14, .85)), radial-gradient(ellipse 60% 100% at 30% 100%, #1a1424 60%, transparent 61%), radial-gradient(ellipse 70% 100% at 80% 100%, #140f1c 60%, transparent 61%); }
 #dayScreen.dawn .dayCard { z-index: 1; }
 .dlgMood { display: inline-block; margin-left: 6px; font-style: normal; font-size: 11px; font-weight: 800; color: #ffe08a; background: rgba(0, 0, 0, .35); border: 1px solid rgba(216, 178, 90, .4); border-radius: 10px; padding: 0 7px; }
+
+/* mutfak: malzeme çipleri */
+.shop2 .shopRow .need { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.shop2 .shopRow .need span { display: inline-flex; align-items: center; gap: 2px; background: #f3e2bc; border: 1px solid #d8b07a; border-radius: 8px; padding: 0 5px; font-size: 11px; font-weight: 800; color: #5a3a1a; }
+.shop2 .shopRow .need span img { width: 16px; height: 16px; image-rendering: pixelated; }
+.shop2 .shopRow .need span.ok { background: #e2f2d0; border-color: #8ab05a; color: #2f6a1a; }
+.shop2 .shopRow .need span.no { background: #f8e0d8; border-color: #d89080; color: #a0301a; }
+@media (max-width: 560px) { .shop2 #cookList { grid-template-columns: 1fr; } }
+.shop2 #cookList { overflow-y: auto; }
+#cookModal.shop2 > .card { overflow: hidden; }
