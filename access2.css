@@ -1,0 +1,29 @@
+/* yazı boyutu */
+body.txt-l .modal > .card, body.txt-l #toasts, body.txt-l #dlg, body.txt-l #storyBox, body.txt-l #goalBanner { zoom: 1.12; }
+body.txt-xl .modal > .card, body.txt-xl #toasts, body.txt-xl #dlg, body.txt-xl #storyBox, body.txt-xl #goalBanner { zoom: 1.25; }
+/* fotoğraf modu: arayüzü gizle */
+body.photo #hud, body.photo #hotbar, body.photo #actBtn, body.photo #storyBox, body.photo #toasts, body.photo #chatLog, body.photo #selName, body.photo #editBtn, body.photo #mini { visibility: hidden !important; }
+#photoFlash { position: fixed; inset: 0; background: #fff; z-index: 99; pointer-events: none; animation: phFlash .45s ease-out forwards; }
+@keyframes phFlash { from { opacity: .85; } to { opacity: 0; } }
+/* tuş atama */
+.keyBind { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }
+.keyBind button { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: #fffaf0; border: 1px solid #d8b07a; border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 700; color: #3b1d08; }
+.keyBind kbd { background: #3b1d08; color: #ffe08a; border-radius: 5px; padding: 1px 8px; font-family: inherit; font-size: 12px; min-width: 18px; text-align: center; }
+.keyBind .kbReset { justify-content: center; background: transparent; border-style: dashed; color: #8a5a2a; }
+.set2 .seg { flex-wrap: wrap; }
+/* bağlantı penceresi */
+#netOv { position: fixed; inset: 0; z-index: 80; background: rgba(10, 6, 2, .72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+#netOv.hidden { display: none; }
+.netCard { width: min(380px, 100%); text-align: center; color: #f8ead0; background: linear-gradient(180deg, #4a2e1c, #2c1b10); border: 3px solid #1a0e06; border-radius: 18px; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), 0 10px 40px rgba(0, 0, 0, .55); padding: 18px; }
+.netCard b { display: block; color: #ffe08a; font-size: 18px; text-shadow: 0 2px 0 #000; } .netCard p { color: #e0ccaa; font-size: 13px; }
+.netSpin { width: 36px; height: 36px; margin: 0 auto 10px; border-radius: 50%; border: 4px solid rgba(216, 178, 90, .25); border-top-color: #ffe08a; animation: netSpin 1s linear infinite; }
+@keyframes netSpin { to { transform: rotate(360deg); } }
+.netBtns { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.netBtns button { background: linear-gradient(180deg, #6a4a32, #4e3422); border: 2px solid #1a0e06; border-radius: 10px; color: #f8ead0; padding: 9px; font-weight: 800; }
+.netBtns button.go { background: linear-gradient(180deg, #7ac05a, #4a8a32); color: #fff; }
+.netBtns button.ghost { background: transparent; border-style: dashed; color: #c9b08a; }
+/* gamepad odağı */
+.modal button:focus-visible { outline: 3px solid #ffe08a !important; outline-offset: 2px; }
+.set2 .setRow { flex-wrap: wrap; }
+.set2 .setRow > div:first-child { min-width: 150px; }
+.set2 .setRow > .seg { margin-left: auto; max-width: 100%; justify-content: flex-end; }

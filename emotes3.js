@@ -208,4 +208,4 @@ onIx = function (m) {
 // menü açılınca mevsime göre yeniden kur (kartopu / su balonu)
 const _toggleEmotes3 = toggleEmotes;
 toggleEmotes = function () { const m = $('emoteMenu'); if (m.classList.contains('hidden')) buildEmoteMenu(); return _toggleEmotes3(); };
-$('emoteBtn') && ($('emoteBtn').onclick = () => toggleEmotes());
+// (düğme initUI'de toggleEmotes'a bağlanır)
