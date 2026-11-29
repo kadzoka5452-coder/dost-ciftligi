@@ -772,8 +772,13 @@ function onNewDay(d) {
 // ---------- Girdi ----------
 const keys = {};
 addEventListener('keydown', e => {
-  if (!running || document.activeElement.tagName === 'INPUT') return;
-  const k = e.key.toLowerCase(); keys[k] = true;
+  const ae = document.activeElement;
+  if (!running || (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable))) return;
+  const k = e.key.toLowerCase();
+  // açık bir pencere varken harf/rakam kısayolları çalışmaz (çanta kendi tuşuyla kapanabilir)
+  const openM = document.querySelector('.modal:not(.hidden):not(#dayScreen)');
+  if (openM && e.key !== 'Escape' && !(openM.id === 'invModal' && (k === 'i' || k === 'tab'))) return;
+  keys[k] = true;
   if (e.key === ' ' || k === 'e' || e.key === 'Enter') { e.preventDefault(); doAction(); }
   const n = parseInt(e.key); if (n >= 1 && n <= HOT_N) selectSlot(n - 1);
   if (k === 't') { e.preventDefault(); openChat(); }

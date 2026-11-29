@@ -142,4 +142,4 @@ function drawMarketObj(g, o, X, Y, now) {
     g.fillStyle = '#5a3a1a'; g.fillRect(X + 8 - w / 2, Y + 8.5, w, 6); g.fillStyle = '#fff8e0'; g.fillRect(X + 8 - w / 2 + .5, Y + 9, w - 1, 5); g.fillStyle = '#b02020'; g.fillText(tag, X + 8, Y + 11.6);
   }
 }
-setInterval(() => { try { if (W && running) { if (role === 'host') { if (!W.market || !(W.objs.town && W.objs.town[K(...MKT_STALL)])) mktEnsure(); mktTick(); } if ($('marketModal') && !$('marketModal').classList.contains('hidden') && $('mkBody')._pick === undefined && Math.random() < .1) mktRender(); } } catch (e) { } }, 400);
+setInterval(() => { try { if (W && running) { if (role === 'host') { if (!W.market || !(W.objs.town && W.objs.town[K(...MKT_STALL)])) mktEnsure(); mktTick(); } if ($('marketModal') && !$('marketModal').classList.contains('hidden') && $('mkBody')._pick === undefined && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#mkBody')) && Math.random() < .1) mktRender(); } } catch (e) { } }, 400);
