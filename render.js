@@ -290,7 +290,7 @@ function drawPlayer(g, p, x, y) {
     const look = typeof emoteFace === 'function' ? emoteFace(LK, em) : LK;
     if (em.faint) { if (!p._fa) p._fa = Date.now(); drawFall(g, look, X, Y, Date.now() - p._fa, now); nameTag(g, p.name, X, Y + 8, '#fff'); if (p !== me && Date.now() - p._fa > 1300) emoteIcon(g, '🆘', X + 14, Y - 16); return; }
     if (em.k === 'lie') { g.save(); g.translate(X, Y - 2); g.rotate(-Math.PI / 2); g.drawImage(charSpr(look, 0, 0), -12, -8, 16, 24); g.restore(); nameTag(g, p.name, X, Y + 8, '#fff'); emoteIcon(g, em.faint ? '💫' : '💤', X + 10, Y - 14 + Math.sin(now / 400) * 2); if (em.faint && p !== me) emoteIcon(g, '🆘', X - 10, Y - 16); return; }
-    if (em.k === 'sit') { if (em.seat) Y -= 7; g.drawImage(charSpr(look, p.dir, 0), 0, 0, 32, 36, X - 8, Y - 18, 16, 18); g.fillStyle = shade(look.pants || '#3d5a8a', 0); g.fillRect(X - 4, Y - 2, 8, 2); nameTag(g, p.name, X, Y + 5, '#fff'); if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 31); return; }
+    if (em.k === 'sit') { const sp = charSpr(look, p.dir, 0); if (em.seat) { Y -= 7; g.drawImage(sp, 0, 40, 32, 8, X - 8, Y, 16, 4); } g.drawImage(sp, 0, 0, 32, 36, X - 8, Y - 18, 16, 18); g.fillStyle = shade(look.pants || '#3d5a8a', 0); g.fillRect(X - 4, Y - 2, 8, 2); nameTag(g, p.name, X, Y + 5, '#fff'); if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 31); return; }
     if (drawEmote2(g, p, em, look, X, Y, now)) return;
     let dir = p.dir, hop = 0;
     if (em.k === 'dance') { dir = [0, 2, 3, 1][Math.floor(now / 250) % 4]; hop = Math.abs(Math.sin(now / 125)) * -3; }

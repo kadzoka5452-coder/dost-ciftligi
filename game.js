@@ -808,7 +808,7 @@ function builderOpen() { const s = W.npcs.ahmet; return s.map === 'in_workshop' 
 function furnAt(m, x, y) { const o = O(m.id), a = o[K(x, y)]; if (a && a.k.startsWith('f_')) return [K(x, y), a]; const b = o[K(x - 1, y)]; if (b && b.fw === 2 && b.k.startsWith('f_')) return [K(x - 1, y), b]; return null; }
 function rugAt(m, x, y) { const rg = (W.rugs && W.rugs[m.id]) || {}; for (const k of Object.keys(rg)) { const [rx, ry] = k.split(',').map(Number); if (x >= rx && x <= rx + 1 && y >= ry && y <= ry + 1) return k; } return null; }
 function faintedAt(f) { return Object.values(others).find(o => o.faint && o.map === me.map && Math.abs(o.x - (f.x + .5)) < 1 && Math.abs(o.y - (f.y + .5)) < 1); }
-function sitAt(x, y) { me.sitFrom = { x: me.x, y: me.y }; me.x = x + .5; me.y = y + .97; me.dir = 0; me.emote = { k: 'sit', t: Date.now(), seat: 1 }; }
+function sitAt(x, y) { if (!(me.sitFrom && me.emote && me.emote.seat)) me.sitFrom = { x: me.x, y: me.y, map: me.map }; me.x = x + .5; me.y = y + .97; me.dir = 0; me.emote = { k: 'sit', t: Date.now(), seat: 1 }; }
 function smithOpen() { const z = W.npcs.zeynep; return z && z.map === 'in_purple' && ((W.time >= 480 && W.time < 780) || (W.time >= 900 && W.time < 1080)); }
 function innOpen() { const k = W.npcs.kemal; return k && k.map === 'in_inn' && W.time >= 660 && W.time < 1380; }
 function toolTiles(f, lv) {
@@ -952,7 +952,9 @@ function update(dt) {
   if (mx || my) me.walk = null; else if (me.walk) [mx, my] = walkStep();
   const L = Math.hypot(mx, my);
   me.moving = L > 0 && !dlg && !fade.dir && !anyModalOpen() && !chatOpen && !me.faint && !fishGame && !(me.emote && (me.emote.k === 'carried' || me.emote.k === 'arm' || me.emote.k === 'passout'));
-  if (me.emote && ((me.moving && !EMOTES[me.emote.k].keep) || (EMOTES[me.emote.k].dur && Date.now() - me.emote.t > EMOTES[me.emote.k].dur))) { if (me.emote.seat && me.sitFrom) { me.x = me.sitFrom.x; me.y = me.sitFrom.y; me.sitFrom = null; } me.emote = null; }
+  if (me.emote && ((me.moving && !EMOTES[me.emote.k].keep) || (EMOTES[me.emote.k].dur && Date.now() - me.emote.t > EMOTES[me.emote.k].dur))) { if (me.emote.seat && me.sitFrom) { if (!me.sitFrom.map || me.sitFrom.map === me.map) { me.x = me.sitFrom.x; me.y = me.sitFrom.y; } me.sitFrom = null; } me.emote = null; }
+  // oturma başka bir ifadeyle kesildiyse kalkış noktasına dön (taburenin içinde kalmasın)
+  if (me.sitFrom && !(me.emote && me.emote.seat)) { if (me.sitFrom.map === me.map) { me.x = me.sitFrom.x; me.y = me.sitFrom.y; } me.sitFrom = null; }
   if (me.faint) {
     const alone = role === 'host' && !Object.keys(others).length, waited = Date.now() - faintT;
     if (alone && waited > 4000 && !me.docCalled) { me.docCalled = 1; act({ k: 'doctor' }); }
@@ -965,8 +967,9 @@ function update(dt) {
     if (drunk()) { const a = Math.sin(performance.now() / 280) * .75, c = Math.cos(a), s2 = Math.sin(a); [mx, my] = [mx * c - my * s2, mx * s2 + my * c]; }
     me.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     const nx = me.x + mx * sp, ny = me.y + my * sp;
-    if (!collides(nx, me.y)) me.x = nx;
-    if (!collides(me.x, ny)) me.y = ny;
+    const stuck = collides(me.x, me.y); // katı bir karenin içinde kaldıysa dışarı çıkabilsin
+    if (stuck || !collides(nx, me.y)) me.x = nx;
+    if (stuck || !collides(me.x, ny)) me.y = ny;
     me.anim += dt * 8;
     { const fr = Math.floor(me.anim); if (fr !== me._st && fr % 2 === 1) { me._st = fr; sfx('step_' + surfaceAt(me.map, me.x, me.y), .7); } }
     checkWarp();
