@@ -142,3 +142,10 @@ refreshInvUI = function () {
   if (invTab === 'craft') return renderCraft2();
   return _refreshInvUIC();
 };
+// karakter sekmesi: istatistikleri satır satır kartlara çevir
+const _renderGearTabB = renderGearTab;
+renderGearTab = function () {
+  _renderGearTabB();
+  const st = document.querySelector('#gearPane .gearStats'); if (!st || st.dataset.v2) return; st.dataset.v2 = 1;
+  st.innerHTML = st.innerHTML.split('<br>').map(l => { const m = l.match(/^(.*?):\s*(<b>.*<\/b>)$/); return m ? `<div class="gStat"><span>${m[1]}</span>${m[2]}</div>` : `<div class="gStat"><span>${l}</span></div>`; }).join('');
+};
