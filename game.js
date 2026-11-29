@@ -654,7 +654,7 @@ function applyRes(r) {
 function doRevive(by) { if (!me.faint) return; me.faint = false; energy = Math.max(energy, 30); me.hp = Math.max(me.hp, 40); $('faintBox').classList.add('hidden'); toast(`🤝 ${by} seni ayağa kaldırdı!`); }
 function hurtMe(dmg, fx0, fy0) {
   if (me.faint || (me.inv && Date.now() < me.inv)) return;
-  dmg = Math.max(1, Math.round(dmg - (gearStats().def + skillDef()) * .7)); me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 900; vibrate(60); sfx('hurt'); shake(2); dmgNumber(me.x, me.y - 1.3, dmg, false, '#ff6060');
+  dmg = Math.max(1, Math.round(dmg - (gearStats().def + skillDef()) * .7)); me.hp = Math.max(0, me.hp - dmg); me.inv = Date.now() + 900; if (me.emote) me.emote = null; // hasar ifadeyi bozar vibrate(60); sfx('hurt'); shake(2); dmgNumber(me.x, me.y - 1.3, dmg, false, '#ff6060');
   if (fx0 !== undefined) { const dx = me.x - fx0, dy = me.y - fy0, d = Math.hypot(dx, dy) || 1, nx = me.x + dx / d * .5, ny = me.y + dy / d * .5; if (!collides(nx, me.y)) me.x = nx; if (!collides(me.x, ny)) me.y = ny; }
   if (me.hp <= 0) { faint(); toast('😵 Canın bitti, bayıldın!'); }
 }
@@ -800,7 +800,23 @@ cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', e
 $('actBtn').addEventListener('pointerdown', e => { e.preventDefault(); doAction(); });
 
 // ---------- Etkileşim ----------
-function front() { const ct = ctrlTarget(); if (ct) return ct; const d = DIRS[me.dir]; return { x: Math.floor(me.x) + d[0], y: Math.floor(me.y) + d[1] }; }
+function front() { const ct = ctrlTarget(); if (ct) return ct; const d = DIRS[me.dir], f = { x: Math.floor(me.x) + d[0], y: Math.floor(me.y) + d[1] }; return ownTileBetter(f) || f; }
+// önündeki karede yapılacak bir şey yoksa ama durduğun karede varsa (çapala, ek, sula, gübrele) durduğun kareyi kullan
+function farmUse(x, y) {
+  const m = MAPS[me.map]; if (!m || m.id !== 'farm') return false; const id = selId(), it = id ? IT[id] : null; if (!it) return false;
+  const s = W.soil[K(x, y)];
+  if (id === 'hoe') return canTill(m, x, y);
+  if (it.seed) return !!s && !s.c;
+  if (id === 'can') return !!s && !s.w && can > 0;
+  if (id === 'fert') return !!s && !s.f;
+  return false;
+}
+function ownTileBetter(f) {
+  const id = selId(); if (!(id === 'hoe' || id === 'can' || id === 'fert' || (id && IT[id] && IT[id].seed))) return null;
+  const p = { x: Math.floor(me.x), y: Math.floor(me.y) };
+  if (id === 'can' && tget(MAPS[me.map], f.x, f.y) === TT.W) return null;
+  return !farmUse(f.x, f.y) && farmUse(p.x, p.y) ? p : null;
+}
 function animalAt(f) { return W.animals.find(a => animalMap(a) === me.map && Math.abs((a.rx ?? a.x) - (f.x + .5)) < .85 && Math.abs((a.ry ?? a.y) - (f.y + .5)) < .85); }
 function useEnergy(n) { if (me.faint) return false; energy -= n * energyMul(); if (energy <= 0) { energy = 0; faint(); } else if (energy < 15) toast('Çok yorgunsun 😩 Bir şey ye ya da uyu'); return true; }
 function shopOpen() { const s = W.npcs.fatma; return s.map === 'in_shop' && W.time >= 540 && W.time < 1020; }
@@ -963,7 +979,7 @@ function update(dt) {
   if (me.moving) {
     if (me.sleep) { me.sleep = false; $('sleepBox').classList.add('hidden'); }
     if (fish) { fish = null; toast('Olta toplandı'); }
-    const sp = 4.2 * (1 + gearStats().spd + buffSpd()) * Math.min(1, L) * dt; mx /= L; my /= L;
+    const sp = 4.2 * (1 + gearStats().spd + buffSpd()) * Math.min(1, L) * (typeof runMul === 'function' ? runMul() : 1) * dt; mx /= L; my /= L;
     if (drunk()) { const a = Math.sin(performance.now() / 280) * .75, c = Math.cos(a), s2 = Math.sin(a); [mx, my] = [mx * c - my * s2, mx * s2 + my * c]; }
     me.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     const nx = me.x + mx * sp, ny = me.y + my * sp;

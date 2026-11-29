@@ -39,7 +39,7 @@ addEventListener('load', () => {
 });
 // ---------------- ek kısayollar ----------------
 const KEY_HELP = [
-  ['W A S D / Oklar', 'Yürü'], ['E · Boşluk · Enter', 'Etkileşim / alet kullan'], ['1 – 8 · Fare tekerleği', 'Eşya seç'],
+  ['W A S D / Oklar', 'Yürü'], ['Shift', 'Koş'], ['E · Boşluk · Enter', 'Etkileşim / alet kullan'], ['1 – 8 · Fare tekerleği', 'Eşya seç'], ['Z / X', 'Önceki / sonraki eşya'],
   ['I · Tab', 'Çanta'], ['M', 'Dünya haritası'], ['G', 'İfadeler'], ['T', 'Sohbet'], ['Q / R', 'Yüzük gücü'], ['Esc', 'Menü'],
 ];
 addEventListener('keydown', e => {

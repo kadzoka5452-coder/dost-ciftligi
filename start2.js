@@ -17,8 +17,8 @@
     const play = $('tPlay'); play.innerHTML = '<span class="tPlayIc">▶</span><span class="tPlayTx">Oyna<small id="tSave"></small></span>';
     $('tSettings').innerHTML = '⚙️ Ayarlar'; $('tCredits').innerHTML = '👤 Yapımcı';
   }
-  const news = $('tNews'); if (news && !news.dataset.v2) { news.dataset.v2 = 1; const b = news.querySelector('b'); if (b) b.outerHTML = '<div class="tNewsH"><b>📰 Yenilikler</b><span>v3.0</span></div>'; }
-  const ver = document.querySelector('#title .tVer'); if (ver) ver.innerHTML = '<span>🌿 Yeşiltepe v3.0</span><span>KadirGameStudio</span>';
+  const news = $('tNews'); if (news && !news.dataset.v2) { news.dataset.v2 = 1; const b = news.querySelector('b'); if (b) b.outerHTML = '<div class="tNewsH"><b>📰 Yenilikler</b><span>v4.0</span></div>'; }
+  const ver = document.querySelector('#title .tVer'); if (ver) ver.innerHTML = '<span>🌿 Yeşiltepe v4.0</span><span>KadirGameStudio</span>';
   addEventListener('keydown', e => { const t = $('title'); if (e.key === 'Enter' && t && !t.classList.contains('hidden') && document.activeElement.tagName !== 'INPUT' && [...document.querySelectorAll('.modal')].every(m => m.classList.contains('hidden'))) { e.preventDefault(); $('tPlay').click(); } });
 
   // ---------------- Oyna menüsü ----------------

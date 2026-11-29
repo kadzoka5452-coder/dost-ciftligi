@@ -41,7 +41,7 @@ function bestWeapon(preferRanged) {
 }
 let atkCD = 0, lastAtk = 0, combo = 0;
 function attackWith(idx, target) {
-  const s = inv[idx]; if (!s) return; const w = weaponOf(s.id, s.lv); if (!w || atkCD > 0 || me.faint) return;
+  const s = inv[idx]; if (!s) return; const w = weaponOf(s.id, s.lv); if (!w || atkCD > 0 || me.faint || me.emote) return; // ifade yaparken saldırı yok
   if (target) { const dx = target.x - me.x, dy = target.y - me.y; me.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 1 : 2) : (dy < 0 ? 3 : 0); }
   const st = gearStats(), now = performance.now();
   combo = (now - lastAtk < 750 && w.type === 'sword') ? (combo + 1) % 3 : 0; lastAtk = now;

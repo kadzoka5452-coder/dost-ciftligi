@@ -35,7 +35,7 @@ function tapAt(clientX, clientY) {
   if (fish || fishGame || aw) { doAction(); return; }
   if (me.faint) return;
   const t = screenTile(clientX, clientY), p = myTile(), m = MAPS[me.map];
-  if (t.x === p.x && t.y === p.y) { actCD = 0; doAction(); return; }
+  if (t.x === p.x && t.y === p.y) { if (typeof farmUse === 'function' && farmUse(p.x, p.y)) me.tgt = { x: p.x, y: p.y, t: Date.now() }; actCD = 0; doAction(); return; }
   if (near1(t.x, t.y)) { me.walk = null; useTile(t.x, t.y); return; }
   if (t.x < 0 || t.y < 0 || t.x >= m.w || t.y >= m.h) return;
   const path = findPath(m, p.x, p.y, t.x, t.y); if (!path.length) return;

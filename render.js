@@ -747,7 +747,7 @@ function render(dt) {
     else if (fade.dir === -1 && fade.a <= 0) { fade.a = 0; fade.dir = 0; }
   }
   if (fade.a > 0) { g.fillStyle = `rgba(0,0,0,${fade.a})`; g.fillRect(0, 0, cv.width, cv.height); }
-  if (joy.id !== null && joy.drag) {
+  if (joy.id !== null && joy.drag && !(typeof JOY_DOM !== 'undefined' && JOY_DOM)) {
     const dpr = cv.width / innerWidth;
     g.fillStyle = '#ffffff30'; g.beginPath(); g.arc(joy.ox * dpr, joy.oy * dpr, 55 * dpr, 0, 7); g.fill();
     g.fillStyle = '#ffffff90'; g.beginPath(); g.arc((joy.ox + joy.dx * 55) * dpr, (joy.oy + joy.dy * 55) * dpr, 24 * dpr, 0, 7); g.fill();

@@ -1,0 +1,107 @@
+'use strict';
+/* =========================================================
+   Kontroller 2
+   PC     : Shift ile koş · Z / X ile önceki / sonraki eşya · hedefin üstünde
+            tuş ipucu ([E] Konuş) · büyük eylem tuşu gizlenir
+   Mobil  : görünür sanal joystick (dokunduğun yere taşınır), sonuna kadar
+            itince koşma · eylem tuşunda eylem adı · basılı tutunca alet
+            kullanmaya devam eder · titreşimli geri bildirim
+   ========================================================= */
+const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+const IS_PC = !IS_TOUCH && matchMedia('(hover: hover) and (pointer: fine)').matches;
+document.body.classList.add(IS_PC ? 'pc' : 'touch');
+const JOY_DOM = IS_TOUCH;
+
+// ---------------- koşma ----------------
+let RUN_T = 0;
+function runMul() {
+  if (me.emote || me.faint) return 1;
+  if (keys['shift']) return 1.4;
+  if (joy.id !== null && joy.drag && Math.hypot(joy.dx, joy.dy) > .96) return 1.35;
+  return 1;
+}
+// koşarken toz bulutu
+setInterval(() => { try {
+  if (!running || !me.moving || runMul() <= 1 || typeof particles === 'undefined') return;
+  RUN_T++; if (RUN_T % 2) return;
+  const m = MAPS[me.map]; if (m && m.indoor) return;
+  particles.push({ x: me.x * T + (Math.random() - .5) * 4, y: me.y * T + 2, vx: (Math.random() - .5) * 10, vy: -6 - Math.random() * 6, l: .5, c: '#d8c8a080', s: 2 });
+} catch (e) { } }, 90);
+
+// ---------------- eylem adları ----------------
+const ACT_LABEL = {
+  '💬': 'Konuş', '🎁': 'Hediye ver', '🪑': 'Otur', '🛏️': 'Uyu', '🛒': 'Alışveriş', '🍲': 'Han', '🍳': 'Pişir', '🔨': 'Üret', '⚒️': 'Demirci', '⚔️': 'Avcı',
+  '🗃️': 'Sandık', '🧊': 'Buzdolabı', '🧰': 'Sandığı aç', '📋': 'İlanlar', '📜': 'Köy Defteri', '🛗': 'Asansör', '🏪': 'Tezgâh', '🃏': 'Blackjack', '♟️': 'Satranç',
+  '🕹️': 'Oyna', '🎉': 'Festival', '🔍': 'İncele', '🔥': 'Fırın', '⚙️': 'Makine', '⏳': 'Bekliyor', '📥': 'Koy', '📤': 'Çantaya al', '📦': 'Sat', '🧺': 'Topla',
+  '🤲': 'Al', '🤝': 'Yardım et', '❤️': 'Sev', '🌾': 'Besle', '🪙': 'Dilek tut', '🙏': 'Dua et', '🪣': 'Kuyu', '⛵': 'Kayık', '🔒': 'Kilitli', '👕': 'Gardırop',
+  '🛋️': 'Düzenle', '💪': 'Bas!', '🧹': 'Temizle', '📍': 'Yerleştir',
+};
+// basılı tutunca tekrar eden eylemler (aletler)
+const REPEAT_ACT = new Set(['🪏', '🪓', '⛏️', '💧', '✂️', '🗡️', '🌱', '🟤', '🌾', '🧺']);
+const KEY_ACT = () => (typeof keyOf === 'function' ? keyOf('act') : 'e').toUpperCase();
+
+// ---------------- DOM: joystick, tuş ipucu, eylem etiketi ----------------
+addEventListener('load', () => {
+  const jb = document.createElement('div'); jb.id = 'joyBase'; jb.className = 'hidden';
+  jb.innerHTML = '<i class="jA u"></i><i class="jA r"></i><i class="jA d"></i><i class="jA l"></i><div id="joyKnob"></div>'; document.body.appendChild(jb);
+  const kh = document.createElement('div'); kh.id = 'keyHint'; kh.className = 'hidden'; kh.innerHTML = '<kbd></kbd><span></span>'; document.body.appendChild(kh);
+  const ab = $('actBtn'); if (ab) { const l = document.createElement('div'); l.id = 'actLbl'; l.className = 'hidden'; document.body.appendChild(l); }
+  // eylem tuşu: bas-tut tekrar + titreşim
+  if (ab) {
+    let hold = 0, holdT = 0;
+    const stop = () => { clearInterval(hold); clearTimeout(holdT); hold = 0; ab.classList.remove('held'); };
+    ab.addEventListener('pointerdown', () => {
+      ab.classList.add('held'); try { if (typeof vibrate === 'function') vibrate(12); } catch (e) { }
+      stop(); ab.classList.add('held');
+      holdT = setTimeout(() => { hold = setInterval(() => { if (anyModalOpen() || dlg) return stop(); const a = ctxAction(); if (REPEAT_ACT.has(a.e)) doAction(); }, 240); }, 380);
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) ab.addEventListener(ev, stop);
+  }
+  requestAnimationFrame(ctlFrame);
+});
+let lastLbl = '';
+function ctlFrame() {
+  requestAnimationFrame(ctlFrame);
+  try { ctlFrame2(); } catch (e) { }
+}
+function ctlFrame2() {
+  const jb = $('joyBase'), kh = $('keyHint'), al = $('actLbl');
+  const free = running && !me.sleep && !fade.dir && !anyModalOpen() && !dlg && !(typeof storyPlaying !== 'undefined' && storyPlaying) && !document.body.classList.contains('photo');
+  // joystick
+  if (jb) {
+    if (!JOY_DOM || !free) jb.classList.add('hidden');
+    else {
+      jb.classList.remove('hidden');
+      const on = joy.id !== null && joy.drag;
+      jb.classList.toggle('on', on); jb.classList.toggle('run', on && runMul() > 1);
+      if (on) { jb.style.left = joy.ox + 'px'; jb.style.top = joy.oy + 'px'; $('joyKnob').style.transform = `translate(${joy.dx * 42}px, ${joy.dy * 42}px)`; }
+      else { jb.style.left = ''; jb.style.top = ''; $('joyKnob').style.transform = ''; }
+    }
+  }
+  // eylem adı
+  let a = null; try { a = free ? ctxAction().e : null; } catch (e) { }
+  const lbl = a && ACT_LABEL[a] ? (typeof tl === 'function' ? tl(ACT_LABEL[a]) : ACT_LABEL[a]) : '';
+  if (al) { if (!IS_TOUCH || !lbl) al.classList.add('hidden'); else { al.classList.remove('hidden'); if (lbl !== lastLbl) al.textContent = lbl; } }
+  lastLbl = lbl;
+  // PC: hedefin üstünde tuş ipucu
+  if (kh) {
+    if (!IS_PC || !lbl || me.moving) kh.classList.add('hidden');
+    else {
+      const f = front(), dpr = cv.width / innerWidth, x = ((f.x * T + 8) - camX) * Z / dpr, y = ((f.y * T) - camY) * Z / dpr;
+      kh.classList.remove('hidden'); kh.style.left = Math.round(x) + 'px'; kh.style.top = Math.round(y - 4) + 'px';
+      kh.firstChild.textContent = KEY_ACT(); kh.lastChild.textContent = lbl;
+    }
+  }
+}
+
+// ---------------- PC kısayolları: Z / X eşya değiştir ----------------
+addEventListener('keydown', e => {
+  try { if (!running || e.repeat) return; } catch (x) { return; }
+  const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+  if (document.querySelector('.modal:not(.hidden):not(#dayScreen)')) return;
+  const k = e.key.toLowerCase();
+  if ((k === 'z' || k === 'x') && typeof selectSlot === 'function') { e.preventDefault(); selectSlot(((selIdx + (k === 'x' ? 1 : -1)) % HOT_N + HOT_N) % HOT_N); }
+});
+// pencere odağı kaybolunca basılı kalan tuşları bırak (karakter kendi kendine yürümesin)
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) for (const k in keys) keys[k] = false; });

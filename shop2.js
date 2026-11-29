@@ -16,5 +16,7 @@
   const scan = root => root.querySelectorAll && root.querySelectorAll('.shopRow').forEach(fix);
   const mo = new MutationObserver(list => { for (const r of list) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.classList.contains('shopRow')) fix(n); else scan(n); } });
   const hook = () => { for (const id of SHOPS) { const el = document.getElementById(id); if (el && !el.dataset.s2o) { el.dataset.s2o = 1; el.classList.add('shop2'); mo.observe(el, { childList: true, subtree: true }); scan(el); } } };
-  hook(); setInterval(hook, 1500);
+  // pencere sonradan oluşturulduğunda boyanmadan önce yakala (eski görünüm bir an bile görünmesin)
+  hook(); new MutationObserver(list => { for (const r of list) for (const n of r.addedNodes) if (n.nodeType === 1 && (SHOPS.includes(n.id) || n.querySelector && n.querySelector(SHOPS.map(i => '#' + i).join(',')))) { hook(); return; } }).observe(document.body, { childList: true });
+  setInterval(hook, 1500);
 })();

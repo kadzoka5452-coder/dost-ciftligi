@@ -48,7 +48,7 @@ function guestConnect(code, isRe) {
   peer.on('error', e => { clearTimeout(fail); if (isRe) return reconnectFail(); if (!running) { $('menuMsg').textContent = e.type === 'peer-unavailable' ? 'Bu kodla açık oda yok' : 'Bağlantı hatası: ' + e.type; cleanupNet(); } });
   peer.on('open', () => {
     hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
-    hostConn.on('open', () => hostConn.send({ t: 'hello', p: pubMe() }));
+    hostConn.on('open', () => hostConn.send({ t: 'hello', p: pubMe(), cid: NET_CID }));
     hostConn.on('data', d => { if (d.t === 'welcome') { clearTimeout(fail); if (running && NET.rejoin) { NET.rejoin = false; NET.re = 0; W = d.w; me.id = d.id; netOverlay(null); toast('🤝 Yeniden bağlandın!'); return; } } onGuestData(d); });
     hostConn.on('close', () => { if (running && role === 'guest') startReconnect(); });
   });
@@ -79,3 +79,52 @@ function hostTakeover() {
   role = 'host'; W.code = randCode(); saveWorld(); startHostPeer(); netOverlay(null);
   toast('🏡 Çiftliği devraldın! Yeni oda kodu: ' + W.code + ' · Kendi eski çiftliğin yedeklendi.');
 }
+
+// ---------------- oyuncu çıkış / giriş takibi ----------------
+// Sekme kapanınca WebRTC "close" olayı çoğu zaman gelmez; yeniden bağlanan oyuncu
+// yeni bir kimlikle gelir. Eski kopya sahnede donup kalmasın diye:
+//  · çıkarken / sekme kapanırken 'bye' gönderilir
+//  · misafir 3 sn'de bir 'hb' (nabız) yollar, 40 sn ses gelmezse düşürülür
+//  · aynı cihazdan yeniden gelen oyuncunun eski kopyası silinir
+// cihaza özel kalıcı kimlik: aynı kişi yeniden bağlanınca eski kopyası tanınır (isim aynı olabilir)
+const NET_CID = localStorage.getItem('dc_cid') || (() => { const v = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('dc_cid', v); return v; })();
+function netDrop(id, say) {
+  const o = others[id]; if (!o) return; delete others[id];
+  const oc = conns.find(x => x.peer === id); if (oc) { conns = conns.filter(x => x !== oc); try { oc.close(); } catch (e) { } }
+  if (say) toast(`👋 ${o.name} ayrıldı`);
+}
+function sendBye() { try { if (role === 'guest' && hostConn && hostConn.open) hostConn.send({ t: 'bye' }); } catch (e) { } }
+addEventListener('pagehide', sendBye);
+addEventListener('beforeunload', sendBye);
+setInterval(() => { try {
+  if (!running) return;
+  if (role === 'guest' && hostConn && hostConn.open) { try { hostConn.send({ t: 'hb' }); } catch (e) { } }
+  if (role === 'host') { const now = Date.now(); for (const id in others) { const o = others[id]; if (o._seen && now - o._seen > 40000) netDrop(id, true); } }
+} catch (e) { } }, 3000);
+addEventListener('load', () => {
+  const _ohd = onHostData;
+  onHostData = function (c, d) {
+    if (others[c.peer]) others[c.peer]._seen = Date.now();
+    if (d && d.t === 'bye') { netDrop(c.peer, true); return; }
+    if (d && d.t === 'hb') return;
+    if (d && d.t === 'hello' && d.p && d.cid) for (const id in others) if (id !== c.peer && others[id]._cid === d.cid) netDrop(id, false);
+    const r = _ohd(c, d);
+    if (others[c.peer]) { others[c.peer]._seen = Date.now(); if (d && d.t === 'hello' && d.cid) others[c.peer]._cid = d.cid; }
+    return r;
+  };
+  // misafir tarafı: liste değişince katıldı / ayrıldı bildirimi
+  const _ogd = onGuestData; let firstPs = true;
+  onGuestData = function (d) {
+    if (d && d.t === 'welcome') firstPs = true;
+    if (!d || d.t !== 'ps') return _ogd(d);
+    const before = {}; for (const id in others) before[id] = others[id].name;
+    const r = _ogd(d);
+    if (!firstPs) {
+      const nowNames = new Set(Object.values(others).map(o => o.name));
+      for (const id in others) if (!(id in before) && !Object.values(before).includes(others[id].name)) toast(`🎉 ${others[id].name} çiftliğe katıldı!`);
+      for (const id in before) if (!(id in others) && !nowNames.has(before[id])) toast(`👋 ${before[id]} ayrıldı`);
+    }
+    firstPs = false; return r;
+  };
+  if (typeof quitToMenu === 'function') { const _q = quitToMenu; quitToMenu = function () { sendBye(); return _q.apply(this, arguments); }; }
+});
