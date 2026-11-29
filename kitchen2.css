@@ -1,0 +1,34 @@
+/* ---------- han menüsü kategorileri ---------- */
+.innCat { grid-column: 1 / -1; font-size: 12px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #a0521a; border-bottom: 2px solid #e0c898; padding: 6px 2px 3px; margin-top: 4px; }
+.innCat:first-child { margin-top: 0; }
+.innEn { display: inline-block; margin-top: 3px; background: #e8f4d8; color: #2f6a1a; border-radius: 8px; padding: 0 6px; font-weight: 800; font-size: 10px; }
+/* ---------- buzdolabı ---------- */
+#fridgeModal .fr2 {
+  width: min(720px, 100%); max-height: 94vh; display: flex; flex-direction: column; padding: 12px !important; color: #f8ead0 !important;
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10) !important; border: 3px solid #1a0e06 !important; border-radius: 18px !important; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), 0 10px 40px rgba(0, 0, 0, .55) !important;
+}
+.fr2Head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .fr2Head h2 { margin: 0; flex: 1; color: #ffe08a; text-shadow: 0 2px 0 #000; }
+.fr2Temp { background: #0a2a3a; color: #8ee0ff; border: 1px solid #3a8ab0; border-radius: 8px; padding: 2px 10px; font-family: ui-monospace, Consolas, monospace; font-weight: 900; font-size: 13px; text-shadow: 0 0 6px #4ac8ff; }
+.fr2Body { display: flex; gap: 12px; min-height: 0; flex: 1; }
+.fr2Box { flex: 1.4; min-width: 0; display: flex; flex-direction: column; border-radius: 16px; padding: 8px; background: linear-gradient(90deg, #d8e2e8, #f4f8fa 30%, #e6eef2 70%, #c8d4dc); border: 3px solid #5a6a74; box-shadow: inset 0 0 0 2px #ffffff, 0 4px 0 rgba(0, 0, 0, .4); }
+.fr2Freezer { display: flex; align-items: center; gap: 8px; padding: 4px 8px 8px; border-bottom: 3px solid #8a9aa4; margin-bottom: 6px; } .fr2Freezer span { font-size: 10px; font-weight: 900; letter-spacing: 2px; color: #5a6a74; } .fr2Freezer i { flex: 1; height: 6px; border-radius: 3px; background: linear-gradient(90deg, #a8d8f0, #e8f8ff); }
+#fr2Shelves { flex: 1; overflow-y: auto; min-height: 220px; max-height: 52vh; border-radius: 10px; padding: 6px; background: linear-gradient(180deg, #eaf6fc, #d4ecf6); box-shadow: inset 0 0 18px rgba(120, 190, 230, .5), inset 0 0 0 1px #b8d8e8; }
+.fr2Shelf { margin-bottom: 8px; padding-bottom: 6px; border-bottom: 4px solid rgba(160, 210, 235, .8); box-shadow: 0 3px 0 rgba(255, 255, 255, .8); }
+.fr2ShT { font-size: 10px; font-weight: 900; color: #3a6a84; letter-spacing: .5px; text-transform: uppercase; margin: 0 0 4px 2px; }
+.fr2Row { display: flex; flex-wrap: wrap; gap: 5px; }
+.fr2Item { position: relative; width: 46px; height: 46px; border-radius: 10px; background: rgba(255, 255, 255, .75); border: 1px solid #a8c8d8; box-shadow: 0 2px 0 rgba(80, 140, 170, .3); padding: 0; display: flex; align-items: center; justify-content: center; }
+.fr2Item img { width: 32px; height: 32px; image-rendering: pixelated; filter: drop-shadow(0 2px 0 rgba(0, 0, 0, .2)); }
+.fr2Item span { position: absolute; right: 2px; bottom: 0; font-size: 11px; font-weight: 900; color: #fff; text-shadow: 1px 0 #1a3a4a, -1px 0 #1a3a4a, 0 1px #1a3a4a, 0 -1px #1a3a4a; }
+.fr2Item:hover { background: #ffffff; border-color: #4aa8d8; box-shadow: 0 0 0 2px rgba(74, 168, 216, .35); }
+.fr2Item.bag { background: linear-gradient(180deg, #6a4a32, #4e3422); border: 2px solid #120a04; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08); }
+.fr2Item.bag span { text-shadow: 1px 0 #1a0e06, -1px 0 #1a0e06, 0 1px #1a0e06, 0 -1px #1a0e06; }
+.fr2Item.bag:hover { border-color: #ffe08a; box-shadow: 0 0 10px rgba(255, 210, 110, .45); }
+.fr2Empty { text-align: center; color: #5a8aa4; font-weight: 800; padding: 30px 10px; } .fr2Empty small { font-weight: 600; } .fr2Empty.sm { color: #c9b08a; padding: 14px; font-size: 12px; }
+.fr2Cap { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; font-weight: 800; color: #3a5a6a; } .fr2Cap div { flex: 1; height: 6px; border-radius: 3px; background: #b8ccd6; overflow: hidden; } .fr2Cap i { display: block; height: 100%; background: linear-gradient(90deg, #4ac8ff, #2a88c8); }
+.fr2Bag { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; background: rgba(0, 0, 0, .25); border: 1px solid rgba(216, 178, 90, .35); border-radius: 14px; padding: 10px; }
+.fr2Lbl { font-size: 11px; font-weight: 900; letter-spacing: .6px; text-transform: uppercase; color: #d8b25a; }
+#fr2Inv { display: flex; flex-wrap: wrap; gap: 5px; align-content: flex-start; flex: 1; overflow-y: auto; max-height: 44vh; }
+.fr2AllB { background: linear-gradient(180deg, #5aa0d8, #2f6ea8); color: #fff; border: 2px solid #1a0e06; border-radius: 10px; padding: 9px; font-weight: 900; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), 0 2px 0 rgba(0, 0, 0, .4); }
+.fr2AllB:disabled { background: #5a4a3a; color: #9a8a7a; box-shadow: none; }
+.fr2Hint { font-size: 11px; color: #c9b08a; margin: 0; }
+@media (max-width: 620px) { .fr2Body { flex-direction: column; } #fr2Shelves { max-height: 34vh; min-height: 140px; } #fr2Inv { max-height: 20vh; } }
