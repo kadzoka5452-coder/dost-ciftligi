@@ -1,0 +1,70 @@
+/* =========================================================
+   Dükkânlar, NPC konuşma kutusu ve gece ekranları 2.0
+   ========================================================= */
+/* ---------- dükkân pencereleri ---------- */
+.shop2 > .card {
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10) !important; border: 3px solid #1a0e06 !important; border-radius: 18px !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), 0 10px 40px rgba(0, 0, 0, .55) !important; padding: 12px !important; width: min(640px, 100%); max-height: 92vh; display: flex; flex-direction: column;
+}
+.shop2 > .card > h2 { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 8px !important; color: #ffe08a !important; text-shadow: 0 2px 0 #000; font-size: 20px; border-bottom: 1px solid rgba(216, 178, 90, .35); padding-bottom: 8px; }
+.shop2 .money { background: rgba(0, 0, 0, .4) !important; border: 1px solid rgba(216, 178, 90, .6) !important; color: #ffe08a !important; border-radius: 14px !important; padding: 3px 12px !important; font-size: 15px !important; text-shadow: none; }
+.shop2 .hint { color: #c9b08a !important; font-size: 12px; margin: 0 0 8px; }
+.shop2 #shopList, .shop2 #smithList, .shop2 #innList, .shop2 #buildList, .shop2 #hunterList { overflow-y: auto; }
+.shop2 #shopList, .shop2 #smithList, .shop2 #innList, .shop2 #buildList { flex: 1; min-height: 0; background: #f6e7c8; border: 2px solid #1a0e06; border-radius: 12px; padding: 8px; box-shadow: inset 0 0 0 2px #d8b25a; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px; align-content: start; }
+.shop2 .shopRow { margin: 0 !important; color: #3b1d08; background: #fffaf0 !important; border: 1px solid #e0c898 !important; border-radius: 10px !important; padding: 7px !important; gap: 8px !important; box-shadow: 0 2px 0 rgba(160, 110, 50, .25) !important; }
+.shop2 .shopRow:hover { border-color: #c8945a !important; box-shadow: 0 2px 0 rgba(160, 110, 50, .4), 0 0 0 2px rgba(255, 180, 90, .25) !important; }
+.shop2 .shopRow .e { width: 46px !important; height: 46px; flex: none; background: radial-gradient(circle at 50% 40%, #fff8e6, #efd8a8); border: 1px solid #d8b07a; border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+.shop2 .shopRow .e img { width: 36px !important; image-rendering: pixelated; }
+.shop2 .shopRow .info { font-size: 11px !important; color: #6a4a2a; line-height: 1.3; }
+.shop2 .shopRow .info > b { display: flex !important; justify-content: space-between; align-items: center; gap: 6px; font-size: 14px !important; color: #3b1d08; margin-bottom: 2px; }
+.prTag { flex: none; background: linear-gradient(180deg, #ffe08a, #e8b040); color: #4a2a08; border: 1px solid #a07010; border-radius: 10px; padding: 1px 8px; font-size: 12px; font-weight: 900; box-shadow: 0 1px 0 rgba(0, 0, 0, .25); }
+.prTag.no { background: linear-gradient(180deg, #f6c0b0, #e08a7a); border-color: #a0402a; color: #5a1a0a; }
+.shop2 .shopRow button { border-radius: 8px !important; font-weight: 900 !important; padding: 7px 10px !important; background: linear-gradient(180deg, #6a4a32, #4e3422) !important; border: 2px solid #1a0e06 !important; color: #f8ead0 !important; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .3) !important; }
+.shop2 .shopRow button.buyB { background: linear-gradient(180deg, #7ac05a, #4a8a32) !important; color: #fff !important; text-shadow: 0 1px 0 #0006; }
+.shop2 .shopRow button:disabled { background: #b8a888 !important; color: #6a5a4a !important; border-color: #8a7a5a !important; box-shadow: none !important; text-shadow: none; }
+.shop2 .tabs { display: flex; gap: 4px; background: rgba(0, 0, 0, .3); border: 1px solid rgba(216, 178, 90, .3); border-radius: 12px; padding: 4px; margin-bottom: 8px; }
+.shop2 .tabs button { flex: 1; background: transparent !important; border: none !important; color: #c9b08a !important; font-weight: 800; border-radius: 9px !important; padding: 7px !important; box-shadow: none !important; }
+.shop2 .tabs button.on { background: linear-gradient(180deg, #8a6440, #5e4028) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .6) !important; }
+.shop2 .card > .big { margin-top: 10px; background: linear-gradient(180deg, #6a4a32, #4e3422) !important; border: 2px solid #1a0e06 !important; border-radius: 12px !important; color: #f8ead0 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 3px 0 rgba(0, 0, 0, .4) !important; }
+@media (max-width: 560px) { .shop2 #shopList, .shop2 #smithList, .shop2 #innList, .shop2 #buildList { grid-template-columns: 1fr; } }
+/* ---------- NPC konuşma kutusu ---------- */
+#dlg { background: linear-gradient(180deg, rgba(74, 46, 28, .97), rgba(44, 27, 16, .97)) !important; border: 3px solid #1a0e06 !important; border-radius: 16px !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .6), 0 8px 26px rgba(0, 0, 0, .5) !important; padding: 10px 12px !important; gap: 12px !important; animation: dlgIn .25s cubic-bezier(.2, 1.3, .4, 1); }
+@keyframes dlgIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translateX(-50%); } }
+#dlgPortrait { width: 90px !important; height: 90px !important; border: 3px solid #1a0e06 !important; border-radius: 14px !important; background: radial-gradient(circle at 50% 40%, #fff3d6, #e8c890) !important; box-shadow: inset 0 0 0 2px #d8b25a, 0 3px 0 rgba(0, 0, 0, .4); }
+.dlgTop { border-bottom: 1px solid rgba(216, 178, 90, .35) !important; }
+#dlgName { color: #ffe08a !important; font-size: 17px !important; text-shadow: 0 2px 0 #000; letter-spacing: .5px; }
+#dlgHearts { background: rgba(0, 0, 0, .35); border-radius: 10px; padding: 1px 8px; color: #6a5040 !important; } #dlgHearts .on { color: #ff5a72 !important; text-shadow: 0 0 6px rgba(255, 90, 114, .5); }
+#dlgRole { color: #c9b08a !important; font-style: italic; }
+#dlgText { background: #f6e7c8; color: #3b1d08; border: 2px solid #1a0e06; border-radius: 10px; padding: 8px 10px; box-shadow: inset 0 0 0 1px #d8b25a; font-size: 15px !important; }
+.dlgHint { color: #ffe08a; opacity: .9 !important; font-weight: 800; margin-top: 4px; animation: hintBob 1s ease-in-out infinite; }
+@keyframes hintBob { 50% { transform: translateY(2px); } }
+/* ---------- gece ekranları: uyku, taksit, satış defteri, sabah ---------- */
+#dayScreen .dayCard:not(.sleepCard) {
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10) !important; border: 3px solid #1a0e06 !important; border-radius: 18px !important; color: #f8ead0 !important;
+  box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .55), 0 14px 40px rgba(0, 0, 0, .6) !important; padding: 16px !important; width: min(420px, 92vw);
+}
+#dayScreen .dayCard h2 { color: #ffe08a !important; text-shadow: 0 2px 0 #000; margin: 4px 0 10px; }
+#dayScreen .dayCard .big { background: linear-gradient(180deg, #7ac05a, #4a8a32) !important; border: 2px solid #1a0e06 !important; border-radius: 12px !important; color: #fff !important; text-shadow: 0 1px 0 #0006; box-shadow: inset 0 -3px 0 #3a7a26, 0 3px 0 rgba(0, 0, 0, .4) !important; margin-top: 10px; }
+.sleepCard .moon { filter: drop-shadow(0 0 20px rgba(255, 240, 180, .6)); font-size: 72px !important; }
+.sleepCard .zzz { color: #e8e0ff; text-shadow: 0 2px 8px rgba(0, 0, 0, .6); letter-spacing: 1px; }
+.quotaCard .qrow { background: rgba(0, 0, 0, .28); border: 1px solid rgba(216, 178, 90, .3); border-radius: 10px; padding: 7px 10px; margin: 5px 0 !important; font-size: 14px !important; }
+.quotaCard .qrow b { color: #ffe08a !important; font-size: 16px; }
+.quotaCard .qbar.big { height: 16px !important; background: rgba(0, 0, 0, .45) !important; border: 1px solid rgba(216, 178, 90, .45); border-radius: 10px !important; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .5); }
+.quotaCard .qbar.big i { border-radius: 10px; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .35); }
+.quotaCard .qok { color: #9fe08a !important; background: rgba(90, 168, 62, .15); border-radius: 10px; padding: 6px; }
+.quotaCard .warn { color: #ffb0a0 !important; background: rgba(208, 64, 42, .18); border-radius: 10px; padding: 6px; }
+.quotaCard .qleft { color: #e8d8b8; }
+.ledger .lc { background: rgba(0, 0, 0, .25); border: none !important; border-radius: 8px; margin: 3px 0; font-size: 14px !important; }
+.ledger .lc b { color: #ffe08a; }
+.ledger .li { background: #f6e7c8 !important; border: 2px solid #1a0e06 !important; border-radius: 8px !important; color: #3b1d08; box-shadow: inset 0 0 0 1px #d8b25a; }
+.ledger .ledTot { background: linear-gradient(180deg, #ffe08a, #e8b040); color: #4a2a08; border: 2px solid #1a0e06; border-radius: 12px; padding: 6px; font-weight: 900; font-size: 20px !important; }
+#dayScreen.dawn .dayCard .sunrise { filter: drop-shadow(0 0 16px rgba(255, 200, 100, .7)); }
+#dayScreen .dayCard .dsub { color: #c9b08a; opacity: 1 !important; }
+#dayScreen .dayCard .dweather { gap: 8px !important; } #dayScreen .dayCard .dweather span { background: rgba(0, 0, 0, .28); border: 1px solid rgba(216, 178, 90, .3); border-radius: 10px; padding: 6px 12px; }
+#dayScreen .dayCard .warn { color: #ffb0a0 !important; }
+#dayScreen .dayTip { background: rgba(0, 0, 0, .28) !important; border: 1px solid rgba(216, 178, 90, .4) !important; color: #e8d8b8; } #dayScreen .dayTip b { color: #ffe08a !important; }
+.quotaCard .qleft { font-size: 13px !important; line-height: 1.4; }
+.shop2 .mkS, .shop2 .mkPick, .shop2 .mkLog, .shop2 .mkInfo, .shop2 .mkS small, .shop2 .mkPickL button { color: #3b1d08 !important; }
+.shop2 .mkS { background: #fffaf0 !important; border: 1px solid #e0c898 !important; border-radius: 10px !important; }
+.shop2 .mkPick, .shop2 .mkLog { background: #f6e7c8 !important; border-radius: 10px !important; }
