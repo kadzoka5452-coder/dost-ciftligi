@@ -662,7 +662,7 @@ function mineLadder(m, x, y, force) {
   if (!m.mine || m.mine >= MINE_MAX) return; const objs = O(m.id);
   if (Object.values(objs).some(o => o.k === 'ladder')) return;
   const rocks = Object.values(objs).filter(o => o.k === 'rock' || o.k === 'ore').length;
-  if (force || rocks <= 2 || Math.random() < .03) { objs[K(x, y)] = { k: 'ladder' }; dirty = true; }
+  if (force || rocks === 0 || Math.random() < .01) { objs[K(x, y)] = { k: 'ladder' }; dirty = true; } // merdiven nadiren çıkar; taşlar bitince kesin
 }
 function genMineFloor(n) {
   const m = buildMineFloor(n), id = m.id, objs = W.objs[id] = {}; W.mons = W.mons || {}; const mons = W.mons[id] = [];
@@ -703,7 +703,7 @@ function hitMonster(m, list, j, dmg, crit, kx, ky) {
     W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
     if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
     if (Math.random() < .04) { const [[id, c]] = rollChestLoot(n, false); W.drops.push({ id: W.nid++, map: m.id, x: mo.x - .3, y: mo.y, item: id, n: c }); }
-    if (Math.random() < .06) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
+    if (Math.random() < .02) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
   }
   dirty = true;
 }
