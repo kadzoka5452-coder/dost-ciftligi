@@ -1048,7 +1048,9 @@ function frameErr(e) {
 }
 function frame(t) {
   // telefonda 90/120 Hz ekranlarda saniyede ~60 kareye sabitle (çift iş yapılmasın)
-  if (typeof IS_TOUCH !== 'undefined' && IS_TOUCH) { const lt = frame.lt || 0; if (t - lt < 15.7) { requestAnimationFrame(frame); return; } frame.lt = Math.max(lt + 16.67, t - 16.67); }
+  // yalnızca 100 Hz üstü ekranlarda (120/144 Hz) her ikinci kare çizilir: sayaçla, eşit aralıkla (zamana bakan eski sınırlayıcı 60/90 Hz'te kare düşürüp titretiyordu)
+  if (frame.pt) { const iv = t - frame.pt; if (iv > 2 && iv < 50) frame.iv = frame.iv ? frame.iv * .95 + iv * .05 : iv; } frame.pt = t;
+  if (typeof IS_TOUCH !== 'undefined' && IS_TOUCH && frame.iv && frame.iv < 9.5 && (frame.odd = !frame.odd)) { requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   // tek karelik bir hata oyunu dondurmasın: döngü her durumda sürer
   try { if (running && W) { update(dt); render(dt); } } catch (e) { frameErr(e); }

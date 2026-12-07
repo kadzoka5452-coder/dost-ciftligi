@@ -3,6 +3,7 @@
    Çizim: harita zemini, eşyalar, varlıklar, ışık, geçiş
    ========================================================= */
 let Z = 3, camX = null, camY = null;
+const SNAP = v => Math.round(v * Z) / Z; // dünya koordinatını ekran pikseline yuvarla
 const particles = [], shakes = {};
 const PFONT = '"Pixelify Sans", monospace';
 const fade = { a: 0, dir: 0, cb: null };
@@ -292,7 +293,7 @@ function fx(k, tx, ty) {
 function drawPlayer(g, p, x, y) {
   if (p === me && typeof drawSunFx === 'function') drawSunFx(g, Math.round(x * T), Math.round(y * T) + 3, performance.now());
   if (p === me && me.inv && Date.now() < me.inv && Math.floor(Date.now() / 80) % 2) return;
-  let X = Math.round(x * T), Y = Math.round(y * T) + 3;
+  let X = SNAP(x * T), Y = SNAP(y * T) + 3; // ekran pikseline hizalı: kamera ile aynı adımda kayar, yürürken titremez
   const LK = lookWithGear(p.look || playerLook(p.color), p === me ? gearLook() : p.gl);
   if (!p.faint) p._fa = 0;
   const em = p.faint ? { k: 'lie', faint: 1 } : p.emote && EMOTES[p.emote.k] ? p.emote : null, now = performance.now();
@@ -531,7 +532,9 @@ function render(dt) {
   if (camX === null || Math.abs(camX - tx) > 160 || Math.abs(camY - ty) > 160) { camX = tx; camY = ty; }
   const k = Math.min(1, dt * 10); camX += (tx - camX) * k; camY += (ty - camY) * k;
   let shx = 0, shy = 0; if (camShake > .05) { shx = (Math.random() - .5) * camShake; shy = (Math.random() - .5) * camShake; camShake *= Math.exp(-dt * 14); } else camShake = 0;
-  const cx = Math.round((camX + shx) * Z) / Z, cy = Math.round((camY + shy) * Z) / Z;
+  // kamera, karakterin ekran pikseline göre hizalanır: karakter ekranda pürüzsüz kayar, zemin yine piksele oturur
+  const pxW = me.x * T, pyW = me.y * T, freeX = Math.abs(tx - (pxW - vw / 2)) < .01, freeY = Math.abs(ty - (pyW - vh / 2)) < .01; // kenara dayanmışsa kamera sabit kalır
+  const cx = freeX ? SNAP(pxW) - SNAP(pxW - camX - shx) : SNAP(camX + shx), cy = freeY ? SNAP(pyW) - SNAP(pyW - camY - shy) : SNAP(camY + shy);
   g.setTransform(Z, 0, 0, Z, -cx * Z, -cy * Z); g.imageSmoothingEnabled = false;
   drawNeighbors(g, m, cx, cy, vw, vh); blitVisible(g, m.base, 0, 0, cx, cy, vw, vh);
   const x0 = Math.floor(cx / T) - 3, y0 = Math.floor(cy / T) - 2, x1 = x0 + vw / T + 6, y1 = y0 + vh / T + 6;
@@ -656,7 +659,7 @@ function render(dt) {
     const bs = npcAsleep(id) && npcBedSpot(id);
     if (bs) { ents.push({ y: bs[1] / T + 2, f: () => { const sp = charSpr(d.look, 0, 0); g.drawImage(sp, 0, 0, 32, 23, bs[0] - 8, bs[1] + 1, 16, 11.5); g.font = '7px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('z Z', bs[0] + 7, bs[1] - 2 + Math.sin(now / 400) * 2); } }); continue; }
     ents.push({ y: ny, f: () => {
-      const X = Math.round(nx * T), Y = Math.round(ny * T) + 3, frame = s.moving ? [0, 1, 0, 2][Math.floor(s.anim || 0) % 4] : 0;
+      const X = SNAP(nx * T), Y = SNAP(ny * T) + 3, frame = s.moving ? [0, 1, 0, 2][Math.floor(s.anim || 0) % 4] : 0;
       const fa = s.fx ? Math.min(1, (Date.now() - s.fx) / 450) : 1; g.globalAlpha = fa;
       g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
       g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0), 16, 24);
