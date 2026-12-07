@@ -1515,3 +1515,57 @@ html, body { overscroll-behavior: none; }
 .b4Card .s4Qty { flex-wrap: wrap; gap: 4px; } .b4Card .s4Qty button { min-width: 28px; height: 28px; font-size: 14px; }
 .b4In { padding: 2px 4px 4px 0; }
 
+
+/* ===== mehlika.css ===== */
+/* ---------- Mehlika girişi ---------- */
+#mhk { position: fixed; inset: 0; z-index: 70; pointer-events: none; overflow: hidden; display: flex; align-items: center; justify-content: center; animation: mhkIn .3s ease-out both; }
+#mhk.out { animation: mhkOut .8s ease-in forwards; }
+@keyframes mhkIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes mhkOut { to { opacity: 0; transform: scale(1.06); } }
+.mhkVig { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(40, 10, 50, .35), rgba(8, 2, 14, .88) 72%); }
+/* dönen ışık huzmeleri */
+.mhkRays { position: absolute; left: 50%; top: 45%; width: 180vmax; height: 180vmax; margin: -90vmax 0 0 -90vmax; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 210, 120, .22) 0deg 7deg, rgba(255, 210, 120, 0) 7deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 0 18%, transparent 55%); mask: radial-gradient(circle, #000 0 18%, transparent 55%);
+  animation: mhkRays 4.6s linear .35s forwards; will-change: transform, opacity; }
+@keyframes mhkRays { 0% { opacity: 0; transform: rotate(0) scale(.6); } 12% { opacity: 1; transform: rotate(20deg) scale(1); } 100% { opacity: .8; transform: rotate(120deg) scale(1.05); } }
+/* inen ışık sütunu */
+.mhkBeam { position: absolute; left: 50%; top: -10%; width: 220px; height: 120%; margin-left: -110px; transform-origin: top; transform: scaleY(0);
+  background: linear-gradient(90deg, transparent, rgba(255, 220, 140, .35) 30%, rgba(255, 250, 225, .9) 50%, rgba(255, 220, 140, .35) 70%, transparent);
+  filter: blur(6px); animation: mhkBeam 3.4s cubic-bezier(.2, .9, .3, 1) .05s forwards; }
+@keyframes mhkBeam { 0% { transform: scaleY(0); opacity: 1; } 11% { transform: scaleY(1); opacity: 1; } 30% { opacity: .55; width: 260px; } 100% { transform: scaleY(1); opacity: 0; } }
+.mhkFlash { position: absolute; inset: 0; background: #fff6dc; opacity: 0; animation: mhkFlash .7s ease-out .36s; }
+@keyframes mhkFlash { 0% { opacity: .9; } 100% { opacity: 0; } }
+.mhkC { position: relative; text-align: center; margin-top: -4vh; }
+/* isim: harf harf düşer, üstünden parıltı geçer */
+.mhkName { position: relative; font-family: "Pixelify Sans", system-ui, sans-serif; font-weight: 900; font-size: clamp(42px, 11vw, 112px); letter-spacing: .08em; line-height: 1; white-space: nowrap; }
+.mhkName span { display: inline-block; opacity: 0; transform: translateY(-80px) scale(1.8) rotate(-12deg);
+  background: linear-gradient(100deg, #fff3c4 0%, #ffd36a 35%, #fff 48%, #ffcf5a 56%, #e8a33a 100%); background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255, 200, 90, .85)) drop-shadow(0 4px 0 #6a3a10);
+  animation: mhkDrop .55s cubic-bezier(.2, 1.6, .4, 1) calc(.5s + var(--i) * .07s) forwards, mhkShine 1.6s ease-in-out calc(1.4s + var(--i) * .05s) 2; }
+@keyframes mhkDrop { to { opacity: 1; transform: none; } }
+@keyframes mhkShine { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+.mhkCrown { font-size: clamp(34px, 7vw, 70px); opacity: 0; transform: translateY(-140px) rotate(-25deg); filter: drop-shadow(0 0 14px rgba(255, 210, 90, .9));
+  animation: mhkCrown .7s cubic-bezier(.3, 1.7, .5, 1) 1.15s forwards, mhkBob 1.2s ease-in-out 1.9s infinite; margin-bottom: -.1em; }
+@keyframes mhkCrown { to { opacity: 1; transform: none; } }
+@keyframes mhkBob { 50% { transform: translateY(-6px) rotate(4deg); } }
+.mhkSub { margin-top: 12px; font-weight: 800; font-size: clamp(15px, 3vw, 26px); letter-spacing: .25em; text-transform: uppercase; color: #fff3d6; opacity: 0;
+  text-shadow: 0 0 12px rgba(255, 190, 90, .9), 0 2px 0 #3a1a06; animation: mhkSub .6s ease-out 1.5s forwards; }
+@keyframes mhkSub { from { opacity: 0; letter-spacing: .9em; } to { opacity: 1; letter-spacing: .25em; } }
+/* yıldız patlaması */
+.mhkSp { position: absolute; left: 50%; top: 55%; width: 0; height: 0; }
+.mhkSp i { position: absolute; left: 0; top: 0; font-style: normal; color: #ffe9a8; font-size: 22px; opacity: 0; text-shadow: 0 0 8px #ffcf5a;
+  animation: mhkSpark 1.5s cubic-bezier(.1, .8, .3, 1) var(--d) forwards; }
+@keyframes mhkSpark { 0% { opacity: 1; transform: translate(-50%, -50%) scale(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(var(--s)) rotate(180deg); } }
+/* "hareketi azalt" açıkken: dönen huzme ve parlama kapanır, giriş yine oynar (genel kural tüm animasyonları anında bitiriyordu) */
+@media (prefers-reduced-motion: reduce) {
+  .mhkRays, .mhkFlash { display: none; }
+  #mhk { animation-duration: .3s !important; } #mhk.out { animation-duration: .8s !important; }
+  .mhkBeam { animation-duration: 3.4s !important; }
+  .mhkName span { animation-duration: .55s, 1.6s !important; }
+  .mhkCrown { animation-duration: .7s, 1.2s !important; }
+  .mhkSub { animation-duration: .6s !important; }
+  .mhkSp i { animation-duration: 1.5s !important; }
+}
+
