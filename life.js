@@ -427,41 +427,48 @@ function buildHouses(dec) {
   const dec2 = (m, l) => l.forEach(([k, x, y]) => hProp(m, k, x, y));
   const iw = (m, x0, y0, x1, y1) => fill(m, x0, y0, x1, y1, TT.WALL), gap = (m, x, y) => tset(m, x, y, TT.F);
   const bed = (m, x, y, k = 'bed') => { hProp(m, k, x, y); addAct(m, x, y - 1, x + (k === 'bed2' ? 1 : 0), y, 'bed'); };
-  const kitchen = (m, n) => { hProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); hProp(m, 'fridge', 3, 2); hProp(m, 'kcounter', 4, 2); hProp(m, 'sink', 5, 2); for (let i = 0; i < n; i++) hProp(m, 'kcounter', 6 + i, 2); };
-  // --- Küçük ev: mutfak, oturma odası, yatak odası, banyo ---
-  let m = room('in_house', 16, 12, { name: 'Evin', wallCol: '#e8c99a', wallSt: 'stripe', floorSt: 'plank', exit: 7, to: 'farm', out: [27, 10], seed: 11, wins: [3, 12], house: 1,
-    fz: [[1, 2, 5, 5, 'tile'], [11, 8, 14, 10, 'tile']], rugs: [[11, 4, 13, 6, '#7a5ab0']], zw: [[11, 8, 14, 10, '#cfe6ee']] });
-  iw(m, 10, 2, 10, 10); gap(m, 10, 5); gap(m, 10, 9); iw(m, 11, 7, 14, 7);
-  kitchen(m, 0); hProp(m, 'fireplace', 6, 2);
-  bed(m, 13, 3); hProp(m, 'dresser', 11, 2); hProp(m, 'nightstand', 14, 2); hProp(m, 'flamp', 14, 6);
-  hProp(m, 'tub', 11, 8); hProp(m, 'sink', 13, 8); hProp(m, 'toilet', 14, 8);
-  dec2(m, [['firewood', 8, 2], ['basket', 9, 2], ['coatrack', 1, 10], ['boots', 5, 10], ['catbed', 1, 7]]);
-  m.wd = [['w_pans', 2], ['w_frame', 8], ['w_cal', 9]]; m.iwd = [['w_towel', 12, 7], ['w_mirror', 13, 7]]; m.wake = [12.5, 3.6];
-  // --- Büyütülmüş ev ---
-  m = room('in_house1', 22, 14, { name: 'Evin', wallCol: '#f0d4a8', wallSt: 'flower', floorSt: 'herring', exit: 10, to: 'farm', out: [27, 10], seed: 21, wins: [3, 9, 16], house: 1,
-    fz: [[1, 2, 7, 6, 'tile'], [14, 9, 20, 12, 'tile']], rugs: [[2, 9, 5, 10, '#a0522d'], [16, 4, 19, 6, '#5a7ab0']], zw: [[14, 9, 20, 12, '#cfe6ee'], [1, 8, 7, 12, '#e8d0b0']] });
-  iw(m, 1, 7, 7, 7); gap(m, 6, 7); iw(m, 13, 2, 13, 12); gap(m, 13, 5); gap(m, 13, 10); iw(m, 14, 8, 20, 8);
-  kitchen(m, 1);
-  hProp(m, 'flamp', 1, 8); hProp(m, 'fireplace', 2, 8); hProp(m, 'bookshelf', 4, 8); hProp(m, 'sofa', 2, 12);
-  hProp(m, 'piano', 9, 2); hProp(m, 'plant', 12, 2);
-  hProp(m, 'dresser', 14, 2); bed(m, 18, 3); hProp(m, 'nightstand', 19, 2); hProp(m, 'flamp', 20, 2);
-  hProp(m, 'tub', 14, 9); hProp(m, 'sink', 17, 9); hProp(m, 'washer', 19, 9); hProp(m, 'toilet', 20, 9);
-  dec2(m, [['pot', 7, 2], ['coatrack', 12, 12], ['boots', 8, 12], ['catbed', 7, 11], ['books', 20, 7]]);
-  m.wd = [['w_pans', 2], ['w_shelf', 5], ['w_clock', 11], ['w_cal', 15], ['w_frame', 19]]; m.iwd = [['w_towel', 15, 8], ['w_mirror', 17, 8], ['w_frame', 2, 7], ['w_land', 5, 7]]; m.wake = [17.5, 3.6];
-  // --- İki katlı büyüklükte aile evi ---
-  m = room('in_house2', 28, 16, { name: 'Evin', wallCol: '#e6d8f0', wallSt: 'diamond', floorSt: 'herring', exit: 13, to: 'farm', out: [27, 10], seed: 22, wins: [3, 11, 19, 25], house: 1,
-    fz: [[1, 2, 8, 7, 'tile'], [18, 9, 21, 14, 'tile'], [23, 9, 26, 14, 'plank']], rugs: [[2, 10, 6, 12, '#8a3a2a'], [20, 4, 24, 6, '#b05a7a'], [10, 6, 15, 9, '#3d5a8a']],
-    zw: [[1, 9, 8, 14, '#e8d0b0'], [18, 9, 21, 14, '#cfe6ee'], [23, 9, 26, 14, '#d8ecc8']] });
-  iw(m, 1, 8, 8, 8); gap(m, 7, 8); iw(m, 17, 2, 17, 14); gap(m, 17, 5); gap(m, 17, 12); iw(m, 18, 8, 26, 8); gap(m, 24, 8); iw(m, 22, 9, 22, 14);
-  kitchen(m, 2);
-  hProp(m, 'flamp', 1, 9); hProp(m, 'fireplace', 2, 9); hProp(m, 'bookshelf', 4, 9); hProp(m, 'sofa', 3, 14); hProp(m, 'plant', 8, 14);
-  hProp(m, 'piano', 10, 2); hProp(m, 'bookshelf', 13, 2); hProp(m, 'plant', 16, 2);
-  hProp(m, 'dresser', 18, 2); hProp(m, 'nightstand', 21, 2); bed(m, 22, 3, 'bed2'); hProp(m, 'nightstand', 24, 2); hProp(m, 'flamp', 26, 2);
+  // mutfak: ocak, tezgah, pencerenin altında lavabo (x=4), tezgahlar, en sonda buzdolabı
+  const kitchen = (m, n) => { hProp(m, 'stove', 1, 2); addAct(m, 1, 2, 2, 2, 'cook'); hProp(m, 'kcounter', 3, 2); hProp(m, 'sink', 4, 2); for (let i = 0; i < n; i++) hProp(m, 'kcounter', 5 + i, 2); hProp(m, 'fridge', 5 + n, 2); };
+  // --- Başlangıç evi (13×10): tek oda. Solda yemek köşesi, ortada şömine, sağda yatak köşesi.
+  //     Mutfak yok; ev büyütülünce mutfak köşesi gelir (tezgah alınırsa yine pişirilebilir) ---
+  let m = room('in_house', 13, 10, { name: 'Evin', wallCol: '#e8c99a', wallSt: 'stripe', floorSt: 'plank', exit: 6, to: 'farm', out: [27, 10], seed: 11, wins: [2, 8], house: 1,
+    fz: [[4, 3, 5, 3, 'stone']], rugs: [[9, 4, 11, 5, '#7a5ab0']] });
+  hProp(m, 'plant', 1, 2); hProp(m, 'basket', 3, 2); hProp(m, 'fireplace', 4, 2); hProp(m, 'firewood', 6, 2);
+  hProp(m, 'nightstand', 9, 2); bed(m, 10, 3); hProp(m, 'flamp', 11, 2);
+  dec2(m, [['coatrack', 5, 8], ['boots', 7, 8], ['catbed', 1, 8]]);
+  m.wd = [['w_cal', 3], ['w_clock', 7], ['w_frame', 10]]; m.iwd = []; m.wake = [9.5, 3.6]; m.zz = [10, 2];
+  // --- Büyütülmüş ev (22×14): arkada mutfak köşesi | oturma odası, sağda yatak odası ve banyo, önde geniş hol ---
+  m = room('in_house1', 22, 14, { name: 'Evin', wallCol: '#f0d4a8', wallSt: 'flower', floorSt: 'herring', exit: 10, to: 'farm', out: [27, 10], seed: 21, wins: [4, 12, 18], house: 1,
+    fz: [[1, 2, 6, 6, 'tile'], [15, 9, 20, 12, 'tile']], rugs: [[9, 3, 12, 5, '#a0522d'], [16, 4, 19, 6, '#5a7ab0'], [3, 10, 7, 11, '#8a6a3a']],
+    zw: [[1, 2, 6, 6, '#f2e6cc'], [15, 2, 20, 7, '#dcd0ec'], [15, 9, 20, 12, '#cfe6ee']] });
+  iw(m, 1, 7, 13, 7); gap(m, 9, 7); gap(m, 10, 7); iw(m, 7, 2, 7, 6); gap(m, 7, 5);
+  iw(m, 14, 2, 14, 12); gap(m, 14, 5); gap(m, 14, 10); iw(m, 15, 8, 20, 8);
+  kitchen(m, 1); hProp(m, 'basket', 6, 6);
+  hProp(m, 'bookshelf', 8, 2); hProp(m, 'fireplace', 10, 2); hProp(m, 'plant', 12, 2); hProp(m, 'flamp', 13, 2); hProp(m, 'sofa', 10, 4); hProp(m, 'globe', 8, 6);
+  hProp(m, 'dresser', 15, 2); hProp(m, 'nightstand', 17, 2); bed(m, 18, 3); hProp(m, 'nightstand', 19, 2); hProp(m, 'flamp', 20, 2); hProp(m, 'plant', 20, 7);
+  hProp(m, 'tub', 15, 9); hProp(m, 'sink', 17, 9); hProp(m, 'toilet', 18, 9); hProp(m, 'washer', 20, 9);
+  hProp(m, 'flamp', 1, 8); hProp(m, 'piano', 2, 8); hProp(m, 'bookshelf', 5, 8); hProp(m, 'plant', 8, 8);
+  dec2(m, [['coatrack', 11, 12], ['boots', 12, 12], ['catbed', 1, 12], ['plant', 13, 12]]);
+  m.wd = [['w_pans', 3], ['w_herbs', 5], ['w_frame', 17], ['w_frame', 19]];
+  m.iwd = [['w_frame', 4, 7], ['w_cal', 12, 7], ['w_towel', 16, 8], ['w_mirror', 17, 8]]; m.wake = [17.5, 3.6]; m.zz = [18, 2];
+  // --- Aile evi (28×16): arkada mutfak | büyük oturma odası | ayrı yatak odası;
+  //     önde geniş hol, sağ altta banyo ve yatak odasından girilen çocuk odası ---
+  m = room('in_house2', 28, 16, { name: 'Evin', wallCol: '#e6d8f0', wallSt: 'diamond', floorSt: 'herring', exit: 13, to: 'farm', out: [27, 10], seed: 22, wins: [4, 11, 14, 20, 25], house: 1,
+    fz: [[1, 2, 7, 7, 'tile'], [18, 9, 21, 14, 'tile'], [23, 9, 26, 14, 'plank']],
+    rugs: [[11, 4, 14, 6, '#3d5a8a'], [21, 4, 24, 6, '#b05a7a'], [2, 10, 5, 12, '#8a3a2a'], [23, 10, 25, 11, '#4a8a5a']],
+    zw: [[1, 2, 7, 7, '#f2e6cc'], [18, 9, 21, 14, '#cfe6ee'], [23, 9, 26, 14, '#d8ecc8']] });
+  iw(m, 1, 8, 26, 8); gap(m, 12, 8); gap(m, 13, 8); gap(m, 24, 8); iw(m, 8, 2, 8, 7); gap(m, 8, 5);
+  iw(m, 17, 2, 17, 14); gap(m, 17, 5); gap(m, 17, 11); iw(m, 22, 9, 22, 14);
+  kitchen(m, 2); hProp(m, 'pot', 1, 7); hProp(m, 'basket', 7, 7);
+  hProp(m, 'bookshelf', 9, 2); hProp(m, 'plant', 11, 2); hProp(m, 'fireplace', 12, 2); hProp(m, 'plant', 14, 2); hProp(m, 'piano', 15, 2);
+  hProp(m, 'flamp', 11, 4); hProp(m, 'sofa', 12, 4); hProp(m, 'flamp', 14, 4);
+  hProp(m, 'dresser', 18, 2); hProp(m, 'nightstand', 21, 2); bed(m, 22, 3, 'bed2'); hProp(m, 'nightstand', 24, 2); hProp(m, 'flamp', 26, 2); hProp(m, 'plant', 26, 7);
   hProp(m, 'tub', 18, 9); hProp(m, 'sink', 20, 9); hProp(m, 'toilet', 21, 9); hProp(m, 'washer', 21, 14);
-  hProp(m, 'desk', 23, 11); hProp(m, 'bed', 26, 10);
-  dec2(m, [['pot', 8, 2], ['globe', 9, 2], ['coatrack', 16, 14], ['boots', 10, 14], ['toybox', 23, 14], ['easel', 26, 14], ['books', 25, 9], ['catbed', 1, 14]]);
-  m.wd = [['w_pans', 2], ['w_shelf', 6], ['w_clock', 9], ['w_frame', 15], ['w_land', 21], ['w_cal', 23]];
-  m.iwd = [['w_frame', 2, 8], ['w_land', 5, 8], ['w_towel', 19, 8], ['w_mirror', 20, 8], ['w_diploma', 25, 8]]; m.wake = [21.5, 3.6];
+  hProp(m, 'toybox', 23, 9); hProp(m, 'nightstand', 25, 9); hProp(m, 'bed', 26, 10); hProp(m, 'desk', 23, 12); hProp(m, 'easel', 26, 14);
+  hProp(m, 'plant', 1, 9); hProp(m, 'cabinet', 2, 9); hProp(m, 'flamp', 4, 9); hProp(m, 'bookshelf', 14, 9); hProp(m, 'globe', 16, 9);
+  dec2(m, [['coatrack', 11, 14], ['boots', 14, 14], ['catbed', 1, 14], ['plant', 16, 14], ['books', 16, 10]]);
+  m.wd = [['w_pans', 3], ['w_herbs', 6], ['w_frame', 21], ['w_frame', 24]];
+  m.iwd = [['w_frame', 6, 8], ['w_land', 9, 8], ['w_cal', 11, 8], ['w_towel', 18, 8], ['w_mirror', 20, 8], ['w_diploma', 25, 8]]; m.wake = [21.5, 3.6]; m.zz = [22.5, 2];
   return m;
 }
 function fixHouseObjs() {

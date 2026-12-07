@@ -11,7 +11,7 @@ const SAVE_W = 'dc_world_v2', SAVE_I = 'dc_inv_v2', SAVE_P = 'dc_prof_v1';
 const PEER_PREFIX = 'dostciftligi-v3-';
 const DIRS = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // aşağı, sol, sağ, yukarı
 const START = { map: 'farm', x: 27.5, y: 10.6 };
-const WAKE = { map: 'in_house', x: 8.5, y: 3.6 };
+const WAKE = { map: 'in_house', x: 9.5, y: 3.6 };
 const CANMAX = 30, ENERGYMAX = 150, DAY_END = 25 * 60;
 const INV_N = 36, HOT_N = 8, STACK = 99;
 
@@ -204,9 +204,29 @@ function refillMine() {
     cnt++;
   }
 }
+// Ev planları değişince (HOUSE_LAYOUT artınca) eski kayıtlar yeni plana taşınır:
+// evin varsayılan eşyaları (d) kaldırılıp yeni yerlerine yeniden dizilir, oyuncunun kendi eşyaları korunur.
+// İçinde yiyecek saklanan buzdolabı gibi varsayılan eşyalar silinmez, oyuncunun eşyası sayılır.
+const HOUSE_LAYOUT = 2;
+function migrateHouseLayout() {
+  W.hseed = W.hseed || {};
+  for (const mid of ['in_house', 'in_house1', 'in_house2']) {
+    const objs = W.objs[mid]; delete W.hseed[mid]; if (!objs) continue;
+    for (const [k, o] of Object.entries(objs)) if (o.d) { if (o.items && o.items.some(Boolean)) delete o.d; else delete objs[k]; }
+  }
+  // başlangıç evi 16×12'den 13×10'a küçüldü: ilk eşyalar yerinden oynatılmamışsa yeni yerlerine geçsin
+  const h = W.objs.in_house;
+  if (h) for (const [from, to, k] of [['2,7', '2,6', 'f_table'], ['4,7', '4,6', 'f_chair'], ['6,10', '11,8', 'f_plant'], ['14,5', '11,5', 'f_wardrobe']])
+    if (h[from] && h[from].k === k && !h[to]) { h[to] = h[from]; delete h[from]; }
+  const rg = W.rugs && W.rugs.in_house;
+  if (rg && rg['3,8'] && !rg['4,4']) { rg['4,4'] = rg['3,8']; delete rg['3,8']; }
+  dirty = true;
+}
 function initHouse() {
   W.houseLvl = W.houseLvl || 0; W.rugs = W.rugs || {};
-  if (!W.houseInit) { W.houseInit = 1; W.objs.in_house = { '2,7': { k: 'f_table', fw: 2 }, '6,10': { k: 'f_plant', fw: 1 }, '14,5': { k: 'f_wardrobe', fw: 1 }, '4,7': { k: 'f_chair', fw: 1 } }; W.rugs.in_house = { '3,8': { k: 'f_rug' } }; } seedHouseFurn(houseMap()); fixHouseObjs();
+  if (!W.houseInit) { W.houseInit = 1; W.hlay = HOUSE_LAYOUT; W.objs.in_house = { '2,6': { k: 'f_table', fw: 2 }, '11,8': { k: 'f_plant', fw: 1 }, '11,5': { k: 'f_wardrobe', fw: 1 }, '4,6': { k: 'f_chair', fw: 1 } }; W.rugs.in_house = { '4,4': { k: 'f_rug' } }; }
+  if (W.hlay !== HOUSE_LAYOUT) { migrateHouseLayout(); W.hlay = HOUSE_LAYOUT; }
+  seedHouseFurn(houseMap()); fixHouseObjs();
 }
 function refillTrees(mapId, target, area) {
   const m = MAPS[mapId], o = O(mapId);

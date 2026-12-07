@@ -82,15 +82,17 @@ function buildMaps() {
   let m = buildHouses(dec);
   m = buildInn(); buildRanchMaps();
   buildNpcHomes();
-  m = room('in_cabin', 10, 8, { name: 'Balıkçı Kulübesi', wallCol: '#9a7a52', wallSt: 'plank', floorSt: 'dark', exit: 5, to: 'lake', out: [8, 8], seed: 16, rugs: [[3, 4, 6, 5, '#3d6fc4']], wins: [3] });
-  addProp(m, 'bed', 8, 3); addProp(m, 'table', 3, 4); addProp(m, 'barrel', 1, 5); addProp(m, 'crate', 1, 6);
-  dec(m, [['bucket', 6, 2], ['basket', 1, 2], ['trunk', 6, 6], ['boots', 4, 6]]); m.wd = [['w_fish', 6], ['w_map', 1], ['w_cal', 8]];
+  m = room('in_cabin', 10, 8, { name: 'Balıkçı Kulübesi', wallCol: '#9a7a52', wallSt: 'plank', floorSt: 'dark', exit: 5, to: 'lake', out: [8, 8], seed: 16, rugs: [[2, 4, 4, 5, '#3d6fc4']], wins: [3] });
+  // balıkçı kulübesi: köşede şömine, yatağın yanında komodin, halının üstünde masa; (7,4) Rıza'nın yeri
+  addProp(m, 'fireplace', 4, 2); addProp(m, 'nightstand', 7, 2); addProp(m, 'bed', 8, 3); addProp(m, 'table', 2, 5); addProp(m, 'chair', 4, 5); addProp(m, 'barrel', 1, 6);
+  dec(m, [['basket', 1, 2], ['bucket', 3, 2], ['trunk', 8, 6], ['crate', 7, 6], ['boots', 6, 6]]); m.wd = [['w_map', 1], ['w_fish', 6], ['w_cal', 7]];
   m = room('in_workshop', 12, 9, { name: 'Atölye', wallCol: '#b8946a', wallSt: 'plank', floorSt: 'dark', exit: 6, to: 'town', out: [8, 20], seed: 17, rugs: [[3, 6, 8, 7, '#8a5a2e']], wins: [8] });
   addProp(m, 'counter', 2, 5, { fw: 6 }); addAct(m, 2, 5, 7, 5, 'build'); addProp(m, 'woodpile', 1, 2); addProp(m, 'table', 8, 3); addProp(m, 'barrel', 10, 6); addProp(m, 'crate', 1, 7); addProp(m, 'anvil', 5, 2);
   dec(m, [['crates', 10, 2], ['broom', 3, 2], ['bucket', 7, 2], ['firewood', 1, 4], ['sacks', 10, 7]]); m.wd = [['w_tools', 3], ['w_tools', 6], ['w_cal', 10]];
-  m = room('in_fcabin', 10, 8, { name: 'Ormancı Kulübesi', wallCol: '#8a6a42', wallSt: 'plank', floorSt: 'dark', exit: 5, to: 'forest', out: [11, 21], seed: 19, rugs: [[3, 5, 6, 6, '#6e8a3a']], wins: [5] });
-  addProp(m, 'bed', 8, 3); addProp(m, 'fireplace', 2, 2); addProp(m, 'table', 4, 4); addProp(m, 'barrel', 1, 6);
-  dec(m, [['firewood', 4, 2], ['basket', 1, 4], ['sacks', 1, 3], ['boots', 6, 6]]); m.wd = [['w_herbs', 7], ['w_land', 1], ['w_herbs', 8]];
+  m = room('in_fcabin', 10, 8, { name: 'Ormancı Kulübesi', wallCol: '#8a6a42', wallSt: 'plank', floorSt: 'dark', exit: 5, to: 'forest', out: [11, 21], seed: 19, rugs: [[3, 4, 6, 5, '#6e8a3a']], wins: [5] });
+  // ormancı kulübesi: şömine ve odun, yatak ve komodin, halının üstünde masa; (4,5) Selim'in gündüz, (7,4) gece yeri
+  addProp(m, 'fireplace', 2, 2); addProp(m, 'nightstand', 7, 2); addProp(m, 'bed', 8, 3); addProp(m, 'table', 4, 4); addProp(m, 'chair', 6, 4); addProp(m, 'barrel', 1, 6);
+  dec(m, [['firewood', 4, 2], ['sacks', 1, 4], ['basket', 1, 5], ['boots', 6, 6], ['woodpile', 7, 6]]); m.wd = [['w_herbs', 1], ['w_land', 4], ['w_herbs', 7]];
   // ===== Çiftlik =====
   m = newMap('farm', 56, 44, TT.G, { name: 'Çiftlik', seed: 101, fish: 'river' });
   fill(m, 0, 0, 55, 1, TT.FOR); fill(m, 0, 2, 55, 2, TT.CL);

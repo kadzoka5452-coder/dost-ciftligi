@@ -754,7 +754,7 @@ function render(dt) {
   }
   if (m.id === 'town') { const fx0 = 29 * T + 24, fy0 = 18 * T - 20; g.fillStyle = '#d8f0ff'; for (let i = 0; i < 8; i++) { const t2 = (now / 600 + i / 8) % 1, ang = i / 8 * 6.28; g.fillRect(fx0 + Math.cos(ang) * t2 * 10, fy0 + 4 - Math.sin(t2 * 3.14) * 8 + t2 * 10, 1, 2); } }
   // uyuyan oyuncular
-  if (m.id === 'in_house' && plist.some(p => p.sleep)) { g.font = '8px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('Z z', 9 * T + 8, 2 * T - 2 + Math.sin(now / 300) * 2); }
+  if (m.house && m.zz && plist.some(p => p.sleep)) { g.font = '8px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('Z z', m.zz[0] * T + 8, m.zz[1] * T - 2 + Math.sin(now / 300) * 2); }
   for (let i = particles.length - 1; i >= 0; i--) {
     const q = particles[i]; q.l -= dt; if (q.l <= 0) { particles.splice(i, 1); continue; }
     q.vy += 160 * dt; q.x += q.vx * dt; q.y += q.vy * dt; g.fillStyle = q.c; g.fillRect(Math.round(q.x), Math.round(q.y), q.s, q.s);
