@@ -167,7 +167,7 @@ function randCode() { const a = 'ACDEFHJKLMNPRTUVYZ234679'; let s = ''; for (let
 function fmtTime(m) { const h = Math.floor(m / 60) % 24, mm = Math.floor(m % 60 / 10) * 10; return String(h).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
 let toastTimer = 0;
 function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1900); }
-function vibrate(ms) { try { if (SETTINGS.vibe && navigator.vibrate) navigator.vibrate(ms); } catch (e) { } }
+function vibrate(ms) { try { if (SETTINGS.vibe && navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (e) { } }
 
 // ---------- Dünya ----------
 let W = null, dirty = false;

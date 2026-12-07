@@ -56,5 +56,7 @@ body.land .wm2 .wmWrap { max-height: 60vh !important; }
 .pzBtns .pzBtn.go, .pzBtns .pzBtn.quit, .pzBtns .pzToggle { grid-column: 1 / -1; }
 .pzBtns .pzBtn { font-size: 13px; padding: 9px 8px !important; }
 .pzToggle { display: flex; justify-content: space-between; align-items: center; }
+.pzBtns .pzBtn.go { order: -2; } .pzBtns .pzToggle { order: -1; } .pzBtns .pzBtn.quit { order: 1; } .pzBtns .pzSpan { grid-column: 1 / -1; }
+body.pc .dlgHint .hT, body:not(.pc) .dlgHint .hP { display: none; }
 .pzToggle i { font-style: normal; font-size: 11px; font-weight: 900; padding: 1px 8px; border-radius: 10px; background: rgba(0, 0, 0, .35); color: #c9b08a; }
 .pzToggle.on i { background: #4a9a3a; color: #fff; }

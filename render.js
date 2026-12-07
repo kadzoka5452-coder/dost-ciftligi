@@ -445,6 +445,16 @@ function drawWeather(g, dt, w, now) {
   }
 }
 const NT_W = {}; if (document.fonts) document.fonts.ready.then(() => { for (const k in NT_W) delete NT_W[k]; });
+// köylü isimleri: yalnızca yakındakiler görünür, uzaklaştıkça solar; üst üste binen etiketlerden oyuncuya yakın olan kalır
+function npcTagPlan(m) {
+  const out = {}; if (!W.npcs || !SETTINGS.names) return out; const cand = [], boxes = [];
+  const box = (x, y, n) => { const w = NT_W[n] || n.length * 3.6 + 4; return [x - w / 2 - 1, y - 34, x + w / 2 + 1, y - 25]; };
+  for (const p of [me, ...Object.values(others)]) if (p.map === m.id && p.name) boxes.push(box((p === me ? p.x : p.rx) * T, (p === me ? p.y : p.ry) * T + 3, p.name));
+  for (const [id, s] of Object.entries(W.npcs)) { if (s.map !== m.id || !NPCS[id]) continue; const nx = s.rx ?? s.x, ny = s.ry ?? s.y, d = Math.hypot(nx - me.x, ny - me.y); if (d <= 4.2) cand.push({ id, x: nx * T, y: ny * T + 3, d }); }
+  cand.sort((a, b) => a.d - b.d);
+  for (const c of cand) { const b = box(c.x, c.y, NPCS[c.id].n); if (boxes.some(q => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1])) continue; boxes.push(b); out[c.id] = c.d <= 2.4 ? 1 : Math.max(0, 1 - (c.d - 2.4) / 1.8); }
+  return out;
+}
 function nameTag(g, name, X, Y, col) {
   if (!SETTINGS.names) return;
   g.font = '6px ' + PFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -682,6 +692,7 @@ function render(dt) {
     } });
   }
   // köylüler
+  const tagA = npcTagPlan(m), lateTags = [];
   if (W.npcs) for (const [id, s] of Object.entries(W.npcs)) {
     if (s.map !== m.id) continue;
     const d = NPCS[id], nx = s.rx ?? s.x, ny = s.ry ?? s.y;
@@ -693,7 +704,7 @@ function render(dt) {
       g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
       g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0), 16, 24);
       if (s.work) { g.save(); g.translate(X + 3, Y - 10); g.rotate(-1.3 + ((now / 350) % 1) * 2); g.drawImage(ICON.hammer, -3, -13, 16, 16); g.restore(); }
-      nameTag(g, d.n, X, Y, '#ffe9a8');
+      if (tagA[id]) { const a = fa * tagA[id]; lateTags.push(() => { g.globalAlpha = a; nameTag(g, d.n, X, Y, '#ffe9a8'); g.globalAlpha = 1; }); }
       if (s.say && s.say.until > Date.now()) bubble(g, s.say.text, X, Y - 36);
       const w = W.wish && W.wish[id];
       if (npcAsleep(id)) { g.font = '7px ' + PFONT; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('z Z', X + 6, Y - 38 + Math.sin(now / 400) * 2); }
@@ -716,6 +727,7 @@ function render(dt) {
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
   ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
+  for (const f of lateTags) f(); // köylü isimleri ağaç/binaların arkasında kalmasın
   drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now); drawPlacement(g, m, now); drawShore(g, m, now); drawRanch(g, m, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {
     const X0 = 24 * T - 6, X1 = 32 * T + 6, Y0 = 4 * T - 20, Y1 = 10 * T, u = HOUSE_UPG[W.build.lvl];

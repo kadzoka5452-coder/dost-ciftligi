@@ -23,9 +23,12 @@ function pauseBuild() {
   $('pzX').onclick = () => togglePause();
   card.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => { pzTab = b.dataset.pt; pauseFill(); });
 }
+// iki sütunlu düğmelerde tek kalan düğme tüm satırı kaplasın (yarım satır kalmasın)
+function pzBalance() { const B = $('pzBtns'); if (!B) return; const halves = [...B.children].filter(b => !b.classList.contains('hidden') && !b.matches('.go, .quit, .pzToggle')); halves.forEach(b => b.classList.remove('pzSpan')); if (halves.length % 2) halves[halves.length - 1].classList.add('pzSpan'); }
 function pauseFill() {
   // başka dosyaların eklediği düğmeleri yeni stile al
   const B = $('pzBtns'); if (B) B.querySelectorAll('button.big').forEach(b => { b.classList.remove('big'); b.classList.add('pzBtn'); if (b.id === 'qbJournal') b.innerHTML = '📖 Günlük'; if (b.textContent.includes('Takvim') || b.textContent.includes('Calendar')) b.innerHTML = '📅 Takvim'; });
+  pzBalance(); setTimeout(pzBalance, 0); // başka dosyalar düğme ekleyince de
   const tg = $('qbToggle'); if (tg) { tg.classList.add('pzToggle'); tg.classList.toggle('on', !!SETTINGS.questBox); tg.innerHTML = `<span>👁 Görev kartı</span><i>${SETTINGS.questBox ? 'Açık' : 'Kapalı'}</i>`; tg.onclick = () => { SETTINGS.questBox = !SETTINGS.questBox; saveSettings(); const b = $('storyBox'); if (b) b._h = null; pauseFill(); }; }
   const html = $('pauseQuests').innerHTML, cut = html.indexOf('<h3>📋'), story = cut >= 0 ? html.slice(0, cut) : html, quests = cut >= 0 ? html.slice(cut) : '';
   $('pzContent').innerHTML = (pzTab === 'story' ? story : quests).replace(/<h3>[^<]*<\/h3>/, '');
