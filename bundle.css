@@ -1140,6 +1140,22 @@ body.land .toastI { font-size: 12px !important; padding: 6px 12px 8px 6px !impor
 .shop2 #cookList { overflow-y: auto; }
 #cookModal.shop2 > .card { overflow: hidden; }
 
+/* ---- sohbet seçenekleri (talk2.js) ---- */
+#dlg .dlgBody { container-type: inline-size; }
+#dlg #dlgOpts { display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+#dlg #dlgOpts.show { display: grid; animation: fadeIn .18s ease-out; }
+@container (min-width: 520px) { #dlg #dlgOpts { grid-template-columns: repeat(4, 1fr); } }
+#dlg #dlgOpts .l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#dlg #dlgOpts button { min-width: 0; display: flex; align-items: center; gap: 6px; justify-content: center; background: linear-gradient(180deg, #6a4a32, #4e3422); border: 2px solid #1a0e06; border-radius: 10px; color: #f8ead0; font: inherit; font-weight: 800; font-size: 13px; padding: 7px 10px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 -3px 0 rgba(0, 0, 0, .3), 0 2px 0 rgba(0, 0, 0, .35); cursor: pointer; }
+#dlg #dlgOpts button:hover { filter: brightness(1.15); }
+#dlg #dlgOpts button:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 -1px 0 rgba(0, 0, 0, .3); }
+#dlg #dlgOpts button:disabled { opacity: .5; cursor: default; }
+#dlg #dlgOpts button.tp-bye { background: linear-gradient(180deg, #5a3a2a, #3a2418); color: #e8c8a8; }
+#dlg #dlgOpts .k { font-size: 10px; min-width: 16px; height: 16px; line-height: 16px; border-radius: 4px; background: rgba(0, 0, 0, .35); color: #ffe08a; text-align: center; }
+body:not(.pc) #dlg #dlgOpts .k { display: none; }
+@container (max-width: 400px) { #dlg #dlgOpts button { font-size: 12px; padding: 7px 6px; gap: 4px; } #dlg #dlgOpts .k { min-width: 14px; } }
+#dlg.hasOpts .dlgHint { display: none; }
+
 
 /* ===== mine2.css ===== */
 /* ---------- maden asansörü ---------- */

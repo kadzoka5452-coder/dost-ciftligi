@@ -49,7 +49,7 @@ const VOICE = {
     t2: ['İlk şarkımı sana ithaf edeceğim. Adı "Tavuklu Çiftçi" olacak.', 'Herkes bana çocuk gibi davranıyor. Sen davranmıyorsun. Sağ ol.'],
     mem: ['Gitarımı çöpte buldum. Ahmet babam onardı, tellerini Zeynep abla dövdü.', 'Okulda Elif\'i kızdıran çocuğu kovaladım. Sonra müdüre gittim ama değdi.', 'Hanın bodrumunda eski bir kaset buldum. İçinde biri tekrar tekrar aynı kelimeyi fısıldıyor: "Mühür."'] },
   hasan: { tail: ['. Köyümüz için!', ', tutanağa geçsin.'], mood: 'Resmî',
-    t0: ['Yeşiltepe\'ye hoş geldiniz. Muhtarlık her zaman hizmetinizde.', 'Perşembe toplantısına gelirsen sevinirim. Kimse gelmiyor da.'],
+    t0: ['Yeşiltepe\'ye hoş geldiniz. Muhtarlık her zaman hizmetinizde.', 'Perşembe toplantısına gelirseniz sevinirim. Kimse gelmiyor da.'],
     t1: ['Köyün nüfusu ilk kez arttı. Sayende sayılır.', 'Fatma Hanım yine şikâyet dilekçesi verdi. Bu ay on ikinci.'],
     t2: ['Osman ağabey bana muhtarlığı bırakırken "Köy bir aile, sen babasısın" dedi. Şimdi sen de bu ailedensin.', 'Gizli bir dosya var muhtarlıkta. Hazır olduğunda göstereceğim.'],
     mem: ['İlk seçimi tek oyla kazandım. O oy Osman\'ındı.', 'Köyün suyu kesildiğinde üç gün kuyu kazdık. Kemal herkese bedava çorba dağıttı.', 'Muhtarlık arşivinde kırk yıl önceki bir yangının raporu var. Yanan ev Kara Halka\'nın toplandığı evmiş.'] },
