@@ -297,7 +297,7 @@ function drawPlayer(g, p, x, y) {
   const LK = lookWithGear(p.look || playerLook(p.color), p === me ? gearLook() : p.gl);
   if (!p.faint) p._fa = 0;
   const em = p.faint ? { k: 'lie', faint: 1 } : p.emote && EMOTES[p.emote.k] ? p.emote : null, now = performance.now();
-  g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, em && em.k === 'lie' ? 9 : 5, 2, 0, 0, 7); g.fill();
+  if (!(em && em.k === 'hug')) { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, em && em.k === 'lie' ? 9 : 5, 2, 0, 0, 7); g.fill(); }
   if (em) {
     const look = typeof emoteFace === 'function' ? emoteFace(LK, em) : LK;
     if (em.faint) { if (!p._fa) p._fa = Date.now(); drawFall(g, look, X, Y, Date.now() - p._fa, now); nameTag(g, p.name, X, Y + 8, '#fff'); if (p !== me && Date.now() - p._fa > 1300) emoteIcon(g, '🆘', X + 14, Y - 16); return; }
@@ -311,6 +311,7 @@ function drawPlayer(g, p, x, y) {
     if (em.k === 'hug') {
       // gerçek sarılma: iki karakter ortada buluşur, yüz yüze döner, kollarını birbirine dolar, hafifçe sallanır
       const o = em.with === me.id ? me : others[em.with] || (em.with === 'host' ? (role === 'host' ? me : others.host) : null);
+      if (!o) { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill(); }
       if (o) {
         const ox = (o === me ? o.x : (o.rx ?? o.x)) * T, oy = (o === me ? o.y : (o.ry ?? o.y)) * T + 3, both = o.emote && o.emote.k === 'hug';
         const el = Date.now() - em.t, k = Math.min(1, el / 380) * Math.min(1, Math.max(0, (4000 - el) / 300)), e = k * k * (3 - 2 * k);
@@ -319,15 +320,13 @@ function drawPlayer(g, p, x, y) {
         dir = sd < 0 ? 1 : 2;
         const sway = e > .9 ? Math.sin(now / 260) : 0, hy = -Math.round(Math.abs(Math.sin(now / 520)) * e);
         X = Math.round(X + sway * .8);
-        g.drawImage(charSpr(look, dir, 0), X - 8, Y - 23 + hy, 16, 24);
-        if (e > .6) { // iki kol: biri omuzdan, biri bel hizasından karşıdakinin sırtına
-          const sleeve = look.dress ? (look.shirt || '#c77') : (look.shirt || '#3498db'), skin = look.skin || '#f3c391';
-          for (const [ay, len] of [[-15, 10], [-11, 9]]) {
-            const ax = sd > 0 ? X + 1 : X - 1 - len, yy = Y + ay + hy;
-            g.fillStyle = OUTC; g.fillRect(ax - 1, yy - 1, len + 2, 4);
-            g.fillStyle = sleeve; g.fillRect(ax, yy, len, 2);
-            g.fillStyle = skin; g.fillRect(sd > 0 ? ax + len - 2 : ax, yy, 2, 2);
-          }
+        g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
+        g.drawImage(charSpr(e > .6 ? { ...look, noArm: true } : look, dir, 0), X - 8, Y - 23 + hy, 16, 24);
+        if (e > .6) { // sarkan kol yerine tek kol öne, karşıdakinin sırtına uzanır (yandan bakışta öbür kol gövdenin arkasında kalır)
+          const sh = look.shirt || '#3498db', shD = shade(sh, -30), skin = look.skin || '#f3c391', len = 9, yy = Y - 11 + hy, ax = sd > 0 ? X - 1 : X + 1 - len;
+          g.fillStyle = OUTC; g.fillRect(ax - .5, yy - .5, len + 1, 3);
+          g.fillStyle = shD; g.fillRect(ax, yy, len, 2); g.fillStyle = sh; g.fillRect(ax, yy, len, .5);
+          g.fillStyle = skin; g.fillRect(sd > 0 ? ax + len - 2 : ax, yy, 2, 2);
         }
         nameTag(g, p.name, X, Y, '#fff');
         if (e > .5 && (!both || String(p.id || p.name) < String(o.id || o.name))) { // kalpler bir kez, ikisinin ortasında yükselir
