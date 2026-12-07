@@ -142,8 +142,20 @@ function villageMask(key, spr) {
     for (let yy = ty0 + 1; yy < ty0 + 16; yy += 2) for (let xx = tx0 + 1; xx < tx0 + 16; xx += 2) { n++; if (xx < 0 || yy < 0 || xx >= W2 || yy >= H2) continue; if (d[(Math.floor(yy) * W2 + Math.floor(xx)) * 4 + 3] > 170) cov++; }
     if (cov / n >= .42) cells.add(col + ',' + row);
   }
+  // Karakter testi: bina ön cephesinin hizasında sıralanır, yani tabandan geride kalan
+  // kanatların önünde ya da çatının arkasında duran karakterin üstüne bina çizilir ve
+  // karakter duvarın içine girmiş gibi görünür. Karakterin o karede kaplayacağı alan
+  // (ayaklar ve ~20 px yukarısı) resimle örtüşüyorsa o kare de katı olur.
+  // Taban satırlarında az örtüşme yeter; arka satırlarda karakter çoğunlukla kayboluyorsa.
+  const behind = new Set(), op = (x, y) => x >= 0 && y >= 0 && x < W2 && y < H2 && d[(Math.floor(y) * W2 + Math.floor(x)) * 4 + 3] > 170;
+  for (let row = 0; row < Math.ceil(H2 / 16); row++) for (let col = -2; col < o.w + 2; col++) {
+    const cx = col * 16 + 8 - left, feet = H2 - (row + 1) * 16 + 5; let hit = 0, n = 0;
+    for (let yy = feet - 20; yy < feet; yy += 2) for (let xx = cx - 5; xx <= cx + 5; xx += 2) { n++; if (op(xx, yy)) hit++; }
+    if (hit / n >= (row < o.h ? .15 : .5)) { cells.add(col + ',' + row); if (row >= o.h) behind.add(col + ',' + row); }
+  }
   cells.delete(o.door + ',0'); // kapı
   for (const c of BLD_DOORS[key] || []) cells.delete(c + ',0'); // kapının tamamı
+  cells.behind = behind; // çiftlikte oyuncunun eşyaları olabilir: orada arka satırlar kapatılmaz
   return cells;
 }
 const bldKeyOf = p => p.b === 'farmhouse' && typeof W !== 'undefined' && W && W.houseLvl ? 'farmhouse' + W.houseLvl : p.b;
@@ -164,7 +176,7 @@ function villageSolids() {
     for (const p of m.props) {
       if (!p.solid) continue;
       const mk = p.k === 'bld' ? BLD_MASK[bldKeyOf(p)] : null;
-      if (mk) { for (const c of mk) { const [col, row] = c.split(',').map(Number); set(p.x + col, p.y - row); } }
+      if (mk) { for (const c of mk) { if (m.id === 'farm' && mk.behind && mk.behind.has(c)) continue; const [col, row] = c.split(',').map(Number); set(p.x + col, p.y - row); } }
       else for (let y = p.y - p.fh + 1; y <= p.y; y++) for (let x = p.x; x < p.x + p.fw; x++) set(x, y);
     }
     // ağaç kesilmişse o kare açık kalsın
