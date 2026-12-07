@@ -492,7 +492,7 @@ function fixHouseObjs() {
 NPCS.bahattin = {
   n: 'Savaşçı Bahattin', role: 'Maden bekçisi · Gözünü dev bir yengece kaptırmış eski savaşçı',
   look: { shirt: '#4a4038', hair: '#2a2a2a', hs: 'short', beard: 1, pants: '#2c2c34', skin: '#c98a5a', scar: 1, armC: '#6a7a86', armB: '#3a2a1a', hat: 'bandana', hatCol: '#5a2a1a' },
-  sched: [[0, 'mine', 11, 18, 0]],
+  sched: [[0, 'in_bah', 2, 4, 0], [390, 'mine', 11, 18, 0]],
   loves: ['kor', 'obsidian', 'kofte'], likes: ['kemik', 'kabuk', 'bira', 'kahve', 'ruby'], hates: ['f_balon', 'jel'],
   wishes: [['kanat', 4], ['kabuk', 3], ['kemik', 3], ['coal', 6]], gifts: ['iksir', 2],
   lines: {
@@ -542,7 +542,7 @@ function huntAction(pid, a, r) {
 }
 let huntTab = 'q';
 function openHunter() {
-  if (npcAsleep('bahattin')) return toast('💤 Bahattin nöbet yerinde uyukluyor. Sabah gel.');
+  if (npcAsleep('bahattin')) return toast('💤 Bahattin evinde uyuyor. Sabah gel.');
   let M = $('hunterModal');
   if (!M) {
     M = document.createElement('div'); M.id = 'hunterModal'; M.className = 'modal dyn hidden';

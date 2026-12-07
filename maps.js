@@ -123,11 +123,16 @@ function buildMaps() {
   placeBuilding(m, 'house_purple', 42, 34, 'in_purple', 11, 12);
   fill(m, 11, 34, 12, 37, TT.D); fill(m, 11, 36, 30, 37, TT.D);
   placeBuilding(m, 'house_green', 8, 33, 'in_green', 11, 12);
+  // evi olmayan köylülerin evleri
+  placeBuilding(m, 'hut_bahattin', 41, 8, 'in_bah', 7, 8); fill(m, 43, 9, 44, 10, TT.D); fill(m, 41, 11, 44, 11, TT.D);
+  placeBuilding(m, 'house_kordi', 2, 9, 'in_kordi', 7, 8); fill(m, 4, 10, 5, 10, TT.D);
+  placeBuilding(m, 'house_kaan', 18, 34, 'in_kaan', 7, 8); fill(m, 21, 35, 22, 35, TT.D);
+  placeBuilding(m, 'house_burak', 50, 33, 'in_burak', 7, 8); fill(m, 53, 34, 54, 35, TT.D); fill(m, 47, 36, 54, 37, TT.D);
   addProp(m, 'mine', 52, 6); addWarp(m, 53, 6, 53, 6, 'mine', 14, 19, 3);
   addProp(m, 'fountain', 29, 20); addAct(m, 29, 20, 31, 20, 'wish'); addProp(m, 'bench', 24, 24); addProp(m, 'bench', 35, 24); addAct(m, 24, 24, 25, 24, 'seat'); addAct(m, 35, 24, 36, 24, 'seat');
   for (const [x, y] of [[21, 13], [39, 13], [21, 25], [39, 25], [31, 34]]) addProp(m, 'lamp', x, y);
-  addProp(m, 'woodpile', 42, 9); addProp(m, 'barrel', 40, 9); addProp(m, 'crate', 50, 9);
-  addProp(m, 'sign', 3, 10, { text: '← Çiftlik' }); addProp(m, 'sign', 31, 41, { text: 'Göl ↓' }); addProp(m, 'sign', 56, 9, { text: 'Maden' });
+  addProp(m, 'woodpile', 47, 9); addProp(m, 'barrel', 40, 9); addProp(m, 'crate', 50, 9);
+  addProp(m, 'sign', 3, 13, { text: '← Çiftlik' }); addProp(m, 'sign', 31, 41, { text: 'Göl ↓' }); addProp(m, 'sign', 56, 9, { text: 'Maden' });
   addWarp(m, 0, 11, 0, 12, 'farm', 54, 11, 1);
   addWarp(m, 29, 43, 30, 43, 'lake', 44, 1, 0);
   scatterTrees(m, 46, ['oak', 'oak', 'pine', 'sakura', 'bush']);

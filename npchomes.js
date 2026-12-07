@@ -49,4 +49,28 @@ function buildNpcHomes() {
   m = home('in_green', 'Kaya Evi', [11, 34], { wall: '#d4ecd0', wallSt: 'dots', floor: 'herring', seed: 18, rug: '#3f8a52', fz: [[1, 8, 8, 12, 'tile']] });
   P(m, [['bed', 2, 10], ['nightstand', 3, 9], ['desk', 5, 9], ['shelf', 13, 8], ['cabinet', 16, 8], ['chair', 14, 11], ['chair', 15, 11], ['plant', 1, 12], ['easel', 20, 8], ['vase', 20, 12]]);
   m.iwd.push(['w_diploma', 6, 7], ['w_mirror', 3, 7]);
+  // ---- küçük evler (14×10): solda yatak odası, sağda mutfak, altta oturma alanı ----
+  const small = (id, name, out, o) => {
+    const m = room(id, 14, 10, { name, exit: 7, to: 'town', out, wins: [3, 10], floorSt: o.floor || 'plank', wallCol: o.wall, wallSt: o.wallSt || 'stripe', seed: o.seed,
+      fz: [[1, 2, 5, 4, o.bedFloor || 'herring'], [7, 2, 12, 4, 'tile']],
+      zw: [[1, 2, 5, 4, o.bedWall || '#dcd0ec'], [7, 2, 12, 4, '#f2e6cc']],
+      rugs: [[2, 3, 4, 4, o.bedRug || '#5a7ab0'], ...(o.rugs || [])] });
+    iw(m, 6, 2, 6, 4);
+    P(m, [['bed', 1, 3], ['nightstand', 2, 2], ['dresser', 4, 2], ['stove', 7, 2], ['kcounter', 9, 2], ['sink', 10, 2], ['kcounter', 11, 2], ['fridge', 12, 2], ['table', 10, 4]]);
+    P(m, o.props || []);
+    m.wd = o.wd || [['w_frame', 3], ['w_pans', 9]];
+    return m;
+  };
+  small('in_bah', 'Bahattin\'in Evi', [43, 9], { wall: '#c8c4bc', wallSt: 'plank', floor: 'dark', seed: 31, bedRug: '#6a2a22', rugs: [[9, 6, 11, 7, '#6a2a22']],
+    props: [['firewood', 1, 6], ['table', 2, 6], ['trunk', 1, 8], ['barrel', 2, 8], ['candles', 12, 6], ['bucket', 11, 8], ['crates', 12, 8], ['boots', 4, 8]],
+    wd: [['w_tools', 2], ['w_map', 4], ['w_tools', 9], ['w_cal', 11]] });
+  small('in_kordi', 'Kordi\'nin Evi', [4, 10], { wall: '#e8dcc8', wallSt: 'diamond', floor: 'herring', seed: 32, bedWall: '#d8c8d8', bedRug: '#7a1a2a', rugs: [[9, 6, 12, 7, '#7a1a2a']],
+    props: [['chesstable', 10, 6], ['sofa', 2, 8], ['flamp', 1, 8], ['vase', 4, 8], ['plant', 1, 6], ['globe', 12, 8], ['candles', 9, 8]],
+    wd: [['w_clock', 2], ['w_mirror', 4], ['w_frame', 9], ['w_frame', 11]] });
+  small('in_kaan', 'Kaan\'ın Evi', [21, 35], { wall: '#dfe4ec', wallSt: 'stripe', floor: 'plank', seed: 33, bedRug: '#2a2a40', rugs: [[9, 6, 12, 7, '#3a3a5a']],
+    props: [['piano', 1, 7], ['guitar', 3, 7], ['flamp', 4, 7], ['sofa', 10, 7], ['books', 12, 6], ['plant', 12, 8], ['plant', 1, 5]],
+    wd: [['w_frame', 2], ['w_land', 4], ['w_clock', 9], ['w_frame', 11]] });
+  small('in_burak', 'Burak\'ın Evi', [53, 34], { wall: '#e2f0d8', wallSt: 'flower', floor: 'plank', seed: 34, bedWall: '#e8d8e8', bedRug: '#c45a8a', rugs: [[8, 6, 11, 7, '#4a8a3a']],
+    props: [['plant', 1, 5], ['plant', 1, 7], ['vase', 2, 8], ['sacks', 1, 8], ['table', 3, 6], ['plant', 12, 6], ['vase', 12, 8], ['basket', 10, 8], ['bucket', 11, 8]],
+    wd: [['w_herbs', 2], ['w_wreath', 4], ['w_herbs', 9], ['w_land', 11]] });
 }

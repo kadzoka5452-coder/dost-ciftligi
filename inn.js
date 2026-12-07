@@ -34,7 +34,7 @@ function buildInn() {
 NPCS.kordi = {
   n: 'Kordi Seps', role: 'Krupiye · Handaki oyun odasının gizemli kart ustası', fam: [],
   look: { hair: '#1a1a20', hs: 'side', shirt: '#7a1a2a', pants: '#1a1a20', skin: '#e8c49a', glasses: 'sun', beard: 'mus' },
-  sched: [[0, 'in_inn', 24, 9, 0]],
+  sched: [[0, 'in_kordi', 2, 4, 0], [540, 'in_inn', 24, 9, 0], [1320, 'in_kordi', 2, 4, 0]],
   loves: ['elmas', 'kahve', 'obsidian'], likes: ['bira', 'gem', 'ruby', 'kofte'], hates: ['jel', 'hay'],
   wishes: [['kahve', 2], ['gem', 1], ['bira', 2]], gifts: ['kahve', 2],
   lines: {
@@ -116,7 +116,7 @@ const cardVal = c => c.r === 'A' ? 11 : ['K', 'Q', 'J'].includes(c.r) ? 10 : +c.
 function handVal(h) { let v = h.reduce((a, c) => a + cardVal(c), 0), aces = h.filter(c => c.r === 'A').length; while (v > 21 && aces--) v -= 10; return v; }
 function newDeck() { const d = []; for (const s of ['♠', '♥', '♦', '♣']) for (const r of ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']) d.push({ s, r }); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
 function openBlackjack() {
-  if (npcAsleep('kordi')) return toast('💤 Kordi Seps uyuyor. Masa 22:00\'den sonra kapalı.');
+  if (npcAsleep('kordi') || (W.npcs.kordi && W.npcs.kordi.map !== 'in_inn')) return toast('🃏 Kordi Seps masada değil. Masa 09:00–22:00 arası açık.');
   let M = $('bjModal');
   if (!M) { M = document.createElement('div'); M.id = 'bjModal'; M.className = 'modal dyn hidden'; M.innerHTML = '<div class="card wide bjCard"><h2>🃏 Kordi Seps\'in Masası <span class="money">₺ <span id="bjMoney"></span></span></h2><p class="hint" id="bjSay"></p><div class="bjRow"><b>Kordi</b><div id="bjD" class="bjHand"></div><span id="bjDV"></span></div><div class="bjRow"><b>Sen</b><div id="bjP" class="bjHand"></div><span id="bjPV"></span></div><div id="bjMsg"></div><div id="bjBtns" class="giveB"></div><button class="big" id="bjClose">Masadan kalk</button></div>'; document.body.appendChild(M); $('bjClose').onclick = () => M.classList.add('hidden'); }
   $('bjSay').textContent = pick(['"Bahsini koy, kartlar bekliyor."', '"Krupiye 17\'de durur. Kural kuraldır."', '"Blackjack 3\'e 2 öder, dostum."', '"Şans cesurlardan yanadır."']);

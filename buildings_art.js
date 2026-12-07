@@ -13,6 +13,7 @@ const VILLAGE_ART = {
   workshop: ['wood_ware_4', [.32, .55], null, 'ATÖLYE'], barn: ['wood_ware_3', [.33, .62]], coop: ['wood_ware_2', [.37, .57]],
   cabin: ['wood_ware_1', [.22, .58]], fcabin: ['brick_ware_1', [.20, .58]],
   house_blue: ['brick_house_2', [.24, .49], [62, 104, 190]], house_purple: ['brick_house_1', [.22, .50], [124, 72, 176]], house_green: ['wood_house_1', [.20, .50], [64, 140, 84]],
+  hut_bahattin: ['brick_ware_2', [.29, .58]], house_kordi: ['brick_house_1', [.22, .50], [46, 46, 62]], house_kaan: ['brick_house_2', [.24, .49], [214, 128, 40]], house_burak: ['wood_house_1', [.20, .50], [222, 98, 150]],
 };
 const VILLAGE_IMG = {};
 // kapısı iki kare genişliğinde olan binalar: giriş iki kare, resim kapısı iki karenin ortasına

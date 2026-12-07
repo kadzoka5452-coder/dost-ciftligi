@@ -43,7 +43,7 @@ function bjHand(el, cards, hideIdx) {
 }
 function bjSay(kind) { const e = $('bj2Say'); if (e) e.textContent = pick(KORDI[kind]); }
 openBlackjack = function () {
-  if (npcAsleep('kordi')) return toast('💤 Kordi Seps uyuyor. Masa 22:00\'den sonra kapalı.');
+  if (npcAsleep('kordi') || (W.npcs.kordi && W.npcs.kordi.map !== 'in_inn')) return toast('🃏 Kordi Seps masada değil. Masa 09:00–22:00 arası açık.');
   let M = $('bj2Modal');
   if (!M) {
     M = document.createElement('div'); M.id = 'bj2Modal'; M.className = 'modal dyn hidden';

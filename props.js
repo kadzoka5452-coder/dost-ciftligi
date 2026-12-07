@@ -18,6 +18,10 @@ const BLD = {
   inn: { w: 8, h: 6, roof: '#8a3a2a', wall: '#d9b380', style: 'timber', door: 3, windows: [.8, 5.6], sign: 'HAN', chimney: 1, flowers: 1 },
   farmhouse1: { w: 8, h: 6, roof: '#a83a2a', wall: '#d8a46a', style: 'plank', door: 3, windows: [.6, 1.9, 5, 6.3], chimney: 1, gable: 1, flowers: 1 },
   farmhouse2: { w: 8, h: 7, roof: '#5a3a6a', wall: '#efe3cf', style: 'timber', door: 3, windows: [.6, 1.9, 5, 6.3], chimney: 1, gable: 1, flowers: 1, clock: 0 },
+  hut_bahattin: { w: 5, h: 4, roof: '#5a5a66', wall: '#8a8a94', style: 'plank', door: 2, windows: [.4, 3.4], chimney: 1 },
+  house_kordi: { w: 6, h: 5, roof: '#2a2a3a', wall: '#e0d6c4', style: 'timber', door: 2, windows: [.6, 4.4], chimney: 1 },
+  house_kaan: { w: 7, h: 6, roof: '#c47a2a', wall: '#f2ead8', style: 'timber', door: 3, windows: [.8, 4.8], chimney: 1, gable: 1 },
+  house_burak: { w: 7, h: 6, roof: '#d0608a', wall: '#f2ead8', style: 'timber', door: 3, windows: [.8, 4.8], chimney: 1, gable: 1, flowers: 1 },
   workshop: { w: 6, h: 5, roof: '#7a5a3a', wall: '#c48a52', style: 'plank', door: 2, windows: [.5, 4.2], sign: 'ATÖLYE', chimney: 1 },
 };
 

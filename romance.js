@@ -11,7 +11,7 @@ Object.assign(NPCS, {
   kaan: {
     n: 'Gitarist Kaan', role: 'Müzisyen · Şehirden kaçıp handa çalan genç gitarist', fam: [],
     look: { hair: '#2a1a18', hs: 'curly', shirt: '#2a2a30', pants: '#3a3a44', skin: '#e8b48a', eye: '#3a2a1a' },
-    sched: [[0, 'in_inn', 16, 8, 0], [600, 'town', 26, 25, 0], [900, 'lake', 20, 10, 0], [1080, 'in_inn', 12, 8, 0], [1320, 'in_inn', 16, 8, 0]],
+    sched: [[0, 'in_kaan', 2, 4, 0], [600, 'town', 26, 25, 0], [900, 'lake', 20, 10, 0], [1080, 'in_inn', 12, 8, 0], [1320, 'in_kaan', 2, 4, 0]],
     loves: ['kahve', 'bal', 'f_somon'], likes: ['bira', 'karpuz', 'straw', 'ayran', 'kofte'], hates: ['jel', 'stone'],
     wishes: [['kahve', 2], ['karpuz', 1], ['straw', 5]], gifts: ['kahve', 2],
     lines: {
@@ -43,7 +43,7 @@ Object.assign(NPCS, {
   burak: {
     n: 'Çiçekçi Burak', role: 'Çiçekçi ve bahçıvan · Balıkçı Rıza\'nın oğlu', fam: ['riza'],
     look: { hair: '#d8a050', hs: 'short', shirt: '#5aa84a', pants: '#6a4a2a', skin: '#e8b48a', hat: 'straw', hatCol: '#e8bf62' },
-    sched: [[0, 'in_cabin', 6, 5, 0], [480, 'lake', 12, 12, 0], [600, 'town', 38, 18, 0], [1020, 'town', 34, 25, 0], [1200, 'in_inn', 7, 9, 0], [1320, 'in_cabin', 6, 5, 0]],
+    sched: [[0, 'in_burak', 2, 4, 0], [480, 'lake', 12, 12, 0], [600, 'town', 38, 18, 0], [1020, 'town', 34, 25, 0], [1200, 'in_inn', 7, 9, 0], [1320, 'in_burak', 2, 4, 0]],
     loves: ['kardelen', 'straw', 'jar_straw'], likes: ['herb', 'mushroom', 'domates', 'f_alabalik', 'cay'], hates: ['kor', 'kemik'],
     wishes: [['herb', 3], ['kardelen', 1], ['straw', 3]], gifts: ['fert', 5],
     lines: {
