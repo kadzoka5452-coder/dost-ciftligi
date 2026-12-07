@@ -219,7 +219,10 @@ function walkableFor(m, x, y) {
   if (mapSolid(m, x, y)) return false;
   if (m.id === 'farm' && typeof plotSolid === 'function' && plotSolid(x, y)) return false;
   const o = W && W.objs && W.objs[m.id] && W.objs[m.id][K(x, y)];
-  return !(o && o.k !== 'grass');
+  const l = W && W.objs && W.objs[m.id] && W.objs[m.id][K(x - 1, y)];
+  if (l && l.fw === 2) return false;
+  if (!o) return true;
+  return o.k === 'grass' || o.k === 'ladder' || o.k === 'clue' || !!(typeof FURN !== 'undefined' && FURN[o.k] && FURN[o.k].wall) || !!(typeof GARDEN !== 'undefined' && GARDEN[o.k.slice(2)] && GARDEN[o.k.slice(2)].walk);
 }
 function nearestWalkable(m, x, y) {
   if (walkableFor(m, x, y)) return [x, y];
