@@ -108,7 +108,7 @@ for (const [k, gd] of Object.entries(GARDEN)) IT['c_' + k] = { n: gd.n, e: '🌳
 for (const [k, f] of Object.entries(FURN)) IT[k] = { n: f.n, e: '🪑', furn: 1, price: f.price, d: f.wall ? 'Duvar süsü. Evinin duvarına as.' : f.rug ? 'Halı (2×2). Evinin zeminine ser.' : f.sit ? 'Üzerine oturulabilir.' : 'Ev mobilyası.' };
 for (const [k, d] of Object.entries(DISHES)) IT[k] = { n: d.n, e: '🍽️', food: d.food, sell: d.sell, dish: 1, d: `Ev yemeği. +${d.food} enerji, +${Math.round(d.food / 2)} can.` };
 Object.assign(IT, {
-  sword: { n: 'Kılıç', e: '🗡️', tool: 1, price: 250, d: 'Madendeki canavarlara karşı. Seçip tuşa basınca savurursun.' },
+  sword: { n: 'Kılıç', e: '🗡️', tool: 1, price: 250, sell: 60, d: 'Madendeki canavarlara karşı. Seçip tuşa basınca savurursun.' },
   jel: { n: 'Balçık Jeli', e: '🟢', sell: 15, d: 'Balçıklardan düşer.' }, kanat: { n: 'Yarasa Kanadı', e: '🦇', sell: 30, d: 'Yarasalardan düşer.' },
   kabuk: { n: 'Yengeç Kabuğu', e: '🦀', sell: 60, d: 'Taş yengeçlerinden düşer.' }, gold: { n: 'Altın', e: '🟡', sell: 70, d: 'Madenin derinlerinde bulunur.' },
   elmas: { n: 'Elmas', e: '💎', sell: 750, d: 'Çok nadir! Madenin en derinlerinde.' },

@@ -522,7 +522,7 @@ function huntKill(k) {
   q.got++; dirty = true;
   if (q.got >= q.n) { const txt = `Görev tamam! ${q.n} ${MONS[k].n} avlandı. Ödülünü almaya gel, evlat.`; showChat('npc', '⚔️ Bahattin', txt); broadcast({ t: 'chat', id: 'npc', name: '⚔️ Bahattin', text: txt }); sfx('catch'); }
 }
-const huntBuys = id => HUNT_LOOT.includes(id) || !!ORES2[id] || !!WEAPONS[id] || !!ARMOR[id];
+const huntBuys = id => id === 'sword' || HUNT_LOOT.includes(id) || !!ORES2[id] || !!WEAPONS[id] || !!ARMOR[id];
 function huntAction(pid, a, r) {
   if (a.k === 'sell') {
     const it = IT[a.item], n = Math.max(1, a.n | 0);

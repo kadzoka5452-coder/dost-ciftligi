@@ -20,7 +20,7 @@ function b4Kind(id) {
 const B4_CATS = ['🌾 Ürünler', '🥚 Hayvan', '🐟 Balık', '🍲 Yiyecek', '💎 Diğer'];
 function b4Items() {
   const seen = new Map();
-  for (const s of inv) if (s && IT[s.id] && IT[s.id].sell && !IT[s.id].tool && !IT[s.id].weapon) seen.set(s.id, (seen.get(s.id) || 0) + s.n);
+  for (const s of inv) if (s && IT[s.id] && IT[s.id].sell && (!IT[s.id].tool || s.id === 'sword' || IT[s.id].weapon)) seen.set(s.id, (seen.get(s.id) || 0) + s.n);
   return [...seen.entries()].map(([id, n]) => ({ id, n, k: b4Kind(id) }));
 }
 function b4Modal() {
