@@ -49,9 +49,49 @@ function drawNeighbors(g, m, cx, cy, vw, vh) {
     g.restore();
   }
 }
+// ---------------- kayarak geçiş ----------------
+// harita kenarından komşu açık hava bölgesine geçerken ekran kararmaz:
+// eski görüntü gidilen yönün tersine kayar, yeni bölge o yönden kayarak gelir
+const SLIDE = { img: null, t0: 0, dx: 0, dy: 0, dur: 520 };
+function slideStart(side) {
+  try {
+    if (!SLIDE.img) SLIDE.img = document.createElement('canvas');
+    const c = SLIDE.img; if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+    // eski görüntüyü oyuncusuz çiz: oyuncu yeni bölgeyle birlikte gelir, iki kez görünmez
+    SLIDE.on = false; SLIDE.noMe = true; try { render(0); } catch (e) { } SLIDE.noMe = false;
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(cv, 0, 0);
+    SLIDE.dx = side === 'e' ? -1 : side === 'w' ? 1 : 0; SLIDE.dy = side === 's' ? -1 : side === 'n' ? 1 : 0;
+    SLIDE.t0 = performance.now(); SLIDE.on = true;
+  } catch (e) { SLIDE.on = false; }
+}
+let slideTmp = null;
+function slideDraw(g) {
+  if (!SLIDE.on) return;
+  const p = (performance.now() - SLIDE.t0) / SLIDE.dur; if (p >= 1) { SLIDE.on = false; return; }
+  const k = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, Wc = cv.width, Hc = cv.height;
+  if (!slideTmp) slideTmp = document.createElement('canvas');
+  if (slideTmp.width !== Wc || slideTmp.height !== Hc) { slideTmp.width = Wc; slideTmp.height = Hc; }
+  const tg = slideTmp.getContext('2d'); tg.clearRect(0, 0, Wc, Hc); tg.drawImage(cv, 0, 0);
+  const ox = Math.round(SLIDE.dx * k * Wc), oy = Math.round(SLIDE.dy * k * Hc);
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  g.fillStyle = '#000'; g.fillRect(0, 0, Wc, Hc);
+  g.drawImage(SLIDE.img, ox, oy);
+  g.drawImage(slideTmp, ox - SLIDE.dx * Wc, oy - SLIDE.dy * Hc);
+  g.restore();
+}
+function edgeSide(m, w) {
+  for (const [k, v] of Object.entries(m.warps)) if (v === w) { const [x, y] = k.split(',').map(Number); return x === 0 ? 'w' : x === m.w - 1 ? 'e' : y === 0 ? 'n' : y === m.h - 1 ? 's' : null; }
+  return null;
+}
 function seamlessWarp(m, to, tx, ty, w) {
-  if (!SEAMLESS) return false;
   if (m.indoor || !MAPS[to] || MAPS[to].indoor) return false;
+  if (!SEAMLESS) {
+    const side = edgeSide(m, w); if (!side) return false;
+    slideStart(side);
+    Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir }); camX = null;
+    fish = null; particles.length = 0; editMode = false; showMapName(); refreshEditBtn(); me.walk = null;
+    return true;
+  }
   const n = neighborsOf(m).find(q => q.id === to); if (!n) return false;
   Object.assign(me, { map: to, x: tx + .5, y: ty + .6, dir: w.dir });
   if (camX !== null) { camX -= n.ox * T; camY -= n.oy * T; }

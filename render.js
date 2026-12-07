@@ -705,6 +705,7 @@ function render(dt) {
   const plist = [me, ...Object.values(others)].filter(p => p.map === m.id);
   for (const p of plist) {
     if (p.sleep) continue;
+    if (p === me && typeof SLIDE !== 'undefined' && SLIDE.noMe) continue;
     if (p === me) { const pm = pubMe(); me.tool = pm.tool; me.tlv = pm.tlv; me.cb = pm.cb; }
     const px = p === me ? p.x : p.rx, py = p === me ? p.y : p.ry;
     ents.push({ y: py, f: () => drawPlayer(g, p, px, py) });
@@ -782,6 +783,8 @@ function render(dt) {
   }
   // hava durumu
   if (!m.indoor && W.weather && W.weather !== 'sun' && SETTINGS.weather) drawWeather(g, dt, W.weather, now);
+  // açık havada bölge geçişi: kayarak
+  if (typeof slideDraw === 'function') slideDraw(g);
   // geçiş kararması
   if (fade.dir) {
     fade.a += fade.dir * dt * 5;
