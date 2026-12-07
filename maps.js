@@ -118,7 +118,9 @@ function buildMaps() {
   placeBuilding(m, 'workshop', 6, 19, 'in_workshop', 6, 7);
   fill(m, 12, 10, 13, 10, TT.D); placeBuilding(m, 'inn', 9, 9, 'in_inn', 9, 14);
   placeBuilding(m, 'townhall', 21, 10, 'in_hall', 11, 12);
-  placeBuilding(m, 'shop', 32, 10, 'in_shop', 11, 12); addProp(m, 'ccboard', 37, 11); addAct(m, 37, 11, 38, 11, 'board');
+  placeBuilding(m, 'shop', 32, 10, 'in_shop', 11, 12);
+  // ilan panosu: meydanın kuzeyinde, belediye ile dükkânın arasında, çeşmeyle aynı hizada
+  addProp(m, 'nboard', 29, 11); addAct(m, 29, 11, 31, 11, 'board');
   placeBuilding(m, 'house_blue', 45, 17, 'in_blue', 11, 12);
   placeBuilding(m, 'house_purple', 42, 34, 'in_purple', 11, 12);
   fill(m, 11, 34, 12, 37, TT.D); fill(m, 11, 36, 30, 37, TT.D);

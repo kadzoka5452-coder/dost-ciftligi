@@ -88,6 +88,7 @@ function propSprite(p) {
     case 'bush': return SEASPR ? SEASPR.bush : PSPR.bush;
     case 'counter': return COUNTERS[p.fw] || (COUNTERS[p.fw] = PSPR.counter(p.fw));
     case 'sign': return signSpr(p.text);
+    case 'nboard': return nboardSpr();
     default: return PSPR[p.k];
   }
 }
@@ -618,7 +619,7 @@ function render(dt) {
     const s = propSprite(p); if (!s) continue;
     const [dx, dy] = propPos(p, s);
     const shd = m.indoor && p.solid && !m.cave;
-    ents.push({ y: p.y + .95, f: () => { if (shd) { g.fillStyle = '#00000026'; g.fillRect(dx + 2, (p.y + 1) * T - 3, s.width - 4, 4); } g.drawImage(s, dx, dy); } });
+    ents.push({ y: p.y + .95, f: () => { if (shd) { g.fillStyle = '#00000026'; g.fillRect(dx + 2, (p.y + 1) * T - 3, s.width - 4, 4); } if (p.k === 'nboard') drawNBoard(g, s, dx, dy, now); else g.drawImage(s, dx, dy); } });
   }
   // dinamik nesneler
   const objs = (W.objs && W.objs[m.id]) || {};
