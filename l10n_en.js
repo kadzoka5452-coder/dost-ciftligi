@@ -425,3 +425,4 @@ Object.assign(L10N_UI, {
   'Sandığı çiftliğine ya da madenin girişine koyabilirsin': 'You can place chests on your farm or at the mine entrance',
   '24 eşya saklar. Çiftliğe ya da madenin girişine koy, önüne gelip aç.': 'Stores 24 items. Place it on your farm or at the mine entrance, then open it from the front.',
 });
+Object.assign(L10N_UI, { 'FPS göstergesi': 'FPS meter', 'Ekranın üstünde kare hızını gösterir': 'Shows the frame rate at the top of the screen', 'Açık': 'On', 'Kapalı': 'Off' });

@@ -1001,12 +1001,15 @@ function update(dt) {
   for (const l of Object.values(W.mons || {})) for (const mo of l) lerp(mo);
   for (const s of Object.values(W.npcs)) { lerp(s); if (s.moving) s.anim = (s.anim || 0) + dt * 7; }
   if (role === 'guest' && hostConn && hostConn.open && (sendT -= dt) <= 0) { sendT = .08; hostConn.send({ t: 'p', p: pubMe() }); }
-  $('dayV').textContent = SEASONS[seasonOf(W.day)].e + ' ' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][(W.day - 1) % 7] + '. ' + seasonDay(W.day);
-  $('timeV').textContent = (WEATHER[W.weather || 'sun'].e) + ' ' + fmtTime(W.time);
-  $('moneyV').textContent = fmtTL(W.money); $('shopMoney').textContent = fmtTL(W.money); $('smithMoney').textContent = fmtTL(W.money);
+  // HUD yazıları yalnızca değişince yazılır (emoji→piksel simge dönüştürücüsüyle her karede çekişip telefonda kasma yapıyordu)
+  const hud = HUD_LAST, dS = SEASONS[seasonOf(W.day)].e + ' ' + ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][(W.day - 1) % 7] + '. ' + seasonDay(W.day), tS = (WEATHER[W.weather || 'sun'].e) + ' ' + fmtTime(W.time), mS = fmtTL(W.money);
+  if (hud.d !== dS) { hud.d = dS; $('dayV').textContent = dS; }
+  if (hud.t !== tS) { hud.t = tS; $('timeV').textContent = tS; }
+  if (hud.m !== mS) { hud.m = mS; $('moneyV').textContent = mS; $('shopMoney').textContent = mS; $('smithMoney').textContent = mS; }
   $('energyFill').style.height = (energy / ENERGYMAX * 100) + '%'; $('hpFill').style.height = (me.hp / HPMAX * 100) + '%';
   sel = selId(); const a = ctxAction().e; if (a !== lastAct) { $('actBtn').textContent = a; lastAct = a; }
 }
+const HUD_LAST = {};
 function hostUpdate(dt) {
   W.time += dt * 10 / 7;
   npcUpdate(dt);
