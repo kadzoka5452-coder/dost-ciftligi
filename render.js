@@ -760,9 +760,30 @@ function render(dt) {
     else if (fade.dir === -1 && fade.a <= 0) { fade.a = 0; fade.dir = 0; }
   }
   if (fade.a > 0) { g.fillStyle = `rgba(0,0,0,${fade.a})`; g.fillRect(0, 0, cv.width, cv.height); }
-  if (joy.id !== null && joy.drag && typeof JOY_DOM === 'undefined') {
-    const dpr = cv.width / innerWidth;
-    g.fillStyle = '#ffffff30'; g.beginPath(); g.arc(joy.ox * dpr, joy.oy * dpr, 55 * dpr, 0, 7); g.fill();
-    g.fillStyle = '#ffffff90'; g.beginPath(); g.arc((joy.ox + joy.dx * 55) * dpr, (joy.oy + joy.dy * 55) * dpr, 24 * dpr, 0, 7); g.fill();
+  // sürüklenen joystick oyun tuvaline çizilir (tuvalin üstünde hareket eden DOM katmanı telefonda FPS düşürüyordu)
+  if (joy.id !== null && joy.drag) {
+    const dpr = cv.width / innerWidth, S = joySprites(), run = typeof runMul === 'function' && runMul() > 1;
+    g.globalAlpha = .95; g.drawImage(run ? S.baseRun : S.base, (joy.ox - 60) * dpr, (joy.oy - 60) * dpr, 120 * dpr, 120 * dpr);
+    g.drawImage(S.knob, (joy.ox + joy.dx * 42 - 30) * dpr, (joy.oy + joy.dy * 42 - 30) * dpr, 60 * dpr, 60 * dpr); g.globalAlpha = 1;
   }
+}
+
+// joystick görselleri bir kez çizilir (2x çözünürlük), her karede yalnızca basılır
+function joySprites() {
+  if (joySprites.c) return joySprites.c;
+  const mk = (sz, f) => { const c = document.createElement('canvas'); c.width = c.height = sz; f(c.getContext('2d'), sz / 2); return c; };
+  const base = run => mk(240, (g, r) => {
+    const gr = g.createRadialGradient(r, r, 0, r, r, 112); gr.addColorStop(0, 'rgba(44,27,16,.25)'); gr.addColorStop(.52, 'rgba(44,27,16,.25)'); gr.addColorStop(.53, 'rgba(44,27,16,.55)'); gr.addColorStop(1, 'rgba(44,27,16,.55)');
+    g.fillStyle = gr; g.beginPath(); g.arc(r, r, 112, 0, 7); g.fill();
+    g.lineWidth = 4; g.strokeStyle = 'rgba(26,14,6,.7)'; g.stroke();
+    g.lineWidth = 4; g.strokeStyle = run ? '#ffe08a' : 'rgba(216,178,90,.45)'; g.beginPath(); g.arc(r, r, 106, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(246,231,200,.8)'; for (const [dx, dy, a] of [[0, -1, 0], [0, 1, Math.PI], [-1, 0, -Math.PI / 2], [1, 0, Math.PI / 2]]) { g.save(); g.translate(r + dx * 92, r + dy * 92); g.rotate(a); g.beginPath(); g.moveTo(0, -8); g.lineTo(10, 6); g.lineTo(-10, 6); g.fill(); g.restore(); }
+  });
+  const knob = mk(120, (g, r) => {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(r, r + 8, 50, 0, 7); g.fill();
+    g.fillStyle = '#6a4a22'; g.beginPath(); g.arc(r, r + 5, 50, 0, 7); g.fill();
+    const gr = g.createRadialGradient(r - 10, r - 16, 4, r, r, 50); gr.addColorStop(0, '#fff6dc'); gr.addColorStop(.55, '#e8c47a'); gr.addColorStop(1, '#b8863a');
+    g.fillStyle = gr; g.beginPath(); g.arc(r, r, 48, 0, 7); g.fill(); g.lineWidth = 4; g.strokeStyle = '#1a0e06'; g.stroke();
+  });
+  return (joySprites.c = { base: base(false), baseRun: base(true), knob });
 }

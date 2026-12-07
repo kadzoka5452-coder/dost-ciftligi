@@ -74,7 +74,7 @@ function ctlFrame2() {
   const free = running && !me.sleep && !fade.dir && !anyModalOpen() && !dlg && !(typeof storyPlaying !== 'undefined' && storyPlaying) && !document.body.classList.contains('photo');
   // joystick
   if (jb) {
-    if (!JOY_DOM || !free) jb.classList.add('hidden');
+    if (!JOY_DOM || !free || (joy.id !== null && joy.drag)) { jb.classList.add('hidden'); jb._st = null; } // sürüklerken tuvale çizilir
     else {
       jb.classList.remove('hidden');
       const on = joy.id !== null && joy.drag;
