@@ -58,10 +58,67 @@ function villageSprite(key, img) {
 }
 async function villageApply() {
   const jobs = Object.keys(VILLAGE_ART).map(async key => {
-    try { const img = await villageLoad(VILLAGE_ART[key][0]); const s = villageSprite(key, img); if (s) PSPR['bld_' + key] = s; } catch (e) { /* resim yoksa eski bina kalır */ }
+    try { const img = await villageLoad(VILLAGE_ART[key][0]); const s = villageSprite(key, img); if (s) { PSPR['bld_' + key] = s; BLD_MASK[key] = villageMask(key, s); } } catch (e) { /* resim yoksa eski bina kalır */ }
   });
   await Promise.all(jobs);
+  try { villageSolids(); } catch (e) { }
 }
 // oyun binaları sonradan yeniden üretirse (yazı tipi yüklenince vb.) yeni görünümü tekrar uygula
 if (typeof buildProps === 'function') { const _bp = buildProps; buildProps = function () { _bp.apply(this, arguments); if (typeof PSPR !== 'undefined') villageApply(); }; }
 addEventListener('load', () => { if (typeof PSPR !== 'undefined' && typeof BLD !== 'undefined') villageApply(); });
+
+// ---------------- çarpışma (hitbox) ve kapılar ----------------
+// Yeni resimler eski dikdörtgenden farklı: çarpışma resmin gerçek şekline göre
+// hesaplanır. Binanın derinliği (h satır) içinde, resmin dolu olduğu kareler katı;
+// yandaki sundurma / sandıklar da katı, resmin olmadığı köşeler yürünebilir.
+// Kapı karesi her zaman açık, kapının önü boş bırakılır.
+const BLD_MASK = {};
+function villageMask(key, spr) {
+  const o = BLD[key], g = spr.getContext('2d'), W2 = spr.width, H2 = spr.height, d = g.getImageData(0, 0, W2, H2).data;
+  const left = (o.w * 16 - W2) / 2, cells = new Set();
+  for (let row = 0; row < o.h; row++) for (let col = -2; col < o.w + 2; col++) {
+    const tx0 = col * 16 - left, ty0 = H2 - (row + 1) * 16; let cov = 0, n = 0;
+    for (let yy = ty0 + 1; yy < ty0 + 16; yy += 2) for (let xx = tx0 + 1; xx < tx0 + 16; xx += 2) { n++; if (xx < 0 || yy < 0 || xx >= W2 || yy >= H2) continue; if (d[(Math.floor(yy) * W2 + Math.floor(xx)) * 4 + 3] > 170) cov++; }
+    if (cov / n >= .42) cells.add(col + ',' + row);
+  }
+  cells.delete(o.door + ',0'); // kapı
+  return cells;
+}
+const bldKeyOf = p => p.b === 'farmhouse' && typeof W !== 'undefined' && W && W.houseLvl ? 'farmhouse' + W.houseLvl : p.b;
+function villageSolids() {
+  for (const m of Object.values(MAPS)) {
+    if (!m.props || !m.solid || !m.props.some(p => p.k === 'bld' && BLD_MASK[bldKeyOf(p)])) continue;
+    const s = new Uint8Array(m.w * m.h);
+    for (let i = 0; i < m.t.length; i++) if (SOLID_T.has(m.t[i])) s[i] = 1;
+    const set = (x, y) => { if (x >= 0 && y >= 0 && x < m.w && y < m.h) s[y * m.w + x] = 1; };
+    for (const p of m.props) {
+      if (!p.solid) continue;
+      const mk = p.k === 'bld' ? BLD_MASK[bldKeyOf(p)] : null;
+      if (mk) { for (const c of mk) { const [col, row] = c.split(',').map(Number); set(p.x + col, p.y - row); } }
+      else for (let y = p.y - p.fh + 1; y <= p.y; y++) for (let x = p.x; x < p.x + p.fw; x++) set(x, y);
+    }
+    // ağaç kesilmişse o kare açık kalsın
+    if (typeof W !== 'undefined' && W && W.felled && W.felled[m.id]) for (const k in W.felled[m.id]) { const [x, y] = k.split(',').map(Number); if (x >= 0 && y >= 0 && x < m.w && y < m.h) s[y * m.w + x] = 0; }
+    for (const k in m.warps) { const [x, y] = k.split(',').map(Number); s[y * m.w + x] = 0; if (y + 1 < m.h && !SOLID_T.has(m.t[(y + 1) * m.w + x])) s[(y + 1) * m.w + x] = 0; }
+    s._vb = 1; m.solid = s;
+  }
+}
+// çiftlikteki kümes / ahır: arsa dikdörtgeni yerine resmin şekli
+addEventListener('load', () => {
+  if (typeof plotSolid !== 'function') return;
+  const _ps = plotSolid;
+  plotSolid = function (x, y) {
+    if (!W) return false;
+    for (const [k, p] of Object.entries(PLOTS)) {
+      const mk = BLD_MASK[k]; if (!mk) continue;
+      if (!(W.built && W.built[k])) continue;
+      const rel = x - p.x, col = p.flip ? p.w - 1 - rel : rel, row = p.y - y;
+      if (row >= 0 && row < p.h && mk.has(col + ',' + row) && !isDoor(k, x, y)) return true;
+    }
+    // resmi olmayanlar (silo) ve yapım aşamasındaki inşaat için eski kural
+    for (const [k, p] of Object.entries(PLOTS)) if (!(BLD_MASK[k] && W.built && W.built[k]) && (W.built && W.built[k] || (W.build && W.build.b === k && W.build.placed !== false)) && inPlot(p, x, y) && !isDoor(k, x, y)) return true;
+    return false;
+  };
+  // ev büyüyünce çarpışmayı yenile
+  let lastLvl = -1; setInterval(() => { try { const stale = Object.values(MAPS).some(m => m.solid && !m.solid._vb && m.props && m.props.some(p => p.k === 'bld' && BLD_MASK[bldKeyOf(p)])); if (stale || (W && (W.houseLvl || 0) !== lastLvl)) { lastLvl = W ? W.houseLvl || 0 : 0; villageSolids(); } } catch (e) { } }, 1000);
+});
