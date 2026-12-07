@@ -308,7 +308,37 @@ function drawPlayer(g, p, x, y) {
     if (em.k === 'dance') { dir = [0, 2, 3, 1][Math.floor(now / 250) % 4]; hop = Math.abs(Math.sin(now / 125)) * -3; }
     if (em.k === 'laugh') hop = Math.abs(Math.sin(now / 90)) * -1.5;
     if (em.k === 'angry') X += Math.round(Math.sin(now / 30));
-    if (em.k === 'hug') { const o = em.with === me.id ? me : others[em.with] || (em.with === 'host' ? (role === 'host' ? me : others.host) : null); if (o) { const ox = (o === me ? o.x : o.rx) * T; X += Math.sign(ox - X) * 3; } }
+    if (em.k === 'hug') {
+      // gerçek sarılma: iki karakter ortada buluşur, yüz yüze döner, kollarını birbirine dolar, hafifçe sallanır
+      const o = em.with === me.id ? me : others[em.with] || (em.with === 'host' ? (role === 'host' ? me : others.host) : null);
+      if (o) {
+        const ox = (o === me ? o.x : (o.rx ?? o.x)) * T, oy = (o === me ? o.y : (o.ry ?? o.y)) * T + 3, both = o.emote && o.emote.k === 'hug';
+        const el = Date.now() - em.t, k = Math.min(1, el / 380) * Math.min(1, Math.max(0, (4000 - el) / 300)), e = k * k * (3 - 2 * k);
+        const dx = ox - X, sd = Math.sign(dx) || 1, gap = Math.max(0, Math.abs(dx) - 7);
+        X += sd * gap * (both ? .5 : 1) * e; Y += (oy - Y) * (both ? .5 : 1) * e;
+        dir = sd < 0 ? 1 : 2;
+        const sway = e > .9 ? Math.sin(now / 260) : 0, hy = -Math.round(Math.abs(Math.sin(now / 520)) * e);
+        X = Math.round(X + sway * .8);
+        g.drawImage(charSpr(look, dir, 0), X - 8, Y - 23 + hy, 16, 24);
+        if (e > .6) { // iki kol: biri omuzdan, biri bel hizasından karşıdakinin sırtına
+          const sleeve = look.dress ? (look.shirt || '#c77') : (look.shirt || '#3498db'), skin = look.skin || '#f3c391';
+          for (const [ay, len] of [[-15, 10], [-11, 9]]) {
+            const ax = sd > 0 ? X + 1 : X - 1 - len, yy = Y + ay + hy;
+            g.fillStyle = OUTC; g.fillRect(ax - 1, yy - 1, len + 2, 4);
+            g.fillStyle = sleeve; g.fillRect(ax, yy, len, 2);
+            g.fillStyle = skin; g.fillRect(sd > 0 ? ax + len - 2 : ax, yy, 2, 2);
+          }
+        }
+        nameTag(g, p.name, X, Y, '#fff');
+        if (e > .5 && (!both || String(p.id || p.name) < String(o.id || o.name))) { // kalpler bir kez, ikisinin ortasında yükselir
+          const mx = (X + ox - sd * gap * .5 * e) / 2;
+          for (let i = 0; i < 3; i++) { const ph = (now / 1500 + i / 3) % 1; g.globalAlpha = Math.sin(ph * Math.PI); emoteIcon(g, '❤️', mx + Math.sin(ph * 6 + i * 2) * 6, Y - 28 - ph * 16); }
+          g.globalAlpha = 1;
+        }
+        if (p.say && p.say.until > Date.now()) bubble(g, p.say.text, X, Y - 50);
+        return;
+      }
+    }
     g.drawImage(charSpr(look, dir, em.k === 'dance' ? (Math.floor(now / 250) % 2 ? 1 : 2) : 0), X - 8, Y - 23 + Math.round(hop), 16, 24);
     if (em.k === 'wave') { g.save(); g.translate(X + (dir === 1 ? -6 : 6), Y - 14); g.rotate(Math.sin(now / 120) * .5); g.fillStyle = OUTC; g.fillRect(-1.5, -7, 3, 7); g.fillStyle = (look.skin || '#f3c391'); g.fillRect(-1, -6, 2, 6); g.restore(); }
     nameTag(g, p.name, X, Y, '#fff');
