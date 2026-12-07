@@ -68,6 +68,7 @@ function villageSprite(key, img) {
   if (!cols.includes(o.door)) cols.push(o.door);
   BLD_DOORS[key] = cols;
   if (sign && typeof signSpr === 'function') { const s = signSpr(sign); g.imageSmoothingEnabled = false; g.drawImage(s, Math.round(doorPx - s.width / 2), Math.round(ch - th * .34 - s.height)); }
+  villageSpots(key, c, t, ix, ch - th, tw / t.w);
   return c;
 }
 async function villageApply() {
@@ -76,10 +77,56 @@ async function villageApply() {
   });
   await Promise.all(jobs);
   try { villageSolids(); } catch (e) { }
+  // ışık ve duman yerleri yeni resimlere göre yeniden hesaplansın
+  if (typeof prepMap === 'function' && typeof MAPS !== 'undefined') for (const m of Object.values(MAPS)) if (m.props && m.props.some(p => p.k === 'bld')) { try { prepMap(m); } catch (e) { } }
 }
 // oyun binaları sonradan yeniden üretirse (yazı tipi yüklenince vb.) yeni görünümü tekrar uygula
 if (typeof buildProps === 'function') { const _bp = buildProps; buildProps = function () { _bp.apply(this, arguments); if (typeof PSPR !== 'undefined') villageApply(); }; }
 addEventListener('load', () => { if (typeof PSPR !== 'undefined' && typeof BLD !== 'undefined') villageApply(); });
+
+// ---------------- pencereler ve bacalar ----------------
+// Resimlerdeki pencere camları [x, y, gen, yük] ve baca ağızlarının ortası [x, y]
+// (orijinal resim pikseli). Gece ışığı pencerelerden yayılır, duman gerçek bacadan çıkar.
+const ART_SPOTS = {
+  brick_house_1: { win: [[206, 311, 19, 16]] },
+  brick_house_2: { win: [[216, 351, 19, 16]], chim: [[96, 63]] },
+  brick_house_3: { win: [[136, 470, 18, 19], [286, 470, 18, 19], [207, 334, 26, 34]], chim: [[131, 86]] },
+  brick_house_4: { win: [[122, 290, 19, 13], [499, 290, 19, 13], [128, 407, 18, 19], [494, 409, 18, 20], [236, 530, 18, 19], [386, 530, 18, 19], [307, 394, 26, 34]], chim: [[524, 60], [230, 200]] },
+  brick_ware_1: {},
+  brick_ware_2: { chim: [[112, 99]] },
+  brick_ware_3: { chim: [[91, 156]] },
+  wood_house_1: { win: [[196, 298, 26, 30]] },
+  wood_house_2: { win: [[197, 322, 21, 25]], chim: [[86, 67]] },
+  wood_house_3: { win: [[136, 465, 23, 22], [280, 464, 22, 25], [201, 314, 38, 32]], chim: [[131, 86]] },
+  wood_house_4: { win: [[122, 290, 22, 13], [496, 292, 22, 13], [125, 407, 21, 17], [492, 406, 21, 24], [236, 525, 23, 22], [380, 524, 22, 25], [301, 374, 38, 32]], chim: [[524, 60], [230, 200]] },
+  wood_ware_1: {},
+  wood_ware_2: { chim: [[112, 99]] },
+  wood_ware_3: { chim: [[90, 165]] },
+  wood_ware_4: { win: [[304, 323, 32, 31]], chim: [[153, 193]] },
+};
+// ahır ve kümes tüttürmez
+const NO_SMOKE = new Set(['barn', 'coop']);
+// resim koordinatından bina çizimine: pencere ışıkları, gece yanan cam katmanı, baca noktaları
+function villageSpots(key, c, t, ix, top, sc) {
+  const S = ART_SPOTS[VILLAGE_ART[key][0]] || {}, P = (x, y) => [ix + (x - t.x0) * sc, top + (y - t.y0) * sc];
+  c.lights = []; c.chimneys = NO_SMOKE.has(key) ? [] : (S.chim || []).map(([x, y]) => P(x, y));
+  if (!S.win || !S.win.length) { c.night = null; return; }
+  const n = cnv(c.width, c.height), ng = n.getContext('2d'), src = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, out = ng.createImageData(c.width, c.height), o = out.data;
+  for (const [x, y, w, h] of S.win) {
+    const [ax, ay] = P(x, y), [bx, by] = P(x + w, y + h);
+    c.lights.push([(ax + bx) / 2, (ay + by) / 2 + 1, Math.max(20, Math.min(30, (bx - ax) * 3.2))]);
+    for (let yy = Math.floor(ay) - 1; yy <= Math.ceil(by); yy++) for (let xx = Math.floor(ax) - 1; xx <= Math.ceil(bx); xx++) {
+      if (xx < 0 || yy < 0 || xx >= c.width || yy >= c.height) continue;
+      const i = (yy * c.width + xx) * 4, r = src[i], gg = src[i + 1], b = src[i + 2], l = r * .3 + gg * .55 + b * .15;
+      if (src[i + 3] < 160 || l < 42 || r - gg > 33) continue; // kenar çizgisi ve ahşap çerçeve kalsın
+      const k = Math.min(1, Math.max(0, (l - 42) / 150)), edge = (yy - ay) / Math.max(1, by - ay);
+      o[i] = 255; o[i + 1] = Math.round(176 + 66 * k - 20 * edge); o[i + 2] = Math.round(70 + 110 * k - 30 * edge); o[i + 3] = 255;
+    }
+  }
+  ng.putImageData(out, 0, 0); c.night = n;
+}
+// gece pencereler ne kadar yanık: 18:10'da başlar, 20:40'ta tam
+const winGlow = m => (!m || m.indoor || typeof W === 'undefined' || !W) ? 0 : Math.max(0, Math.min(1, (W.time - 1090) / 150));
 
 // ---------------- çarpışma (hitbox) ve kapılar ----------------
 // Yeni resimler eski dikdörtgenden farklı: çarpışma resmin gerçek şekline göre
@@ -147,5 +194,5 @@ addEventListener('load', () => {
   if (typeof syncRanch === 'function') { const _sr = syncRanch; syncRanch = function () { _sr.apply(this, arguments); try { const fm = MAPS.farm; if (!fm || !W) return; for (const k of ['coop', 'barn']) { if (!(W.built && W.built[k])) continue; const [dx, dy] = doorOf(k), w = fm.warps[K(dx, dy)]; if (!w) continue; for (const [x, y] of extraDoor(k)) { const kk = K(x, y); if (!fm.warps[kk]) { fm.warps[kk] = { ...w }; (fm._rw || (fm._rw = [])).push(kk); } } } } catch (e) { } }; }
   if (typeof isDoor === 'function') { const _id = isDoor; isDoor = function (k, x, y) { if (_id(k, x, y)) return true; if (!(W && W.built && W.built[k])) return false; return extraDoor(k).some(([a, b]) => a === x && b === y); }; }
   // ev büyüyünce çarpışmayı yenile
-  let lastLvl = -1; setInterval(() => { try { const stale = Object.values(MAPS).some(m => m.solid && !m.solid._vb && m.props && m.props.some(p => p.k === 'bld' && BLD_MASK[bldKeyOf(p)])); if (stale || (W && (W.houseLvl || 0) !== lastLvl)) { lastLvl = W ? W.houseLvl || 0 : 0; villageSolids(); } } catch (e) { } }, 1000);
+  let lastLvl = -1; setInterval(() => { try { const stale = Object.values(MAPS).some(m => m.solid && !m.solid._vb && m.props && m.props.some(p => p.k === 'bld' && BLD_MASK[bldKeyOf(p)])); const lvl = W ? W.houseLvl || 0 : 0, grown = lvl !== lastLvl; if (stale || grown) { lastLvl = lvl; villageSolids(); if (grown && MAPS.farm && typeof prepMap === 'function') prepMap(MAPS.farm); } } catch (e) { } }, 1000);
 });

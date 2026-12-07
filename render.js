@@ -109,8 +109,10 @@ function prepMap(m) {
     if (d.light) m.lights.push([p.x * T + d.light[0], (p.y + 1) * T + d.light[1], d.light[2]]);
     if (p.k === 'bld') {
       const s = propSprite(p), [dx, dy] = propPos(p, s);
-      for (const [lx, ly] of s.lights || []) m.lights.push([dx + lx, dy + ly, 26]);
-      if (BLD[p.b].chimney) m.smoke.push([dx + s.width - 22, dy + 2]);
+      for (const [lx, ly, lr] of s.lights || []) m.lights.push([dx + lx, dy + ly, lr || 26]);
+      // resimli binada duman gerçek bacadan çıkar; bacası olmayan tüttürmez
+      if (s.chimneys) for (const [cx2, cy2] of s.chimneys) m.smoke.push([dx + cx2 - 5, dy + cy2]);
+      else if (BLD[p.b].chimney) m.smoke.push([dx + s.width - 22, dy + 2]);
     }
   }
 }
@@ -611,7 +613,8 @@ function render(dt) {
   }
   // halılar
   if (W.rugs && W.rugs[m.id]) for (const [k, r] of Object.entries(W.rugs[m.id])) { const [x, y] = KXY(k); g.drawImage(FSPR[r.k], x * T, y * T); }
-  // sabit eşyalar
+  // sabit eşyalar (gece binaların pencereleri yanar)
+  const wg = typeof winGlow === 'function' ? winGlow(m) : 0;
   for (const p of m.props) {
     if (p.plot && m.id === 'farm' && Object.values(PLOTS).some(q => q.sx === p.x && q.sy === p.y && (W.built && W.built[Object.keys(PLOTS).find(k => PLOTS[k] === q)] || (W.build && PLOTS[W.build.b] === q)))) continue;
     if (p.x + p.fw + 3 < x0 || p.x - 3 > x1 || p.y - p.fh - 4 > y1 || p.y + 4 < y0) continue;
@@ -619,7 +622,7 @@ function render(dt) {
     const s = propSprite(p); if (!s) continue;
     const [dx, dy] = propPos(p, s);
     const shd = m.indoor && p.solid && !m.cave;
-    ents.push({ y: p.y + .95, f: () => { if (shd) { g.fillStyle = '#00000026'; g.fillRect(dx + 2, (p.y + 1) * T - 3, s.width - 4, 4); } if (p.k === 'nboard') drawNBoard(g, s, dx, dy, now); else g.drawImage(s, dx, dy); } });
+    ents.push({ y: p.y + .95, f: () => { if (shd) { g.fillStyle = '#00000026'; g.fillRect(dx + 2, (p.y + 1) * T - 3, s.width - 4, 4); } if (p.k === 'nboard') drawNBoard(g, s, dx, dy, now); else { g.drawImage(s, dx, dy); if (s.night && wg > 0) { g.globalAlpha = wg; g.drawImage(s.night, dx, dy); g.globalAlpha = 1; } } } });
   }
   // dinamik nesneler
   const objs = (W.objs && W.objs[m.id]) || {};
@@ -738,9 +741,16 @@ function render(dt) {
     g.drawImage(signSpr(`Tadilat: ${W.build.left} gün`), 32 * T + 4, 9 * T - 10);
   }
   // duman, fıskiye
-  for (const [sx, sy] of m.smoke) for (let i = 0; i < 4; i++) {
-    const t2 = (now / 1000 + i * .9) % 3.6, a = .45 * (1 - t2 / 3.6);
-    g.fillStyle = `rgba(230,230,230,${a})`; g.beginPath(); g.arc(sx + 5 + Math.sin(t2 * 2 + i) * 3 + t2 * 3, sy - t2 * 9, 2 + t2 * 1.3, 0, 7); g.fill();
+  // baca dumanı: bacanın ağzından çıkar, büyüyerek yükselir, rüzgârla sağa kıvrılır; gölge + gövde + parlaklık tek bulut gibi çizilir
+  for (let k = 0; k < m.smoke.length; k++) {
+    const [sx, sy] = m.smoke[k], ph = k * 1.37, pf = [];
+    for (let i = 0; i < 6; i++) {
+      const t2 = (now / 1000 + ph + i * .7) % 4.2, f = t2 / 4.2;
+      pf.push([sx + 5 + Math.sin(t2 * 1.6 + i + ph) * 1.4 + f * f * 14, sy - t2 * 8, 2 + f * 5, (f < .1 ? f / .1 : 1 - (f - .1) / .9) * .6]);
+    }
+    for (const [x, y, r, a] of pf) { g.fillStyle = `rgba(96,94,104,${a * .45})`; g.beginPath(); g.arc(x + .8, y + 1, r, 0, 7); g.fill(); }
+    for (const [x, y, r, a] of pf) { g.fillStyle = `rgba(222,220,226,${a})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    for (const [x, y, r, a] of pf) { g.fillStyle = `rgba(255,255,255,${a * .6})`; g.beginPath(); g.arc(x - r * .3, y - r * .35, r * .45, 0, 7); g.fill(); }
   }
   if (m.id === 'town') { const fx0 = 29 * T + 24, fy0 = 18 * T - 20; g.fillStyle = '#d8f0ff'; for (let i = 0; i < 8; i++) { const t2 = (now / 600 + i / 8) % 1, ang = i / 8 * 6.28; g.fillRect(fx0 + Math.cos(ang) * t2 * 10, fy0 + 4 - Math.sin(t2 * 3.14) * 8 + t2 * 10, 1, 2); } }
   // uyuyan oyuncular
