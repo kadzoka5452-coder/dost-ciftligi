@@ -124,7 +124,8 @@ function makePine(seed) {
   const layers = [[14, 2, 6, 12], [14, 9, 9, 13], [14, 17, 11, 14], [14, 25, 13, 13]];
   for (const [x, y, hw, hh] of layers) { sP(g, [x, y, x + hw, y + hh, x - hw, y + hh], '#245a2e'); sP(g, [x, y + 2, x + hw - 3, y + hh - 1, x - hw + 1, y + hh - 1], '#2f7338'); sP(g, [x - 1, y + 3, x - hw + 3, y + hh - 3, x - 3, y + hh - 3], '#3f8f47'); }
   crisp(c);
-  for (let i = 0; i < 25; i++) { const x = 4 + Math.floor(R() * 20), y = 5 + Math.floor(R() * 30); const d = g.getImageData(x, y, 1, 1).data; if (d[3]) sR(g, x, y, 1, 1, R() < .5 ? '#1e4d26' : '#4f9c55'); }
+  const PD = g.getImageData(0, 0, 28, 46).data; // tek okuma (eskiden her nokta için ayrı GPU okuması vardı)
+  for (let i = 0; i < 25; i++) { const x = 4 + Math.floor(R() * 20), y = 5 + Math.floor(R() * 30); if (PD[(y * 28 + x) * 4 + 3]) sR(g, x, y, 1, 1, R() < .5 ? '#1e4d26' : '#4f9c55'); }
   return outline(c, '#122a16');
 }
 

@@ -22,7 +22,12 @@ function resize() {
   Z = Math.max(1, Math.round(Math.min(cv.width, cv.height) / (T * 11)) + (SETTINGS.zoom || 0));
 }
 addEventListener('resize', resize);
-const lightCv = cnv(4, 4), LQ = 4; // ışık haritası 1/4 çözünürlükte
+const lightCv = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), LQ = 4; // ışık haritası 1/4 çözünürlükte
+// ışık damgaları: radyal gradyan bir kez çizilir, her karede yalnızca ölçeklenip basılır
+const LSTAMP = (() => {
+  const mk = (c0, c1) => { const c = cnv(64, 64), g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, c0); gr.addColorStop(1, c1); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return c; };
+  return { cut: mk('rgba(0,0,0,.9)', 'rgba(0,0,0,0)'), warm: mk('rgba(255,190,90,1)', 'rgba(255,190,90,0)') };
+})();
 const KXY_C = new Map(); function KXY(k) { let v = KXY_C.get(k); if (!v) { v = k.split(',').map(Number); if (KXY_C.size > 60000) KXY_C.clear(); KXY_C.set(k, v); } return v; }
 // ---------- Mevsimler ----------
 let SEASPR = null, seasonDone = -1;
@@ -409,10 +414,11 @@ function drawWeather(g, dt, w, now) {
     }
   }
 }
+const NT_W = {}; if (document.fonts) document.fonts.ready.then(() => { for (const k in NT_W) delete NT_W[k]; });
 function nameTag(g, name, X, Y, col) {
   if (!SETTINGS.names) return;
   g.font = '6px ' + PFONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-  const w = g.measureText(name).width + 4;
+  const w = NT_W[name] || (NT_W[name] = g.measureText(name).width + 4);
   g.fillStyle = '#0006'; g.fillRect(X - w / 2, Y - 33, w, 7);
   g.fillStyle = col; g.fillText(name, X, Y - 29.5);
 }
@@ -731,18 +737,16 @@ function render(dt) {
     for (const [wx, wy, r] of lights) {
       const sx = (wx - cx) * Z, sy = (wy - cy) * Z, rr = r * Z * (1 + Math.sin(now / 300 + wx) * .03);
       if (sx < -rr || sy < -rr || sx > cv.width + rr || sy > cv.height + rr) continue;
-      const gr = lg.createRadialGradient(sx, sy, 0, sx, sy, rr); gr.addColorStop(0, 'rgba(0,0,0,.9)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-      lg.fillStyle = gr; lg.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
+      lg.drawImage(LSTAMP.cut, sx - rr, sy - rr, rr * 2, rr * 2);
     }
     g.imageSmoothingEnabled = true; g.drawImage(lightCv, 0, 0, lw * LQ, lh * LQ); g.imageSmoothingEnabled = false;
-    g.globalCompositeOperation = 'lighter';
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = dark * .5;
     for (const [wx, wy, r] of m.lights) {
       const sx = (wx - cx) * Z, sy = (wy - cy) * Z, rr = r * .5 * Z;
       if (sx < -rr || sy < -rr || sx > cv.width + rr || sy > cv.height + rr) continue;
-      const gr = g.createRadialGradient(sx, sy, 0, sx, sy, rr); gr.addColorStop(0, `rgba(255,190,90,${dark * .5})`); gr.addColorStop(1, 'rgba(255,190,90,0)');
-      g.fillStyle = gr; g.fillRect(sx - rr, sy - rr, rr * 2, rr * 2);
+      g.drawImage(LSTAMP.warm, sx - rr, sy - rr, rr * 2, rr * 2);
     }
-    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   }
   // hava durumu
   if (!m.indoor && W.weather && W.weather !== 'sun' && SETTINGS.weather) drawWeather(g, dt, W.weather, now);

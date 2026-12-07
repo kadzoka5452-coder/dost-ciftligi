@@ -23,7 +23,7 @@ function villageLoad(name) {
 }
 // saydam kenarları kırp
 function villageTrim(img) {
-  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
   const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0, sx0 = c.width, sx1 = 0;
   for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const a = d[(y * c.width + x) * 4 + 3]; if (a > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (a > 200) { if (x < sx0) sx0 = x; if (x > sx1) sx1 = x; } }
   // sx0..sx1: gölge hariç binanın kendisi (kapı oranları buna göre ölçüldü)
@@ -46,7 +46,7 @@ function villageRoofTint(c, rgb) {
 function villageScale(src, sx, sy, sw, sh, tw, th) {
   let cur = document.createElement('canvas'); cur.width = sw; cur.height = sh; cur.getContext('2d').drawImage(src, sx, sy, sw, sh, 0, 0, sw, sh);
   while (cur.width / 2 > tw * 1.4) { const n = document.createElement('canvas'); n.width = Math.round(cur.width / 2); n.height = Math.round(cur.height / 2); const g = n.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, n.width, n.height); cur = n; }
-  const out = document.createElement('canvas'); out.width = tw; out.height = th; const g = out.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, tw, th); return out;
+  const out = document.createElement('canvas'); out.width = tw; out.height = th; const g = out.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(cur, 0, 0, tw, th); return out;
 }
 function villageSprite(key, img) {
   const o = BLD[key], [, dr, tint, sign] = VILLAGE_ART[key]; if (!o) return null; const fd = (dr[0] + dr[1]) / 2;

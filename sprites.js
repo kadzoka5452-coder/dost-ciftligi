@@ -5,7 +5,9 @@
    eklenir. Hiçbir harici resim dosyası kullanılmaz.
    ========================================================= */
 const OUTC = '#2a1b12';
-function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// küçük sprite tuvalleri CPU'da açılır: piksel okuma (gölge, kenar, renk) GPU'dan ~25 kat hızlı, çizimi de yavaşlatmaz.
+// büyük tuvaller (harita zemini vb.) GPU'da kalır.
+function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; if (w * h <= 65536) c.getContext('2d', { willReadFrequently: true }); return c; }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; }
 function shade(h, amt) { const [r, g, b] = hexRGB(h); const f = v => Math.max(0, Math.min(255, v + amt)); return '#' + [f(r), f(g), f(b)].map(v => v.toString(16).padStart(2, '0')).join(''); }
 function crisp(c) {
@@ -170,9 +172,11 @@ function buildWorld() {
 const PCACHE = {};
 const PLOOK = {};
 function playerLook(color) { return PLOOK[color] || (PLOOK[color] = { shirt: color, hair: '#5a3418', hat: 'straw' }); }
-function playerSpr(color, dir, frame) { return charSpr(playerLook(color), dir, frame); }
+// görünüm anahtarı: JSON'a çevirmek pahalı, aynı nesne için 0,4 sn'de bir yenilenir (karakter düzenleyici yerinde değiştirse de yakalanır)
+const LOOK_KEY = new WeakMap();
+function lookKey(look) { const now = performance.now(), c = LOOK_KEY.get(look); if (c && now - c[1] < 400) return c[0]; const k = JSON.stringify(look); LOOK_KEY.set(look, [k, now]); return k; }
 function charSpr(look, dir, frame) {
-  const key = JSON.stringify(look) + dir + frame; if (PCACHE[key]) return PCACHE[key];
+  const key = (look && typeof look === 'object' ? lookKey(look) : JSON.stringify(look)) + dir + frame; if (PCACHE[key]) return PCACHE[key];
   if (dir === 2) return PCACHE[key] = mirror(charSpr(look, 1, frame));
   // 32×48 yüksek çözünürlüklü karakter (oyunda 16×24 alana çizilir)
   const c = cnv(32, 48), g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };

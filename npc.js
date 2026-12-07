@@ -450,10 +450,3 @@ function dialogAdvance() {
   else { dlg = null; $('dlg').classList.add('hidden'); }
   return true;
 }
-function friendsHTML() {
-  const fr = (W.friend && W.friend[me.name]) || {};
-  return FAMILIES.map(f => `<div class="famHead">🏠 ${f.n}</div>` + f.ids.map(id => {
-    const d = NPCS[id], h = hearts(fr[id]), w = W.wish && W.wish[id];
-    return `<div class="frRow"><b>${d.n}</b><span class="hearts">${'♥'.repeat(h)}<i>${'♡'.repeat(10 - h)}</i></span><small>${d.role}${w && !w.done ? ` · ❗ İstek: ${w.n} ${IT[w.item].n}` : ''}</small></div>`;
-  }).join('')).join('');
-}
