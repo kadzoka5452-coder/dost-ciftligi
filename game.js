@@ -787,7 +787,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
-const cv = $('c'), ctx = cv.getContext('2d');
+const cv = $('c'), ctx = cv.getContext('2d', { alpha: false }); // opak tuval: telefonlarda daha hızlı birleştirme
 cv.addEventListener('pointerdown', e => { if (!running || joy.id !== null) return; joyDown(e); cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => {
   if (e.pointerId !== joy.id || !joyMove(e)) return;
@@ -1047,6 +1047,8 @@ function frameErr(e) {
   if (frameErrN === 1 || frameErrN % 600 === 0) { try { saveWorld(); toast('⚠️ Küçük bir hata oldu, oyun kaydedildi ve devam ediyor.'); } catch (e2) { } }
 }
 function frame(t) {
+  // telefonda 90/120 Hz ekranlarda saniyede ~60 kareye sabitle (çift iş yapılmasın)
+  if (typeof IS_TOUCH !== 'undefined' && IS_TOUCH) { const lt = frame.lt || 0; if (t - lt < 15.7) { requestAnimationFrame(frame); return; } frame.lt = Math.max(lt + 16.67, t - 16.67); }
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   // tek karelik bir hata oyunu dondurmasın: döngü her durumda sürer
   try { if (running && W) { update(dt); render(dt); } } catch (e) { frameErr(e); }

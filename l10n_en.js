@@ -251,6 +251,11 @@ Object.assign(L10N_UI, {
   'Yeni kontroller: görünür joystick, koşma ve tuş ipuçları': 'New controls: visible joystick, running and key hints', 'İsteğe bağlı kontroller eğitimi': 'Optional controls tutorial', 'Yeni dükkân ve han menüsü': 'New shop and inn menus', 'Yeme ve içme animasyonu': 'Eating and drinking animation', 'English language option': 'English language option',
 });
 
+Object.assign(L10N_UI, {
+  'Nerede oynuyorsun?': 'Where are you playing?', 'Kontroller seçtiğin cihaza göre ayarlanır.': 'Controls adapt to the device you choose.', 'Bilgisayar': 'Computer', 'Klavye ve fare': 'Keyboard and mouse', 'Telefon / Tablet': 'Phone / Tablet', 'Dokunmatik ekran': 'Touch screen',
+  'Joystick': 'Joystick', 'Dokun': 'Tap', 'Bir daha sorma': "Don't ask again", 'Telefon': 'Phone', 'Platform': 'Platform', 'Kontrolleri bilgisayara ya da dokunmatik ekrana göre ayarla': 'Set the controls for a computer or a touch screen',
+});
+
 (() => {
   const T = x => { const r = tlc(String(x).trim()); return r == null ? x : r; };
   const MON = { 'Balçık': 'Slimes', 'Yarasa': 'Bats', 'Taş Yengeci': 'Rock Crabs', 'İskelet': 'Skeletons', 'Ateş Ruhu': 'Fire Spirits', 'Dev Taş Yengeci': 'Giant Rock Crabs', 'Slime': 'Slimes', 'Bat': 'Bats', 'Rock Crab': 'Rock Crabs', 'Skeleton': 'Skeletons', 'Fire Spirit': 'Fire Spirits', 'Giant Rock Crab': 'Giant Rock Crabs' };

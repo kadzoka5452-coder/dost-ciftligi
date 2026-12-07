@@ -45,7 +45,7 @@ function openSettings() {
   for (const [v, t] of [['s', 'Küçük'], ['n', 'Normal'], ['l', 'Büyük']]) { const b = document.createElement('button'); b.textContent = t; b.className = SETTINGS.ui === v ? 'on' : ''; b.onclick = () => { SETTINGS.ui = v; saveSettings(); applySettings(); openSettings(); }; ui.appendChild(b); }
   row('Arayüz boyutu', ui, 'Tuşlar ve çubuklar');
   const gq = document.createElement('div'); gq.className = 'seg';
-  for (const [v, tx] of [[1, 'Hızlı'], [2, 'Dengeli'], [3, 'Yüksek']]) { const b = document.createElement('button'); b.textContent = tx; b.className = (SETTINGS.gq || 2) === v ? 'on' : ''; b.onclick = () => { SETTINGS.gq = v; saveSettings(); resize(); openSettings(); }; gq.appendChild(b); }
+  for (const [v, tx] of [[1, 'Hızlı'], [2, 'Dengeli'], [3, 'Yüksek']]) { const b = document.createElement('button'); b.textContent = tx; b.className = (SETTINGS.gq || 2) === v ? 'on' : ''; b.onclick = () => { SETTINGS.gq = v; SETTINGS.gqUser = 1; saveSettings(); resize(); openSettings(); }; gq.appendChild(b); }
   row('⚡ Grafik kalitesi', gq, 'Oyun takılıyorsa Hızlı seç (FPS artar)');
   row('🗺️ Mini harita', tog('minimap'));
   row('🏷️ İsimleri göster', tog('names'), 'Karakterlerin üstündeki isimler');

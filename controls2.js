@@ -7,10 +7,15 @@
             itince koşma · eylem tuşunda eylem adı · basılı tutunca alet
             kullanmaya devam eder · titreşimli geri bildirim
    ========================================================= */
-const IS_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
-const IS_PC = !IS_TOUCH && matchMedia('(hover: hover) and (pointer: fine)').matches;
-document.body.classList.add(IS_PC ? 'pc' : 'touch');
-const JOY_DOM = IS_TOUCH;
+// Platform: oyun açılınca oyuncuya sorulur (platform.js); sorulmadan önce cihazdan tahmin edilir
+const DEV_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+let IS_PC = false, IS_TOUCH = true, JOY_DOM = true;
+function setPlatform(p) {
+  IS_PC = p === 'pc'; IS_TOUCH = !IS_PC; JOY_DOM = IS_TOUCH;
+  document.body.classList.toggle('pc', IS_PC); document.body.classList.toggle('touch', IS_TOUCH);
+  try { if (typeof joy !== 'undefined') { joy.id = null; joy.drag = false; joy.dx = joy.dy = 0; } } catch (e) { }
+}
+setPlatform((typeof SETTINGS !== 'undefined' && SETTINGS.plat) || (!DEV_TOUCH && matchMedia('(hover: hover) and (pointer: fine)').matches ? 'pc' : 'mob'));
 
 // ---------------- koşma ----------------
 let RUN_T = 0;
@@ -74,12 +79,13 @@ function ctlFrame2() {
       jb.classList.remove('hidden');
       const on = joy.id !== null && joy.drag;
       jb.classList.toggle('on', on); jb.classList.toggle('run', on && runMul() > 1);
-      if (on) { jb.style.left = joy.ox + 'px'; jb.style.top = joy.oy + 'px'; $('joyKnob').style.transform = `translate(${joy.dx * 42}px, ${joy.dy * 42}px)`; }
-      else { jb.style.left = ''; jb.style.top = ''; $('joyKnob').style.transform = ''; }
+      const st = on ? `${joy.ox}|${joy.oy}|${joy.dx.toFixed(2)}|${joy.dy.toFixed(2)}` : '';
+      if (st !== jb._st) { jb._st = st; if (on) { jb.style.left = joy.ox + 'px'; jb.style.top = joy.oy + 'px'; $('joyKnob').style.transform = `translate(${joy.dx * 42}px, ${joy.dy * 42}px)`; } else { jb.style.left = ''; jb.style.top = ''; $('joyKnob').style.transform = ''; } }
     }
   }
   // eylem adı
-  let a = null; try { a = free ? ctxAction().e : null; } catch (e) { }
+  const nowT = performance.now(); if (!free) ctlFrame2.a = null; else if (!ctlFrame2.t || nowT - ctlFrame2.t > 120) { ctlFrame2.t = nowT; try { ctlFrame2.a = ctxAction().e; } catch (e) { ctlFrame2.a = null; } }
+  const a = ctlFrame2.a;
   const lbl = a && ACT_LABEL[a] ? (typeof tl === 'function' ? tl(ACT_LABEL[a]) : ACT_LABEL[a]) : '';
   if (al) { if (!IS_TOUCH || !lbl) al.classList.add('hidden'); else { al.classList.remove('hidden'); if (lbl !== lastLbl) al.textContent = lbl; } }
   lastLbl = lbl;

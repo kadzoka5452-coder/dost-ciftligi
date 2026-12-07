@@ -31,7 +31,7 @@ function drawNeighbors(g, m, cx, cy, vw, vh) {
     const N = MAPS[n.id]; if (!N || !N.base) continue;
     const X0 = n.ox * T, Y0 = n.oy * T;
     if (X0 > cx + vw || Y0 > cy + vh || X0 + N.w * T < cx || Y0 + N.h * T < cy) continue;
-    g.save(); g.translate(X0, Y0); g.drawImage(N.base, 0, 0);
+    g.save(); g.translate(X0, Y0); blitVisible(g, N.base, 0, 0, cx - X0, cy - Y0, vw, vh);
     const lx0 = (cx - X0) / T - 3, ly0 = (cy - Y0) / T - 3, lx1 = lx0 + vw / T + 6, ly1 = ly0 + vh / T + 6;
     const items = [];
     for (const p of N.props) { if (p.x < lx0 || p.x > lx1 || p.y < ly0 || p.y > ly1 + 2) continue; const s = propSprite(p); if (!s) continue; const [dx, dy] = propPos(p, s); items.push([p.y, () => g.drawImage(s, dx, dy)]); }

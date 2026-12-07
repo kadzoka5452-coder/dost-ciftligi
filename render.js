@@ -8,6 +8,12 @@ const PFONT = '"Pixelify Sans", monospace';
 const fade = { a: 0, dir: 0, cb: null };
 function startFade(cb) { if (fade.dir) return; fade.dir = 1; fade.cb = cb; }
 
+// büyük harita resmini yalnızca ekranda görünen kısmıyla çiz (telefonlarda çok daha hızlı)
+function blitVisible(g, img, ox, oy, cx, cy, vw, vh) {
+  const sx = Math.max(0, Math.floor(cx - ox) - 1), sy = Math.max(0, Math.floor(cy - oy) - 1);
+  const sw = Math.min(img.width - sx, Math.ceil(vw) + 3), sh = Math.min(img.height - sy, Math.ceil(vh) + 3);
+  if (sw > 0 && sh > 0) g.drawImage(img, sx, sy, sw, sh, ox + sx, oy + sy, sw, sh);
+}
 function resize() {
   // grafik kalitesi: q=3 yüksek, 2 dengeli (varsayılan), 1 hızlı. Piksel sanatı CSS ile keskin büyütülür.
   const dpr = Math.min(SETTINGS.gq || 2, devicePixelRatio || 1);
@@ -521,7 +527,7 @@ function render(dt) {
   let shx = 0, shy = 0; if (camShake > .05) { shx = (Math.random() - .5) * camShake; shy = (Math.random() - .5) * camShake; camShake *= Math.exp(-dt * 14); } else camShake = 0;
   const cx = Math.round((camX + shx) * Z) / Z, cy = Math.round((camY + shy) * Z) / Z;
   g.setTransform(Z, 0, 0, Z, -cx * Z, -cy * Z); g.imageSmoothingEnabled = false;
-  drawNeighbors(g, m, cx, cy, vw, vh); g.drawImage(m.base, 0, 0);
+  drawNeighbors(g, m, cx, cy, vw, vh); blitVisible(g, m.base, 0, 0, cx, cy, vw, vh);
   const x0 = Math.floor(cx / T) - 3, y0 = Math.floor(cy / T) - 2, x1 = x0 + vw / T + 6, y1 = y0 + vh / T + 6;
   const vis = (x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
   // su
@@ -747,7 +753,7 @@ function render(dt) {
     else if (fade.dir === -1 && fade.a <= 0) { fade.a = 0; fade.dir = 0; }
   }
   if (fade.a > 0) { g.fillStyle = `rgba(0,0,0,${fade.a})`; g.fillRect(0, 0, cv.width, cv.height); }
-  if (joy.id !== null && joy.drag && !(typeof JOY_DOM !== 'undefined' && JOY_DOM)) {
+  if (joy.id !== null && joy.drag && typeof JOY_DOM === 'undefined') {
     const dpr = cv.width / innerWidth;
     g.fillStyle = '#ffffff30'; g.beginPath(); g.arc(joy.ox * dpr, joy.oy * dpr, 55 * dpr, 0, 7); g.fill();
     g.fillStyle = '#ffffff90'; g.beginPath(); g.arc((joy.ox + joy.dx * 55) * dpr, (joy.oy + joy.dy * 55) * dpr, 24 * dpr, 0, 7); g.fill();

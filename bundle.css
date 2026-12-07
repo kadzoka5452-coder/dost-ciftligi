@@ -1404,6 +1404,35 @@ body.photo #joyBase, body.photo #keyHint, body.photo #actLbl { display: none !im
 @keyframes tutGlow { 0%, 100% { box-shadow: 0 0 0 2px #ffe08a, 0 0 10px 2px rgba(255, 224, 138, .6); } 50% { box-shadow: 0 0 0 4px #ffe08a, 0 0 22px 6px rgba(255, 224, 138, .8); } }
 body.land #tutCard { top: calc(env(safe-area-inset-top) + 8px); }
 
+/* ---------- Platform seçimi ---------- */
+#platPick { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; padding: 14px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(44, 27, 16, .78), rgba(10, 6, 3, .92)); animation: ppIn .25s ease-out; }
+#platPick.out { opacity: 0; transition: opacity .2s; }
+@keyframes ppIn { from { opacity: 0; } to { opacity: 1; } }
+.ppBox { width: min(620px, 100%); text-align: center; color: #f6e7c8; }
+.ppHead b { display: block; font-size: clamp(20px, 4.2vw, 28px); color: #ffe08a; text-shadow: 0 3px 0 #2a1406, 0 6px 14px rgba(0, 0, 0, .5); }
+.ppHead span { display: block; margin-top: 4px; font-size: 13px; color: #e0ccaa; }
+.ppCards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0 12px; }
+.ppCard { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 10px 12px; border-radius: 18px; cursor: pointer; color: #f6e7c8;
+  background: linear-gradient(180deg, #4a2e1c, #2c1b10); border: 3px solid #1a0e06; box-shadow: inset 0 0 0 1px rgba(216, 178, 90, .45), 0 8px 22px rgba(0, 0, 0, .5); transition: transform .12s, box-shadow .12s; }
+.ppCard b { font-size: 16px; color: #fff3cc; } .ppCard small { font-size: 12px; color: #c9b08a; }
+.ppCard.on { transform: translateY(-3px); box-shadow: inset 0 0 0 2px #ffe08a, 0 0 0 3px rgba(255, 224, 138, .35), 0 12px 26px rgba(0, 0, 0, .55); }
+.ppCard:active { transform: translateY(0) scale(.98); }
+.ppKeys { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.ppKeys kbd { min-width: 20px; padding: 0 5px; border-radius: 5px; background: linear-gradient(180deg, #fff6dc, #e8d29c); color: #3b1d08; border: 1px solid #1a0e06; box-shadow: 0 2px 0 #8a6a3a; font: 900 11px/18px inherit; }
+.ppKeys span { font-size: 11px; color: #e0ccaa; background: rgba(0, 0, 0, .3); border-radius: 8px; padding: 2px 7px; }
+.ppArt { position: relative; width: 120px; height: 82px; }
+.ppArt i { position: absolute; display: block; border: 3px solid #1a0e06; }
+.ppArt.pc .scr { left: 14px; top: 2px; width: 86px; height: 52px; border-radius: 6px; background: linear-gradient(180deg, #8ac868, #4a8a32); box-shadow: inset 0 0 0 3px #3b2a1a; }
+.ppArt.pc .kb { left: 4px; top: 62px; width: 82px; height: 14px; border-radius: 4px; background: repeating-linear-gradient(90deg, #e8d29c 0 7px, #b89a62 7px 9px); }
+.ppArt.pc .ms { left: 94px; top: 58px; width: 16px; height: 22px; border-radius: 9px; background: #e8d29c; }
+.ppArt.mob .ph { left: 10px; top: 14px; width: 100px; height: 56px; border-radius: 12px; background: linear-gradient(180deg, #8ac868, #4a8a32); box-shadow: inset 0 0 0 4px #3b2a1a; }
+.ppArt.mob .jy { left: 20px; top: 38px; width: 20px; height: 20px; border-radius: 50%; background: #e8c47a; border-width: 2px; }
+.ppArt.mob .bt { left: 82px; top: 38px; width: 18px; height: 18px; border-radius: 50%; background: #f0a030; border-width: 2px; }
+.ppRem { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c9b08a; cursor: pointer; }
+.ppRem input { width: 16px; height: 16px; accent-color: #d8b25a; }
+@media (max-height: 420px) { .ppArt { transform: scale(.75); height: 62px; margin: -8px 0; } .ppCards { margin: 10px 0 8px; } }
+
 
 /* ===== shop4.css ===== */
 /* ---------- Mağaza v4 ---------- */
