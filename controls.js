@@ -42,13 +42,13 @@ function tapAt(clientX, clientY) {
   // aynı yere hızlıca iki kez dokunursan koşarak gider
   const nowT = performance.now(), run = !!(tapAt.lt && nowT - tapAt.lt < 400 && Math.abs(t.x - tapAt.tx) <= 1 && Math.abs(t.y - tapAt.ty) <= 1);
   tapAt.lt = run ? 0 : nowT; tapAt.tx = t.x; tapAt.ty = t.y;
-  me.walk = { path, tx: t.x, ty: t.y, act: interesting(m, t.x, t.y), lx: me.x, ly: me.y, ts: nowT, sf: 0, run };
+  me.walk = { path, tx: t.x, ty: t.y, act: interesting(m, t.x, t.y), lx: me.x, ly: me.y, ts: nowT, sf: 0, run, map: me.map };
   ctl.mark = { x: t.x, y: t.y, t: performance.now() };
 }
 // update() içinden: joystick / tuş yoksa yolu takip et
 function walkStep() {
   const w = me.walk; if (!w) return [0, 0];
-  if (dlg || anyModalOpen() || me.faint || me.sleep || fish || (me.emote && me.emote.k === 'passout')) { me.walk = null; return [0, 0]; }
+  if (fade.dir || w.map !== me.map || dlg || anyModalOpen() || me.faint || me.sleep || fish || (me.emote && me.emote.k === 'passout')) { me.walk = null; return [0, 0]; } // kapıdan geçince eski rota silinir, yoksa karakter geri dönüp kapıya basıyordu
   const now = performance.now();
   if (Math.hypot(me.x - w.lx, me.y - w.ly) > .03) { w.lx = me.x; w.ly = me.y; w.ts = now; w.sf = 0; } else if (++w.sf > 15 && now - w.ts > 900) { me.walk = null; return [0, 0]; }
   while (w.path.length) { const [nx, ny] = w.path[0]; if (Math.hypot(nx - me.x, ny + .05 - me.y) < .14) w.path.shift(); else break; }

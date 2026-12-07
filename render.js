@@ -7,7 +7,7 @@ const SNAP = v => Math.round(v * Z) / Z; // dünya koordinatını ekran pikselin
 const particles = [], shakes = {};
 const PFONT = '"Pixelify Sans", monospace';
 const fade = { a: 0, dir: 0, cb: null };
-function startFade(cb) { if (fade.dir) return; fade.dir = 1; fade.cb = cb; }
+function startFade(cb) { if (fade.dir) return; fade.dir = 1; fade.cb = cb; if (typeof me !== 'undefined') me.walk = null; }
 
 // büyük harita resmini yalnızca ekranda görünen kısmıyla çiz (telefonlarda çok daha hızlı)
 function blitVisible(g, img, ox, oy, cx, cy, vw, vh) {
