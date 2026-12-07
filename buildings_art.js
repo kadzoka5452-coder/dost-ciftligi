@@ -14,6 +14,8 @@ const VILLAGE_ART = {
   house_blue: ['brick_house_2', .36, [62, 104, 190]], house_purple: ['brick_house_1', .37, [124, 72, 176]], house_green: ['wood_house_1', .36, [64, 140, 84]],
 };
 const VILLAGE_IMG = {};
+// kapısı iki kare genişliğinde olan binalar: giriş iki kare, resim kapısı iki karenin ortasına
+const WIDE_DOOR = new Set(['shop', 'workshop', 'cabin', 'fcabin']);
 function villageLoad(name) {
   if (VILLAGE_IMG[name]) return VILLAGE_IMG[name];
   return VILLAGE_IMG[name] = new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = 'assets/village/' + name + '.png'; });
@@ -21,9 +23,10 @@ function villageLoad(name) {
 // saydam kenarları kırp
 function villageTrim(img) {
   const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0;
-  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-  return { c, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  const d = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, x1 = 0, y0 = c.height, y1 = 0, sx0 = c.width, sx1 = 0;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const a = d[(y * c.width + x) * 4 + 3]; if (a > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } if (a > 200) { if (x < sx0) sx0 = x; if (x > sx1) sx1 = x; } }
+  // sx0..sx1: gölge hariç binanın kendisi (kapı oranları buna göre ölçüldü)
+  return { c, x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1, sx0, sw: sx1 - sx0 + 1 };
 }
 // kırmızı / kahverengi çatıyı istenen renge boya (mavi, mor, yeşil evler adlarını korusun)
 function villageRoofTint(c, rgb) {
@@ -51,7 +54,9 @@ function villageSprite(key, img) {
   const art = villageScale(t.c, t.x0, t.y0, t.w, t.h, tw, th);
   if (tint) villageRoofTint(art, tint);
   const cw = o.w * 16 + 10 + PAD * 2, ch = th + 2, c = cnv(cw, ch), g = c.getContext('2d');
-  const doorPx = PAD + 5 + o.door * 16 + 8, ix = Math.round(doorPx - fd * tw);
+  // kapının resimdeki yeri: gölgesiz genişliğe göre oran → küçültülmüş resimdeki piksel
+  const doorArt = (t.sx0 + fd * t.sw - t.x0) * tw / t.w;
+  const doorPx = PAD + 5 + o.door * 16 + (WIDE_DOOR.has(key) ? 16 : 8), ix = Math.round(doorPx - doorArt);
   g.drawImage(art, ix, ch - th);
   if (sign && typeof signSpr === 'function') { const s = signSpr(sign); g.imageSmoothingEnabled = false; g.drawImage(s, Math.round(doorPx - s.width / 2), Math.round(ch - th * .34 - s.height)); }
   return c;
@@ -82,10 +87,17 @@ function villageMask(key, spr) {
     if (cov / n >= .42) cells.add(col + ',' + row);
   }
   cells.delete(o.door + ',0'); // kapı
+  if (WIDE_DOOR.has(key)) cells.delete((o.door + 1) + ',0');
   return cells;
 }
 const bldKeyOf = p => p.b === 'farmhouse' && typeof W !== 'undefined' && W && W.houseLvl ? 'farmhouse' + W.houseLvl : p.b;
 function villageSolids() {
+  // geniş kapılı binalara ikinci giriş karesi
+  for (const m of Object.values(MAPS)) for (const p of (m.props || [])) {
+    if (p.k !== 'bld' || !WIDE_DOOR.has(p.b) || !BLD_MASK[p.b]) continue;
+    const d = BLD[p.b], w = m.warps[K(p.x + d.door, p.y)], k2 = K(p.x + d.door + 1, p.y);
+    if (w && !m.warps[k2]) m.warps[k2] = { ...w };
+  }
   for (const m of Object.values(MAPS)) {
     if (!m.props || !m.solid || !m.props.some(p => p.k === 'bld' && BLD_MASK[bldKeyOf(p)])) continue;
     const s = new Uint8Array(m.w * m.h);
