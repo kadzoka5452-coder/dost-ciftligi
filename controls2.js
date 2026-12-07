@@ -9,9 +9,9 @@
    ========================================================= */
 // Platform: oyun açılınca oyuncuya sorulur (platform.js); sorulmadan önce cihazdan tahmin edilir
 const DEV_TOUCH = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
-let IS_PC = false, IS_TOUCH = true, JOY_DOM = true;
+let IS_PC = false, IS_TOUCH = true, JOY_DOM = false; // joystick kaldırıldı
 function setPlatform(p) {
-  IS_PC = p === 'pc'; IS_TOUCH = !IS_PC; JOY_DOM = IS_TOUCH;
+  IS_PC = p === 'pc'; IS_TOUCH = !IS_PC;
   document.body.classList.toggle('pc', IS_PC); document.body.classList.toggle('touch', IS_TOUCH);
   try { if (typeof joy !== 'undefined') { joy.id = null; joy.drag = false; joy.dx = joy.dy = 0; } } catch (e) { }
 }
@@ -22,7 +22,7 @@ let RUN_T = 0;
 function runMul() {
   if (me.emote || me.faint) return 1;
   if (keys['shift']) return 1.4;
-  if (joy.id !== null && joy.drag && Math.hypot(joy.dx, joy.dy) > .96) return 1.35;
+  if (me.walk && me.walk.run) return 1.35; // çift dokunuşla koşu
   return 1;
 }
 // koşarken toz bulutu

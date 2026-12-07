@@ -39,7 +39,10 @@ function tapAt(clientX, clientY) {
   if (near1(t.x, t.y)) { me.walk = null; useTile(t.x, t.y); return; }
   if (t.x < 0 || t.y < 0 || t.x >= m.w || t.y >= m.h) return;
   const path = findPath(m, p.x, p.y, t.x, t.y); if (!path.length) return;
-  me.walk = { path, tx: t.x, ty: t.y, act: interesting(m, t.x, t.y), lx: me.x, ly: me.y, ts: performance.now(), sf: 0 };
+  // aynı yere hızlıca iki kez dokunursan koşarak gider
+  const nowT = performance.now(), run = !!(tapAt.lt && nowT - tapAt.lt < 400 && Math.abs(t.x - tapAt.tx) <= 1 && Math.abs(t.y - tapAt.ty) <= 1);
+  tapAt.lt = run ? 0 : nowT; tapAt.tx = t.x; tapAt.ty = t.y;
+  me.walk = { path, tx: t.x, ty: t.y, act: interesting(m, t.x, t.y), lx: me.x, ly: me.y, ts: nowT, sf: 0, run };
   ctl.mark = { x: t.x, y: t.y, t: performance.now() };
 }
 // update() içinden: joystick / tuş yoksa yolu takip et
@@ -70,11 +73,9 @@ function initControls() {
 }
 // joystick ile dokunma arasında ayrım (game.js'teki işleyiciler bunları çağırır)
 function joyDown(e) { joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; joy.drag = false; joy.t0 = performance.now(); joy.mouse = e.pointerType === 'mouse'; }
-function joyMove(e) {
-  if (!joy.drag) { if (Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy) < (joy.mouse ? 6 : 14)) return false; if (joy.mouse) return false; joy.drag = true; me.walk = null; }
-  return true;
-}
-function joyUp(e) { if (!joy.drag && performance.now() - joy.t0 < 450) tapAt(joy.sx, joy.sy); joy.drag = false; }
+// joystick kaldırıldı: telefonda yalnızca dokunarak yürünür (sürükleme karakteri yürütmez)
+function joyMove(e) { joy.mv = Math.max(joy.mv || 0, Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy)); return false; }
+function joyUp(e) { const mv = Math.max(joy.mv || 0, Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy)); joy.mv = 0; if (mv < (joy.mouse ? 8 : 30) && performance.now() - joy.t0 < 700) tapAt(joy.sx, joy.sy); joy.drag = false; }
 
 // ---------------- yatay ekran ----------------
 function lockLandscape() { try { if (SETTINGS.land && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }
