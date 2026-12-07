@@ -45,7 +45,7 @@ function mhkCharCanvas(p) {
 
 function mhkPlay(p) {
   if (document.getElementById('mhk')) return;
-  const name = p.name, up = String(name).toLocaleUpperCase('tr'), en = typeof EN === 'function' && EN();
+  const name = p.name, up = String(name).toLocaleUpperCase('tr');
   const d = document.createElement('div'); d.id = 'mhk';
   const letters = [...up].map((ch, i) => `<span style="--i:${i}">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
   let feathers = '', sparks = '';
@@ -55,8 +55,14 @@ function mhkPlay(p) {
   d.innerHTML = `<div class="mhkVig"></div><div class="mhkHeaven"></div><div class="mhkRays"></div><div class="mhkFeath">${feathers}</div>
     <div class="mhkStage"><div class="mhkRing"></div><div class="mhkSp">${sparks}</div>
       <div class="mhkAngel"><div class="mhkAura"></div><div class="mhkWing l">${wing}</div><div class="mhkWing r">${wing}</div><div class="mhkBody"><div class="mhkHalo"></div></div></div>
-      <div class="mhkName" data-notl>${letters}</div><div class="mhkSub" data-notl>${en ? 'descends from the skies' : 'gökten indi'}</div></div>`;
+      <div class="mhkName" data-notl>${letters}</div></div>`;
   d.querySelector('.mhkBody').appendChild(mhkCharCanvas(p));
+  // başka oyuncu ise sahne kendi karakterimizin üstüne değil, Mehlika'nın ekrandaki yerine iner
+  if (p !== me && p.map === me.map && typeof camX === 'number') { try {
+    const dpr = cv.width / innerWidth, scr = wx => (wx * T - camX) * Z / dpr, sx = scr(p.rx ?? p.x), mx = scr(me.x), lo = innerWidth * .2, hi = innerWidth * .8;
+    let x = sx; if (Math.abs(x - mx) < 240) { x = mx + (x >= mx ? 240 : -240); if (x < lo || x > hi) x = mx + (x < lo ? 240 : -240); }
+    d.querySelector('.mhkStage').style.left = Math.max(lo, Math.min(hi, x)) + 'px';
+  } catch (e) { } }
   document.body.appendChild(d);
   mhkChoir();
   setTimeout(() => { try { camShake = Math.max(camShake || 0, 1.6); } catch (e) { } try { if (typeof vibrate === 'function' && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) vibrate([30, 40, 30]); } catch (e) { } }, 1900);

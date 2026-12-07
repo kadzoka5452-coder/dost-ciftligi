@@ -61,9 +61,6 @@
   animation: mhkLetter .7s ease-out calc(2s + var(--i) * .07s) forwards, mhkShine 1.8s ease-in-out calc(2.8s + var(--i) * .05s) 2; }
 @keyframes mhkLetter { to { opacity: 1; transform: none; filter: blur(0) drop-shadow(0 0 10px rgba(255, 245, 210, .95)) drop-shadow(0 3px 0 rgba(120, 90, 40, .6)); } }
 @keyframes mhkShine { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
-.mhkSub { margin-top: 10px; font-weight: 800; font-size: clamp(14px, 2.8vw, 24px); letter-spacing: .3em; text-transform: uppercase; color: #fffaf0; opacity: 0; z-index: 3;
-  text-shadow: 0 0 12px rgba(255, 240, 200, .95), 0 2px 0 rgba(60, 40, 20, .7); animation: mhkSub .8s ease-out 2.7s forwards; }
-@keyframes mhkSub { from { opacity: 0; letter-spacing: .9em; } to { opacity: 1; letter-spacing: .3em; } }
 /* küçük / yatay telefon */
 @media (max-height: 520px) { .mhkStage { transform: translate(-50%, -54%) scale(.72); } }
 /* "hareketi azalt" açıkken: dönen huzme kapanır, giriş yine oynar (genel kural tüm animasyonları anında bitiriyordu) */
@@ -76,5 +73,4 @@
   .mhkAura { animation-duration: 2s !important; } .mhkHalo { animation-duration: 1.8s !important; }
   .mhkWing.l, .mhkWing.r { animation-duration: .34s, 1.6s !important; }
   .mhkRing { animation-duration: 1.1s !important; } .mhkSp i { animation-duration: 1.6s !important; }
-  .mhkName span { animation-duration: .7s, 1.8s !important; } .mhkSub { animation-duration: .8s !important; }
-}
+  .mhkName span { animation-duration: .7s, 1.8s !important; } }

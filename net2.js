@@ -128,3 +128,23 @@ addEventListener('load', () => {
   };
   if (typeof quitToMenu === 'function') { const _q = quitToMenu; quitToMenu = function () { sendBye(); return _q.apply(this, arguments); }; }
 });
+
+// misafir, ev sahibiyle aynı başlangıç noktasında doğuyordu (oyuncunun içinde): ilk konumlar gelince boş bir kareye kayar
+addEventListener('load', () => {
+  if (typeof startGame !== 'function') return;
+  const _sg = startGame;
+  startGame = function () {
+    const r = _sg.apply(this, arguments);
+    if (role === 'guest') { const t0 = performance.now(), iv = setInterval(() => {
+      if (!running || performance.now() - t0 > 6000 || me.moving) return clearInterval(iv);
+      const near = (x, y) => Object.values(others).some(o => o && o.map === me.map && Math.hypot((o.rx ?? o.x) - x, (o.ry ?? o.y) - y) < 1.2);
+      if (!Object.keys(others).length) return; clearInterval(iv);
+      if (!near(me.x, me.y)) return;
+      for (let r2 = 1; r2 <= 4; r2++) for (const [dx, dy] of [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1], [0, -1], [-1, -1], [1, -1]]) {
+        const x = me.x + dx * r2, y = me.y + dy * r2;
+        if (!collides(x, y) && !near(x, y)) { me.x = x; me.y = y; camX = null; return; }
+      }
+    }, 150); }
+    return r;
+  };
+});
