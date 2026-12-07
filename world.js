@@ -18,7 +18,15 @@ function neighborsOf(m) {
   return m._nb = out;
 }
 const SEAMLESS = false;
+// dokunmatikte eşya çubuğu ekranın altını kapatır: kamera, haritanın alt kenarını (kapıları) çubuğun üstüne taşıyabilsin
+function hotbarPad() {
+  if (typeof IS_TOUCH === 'undefined' || !IS_TOUCH) return 0;
+  const now = performance.now(), c = hotbarPad;
+  if (!c.t || now - c.t > 1000) { c.t = now; const hb = document.getElementById('hotbar'); c.v = hb && !hb.classList.contains('hidden') ? Math.max(0, innerHeight - hb.getBoundingClientRect().top) + 6 : 0; }
+  return c.v;
+}
 function camClamp(m, tx, ty, vw, vh) {
+  vh -= hotbarPad() * (cv.width / innerWidth) / Z;
   const mapW = m.w * T, mapH = m.h * T, nb = SEAMLESS ? neighborsOf(m) : [], has = s => nb.some(n => n.side === s);
   const minX = has('w') ? -vw * .5 : 0, maxX = has('e') ? mapW - vw * .5 : mapW - vw, minY = has('n') ? -vh * .5 : 0, maxY = has('s') ? mapH - vh * .5 : mapH - vh;
   tx = vw >= mapW && !nb.length ? (mapW - vw) / 2 : Math.max(minX, Math.min(maxX, tx));
