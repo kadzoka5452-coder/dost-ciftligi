@@ -80,7 +80,15 @@ function ctlFrame2() {
       const on = joy.id !== null && joy.drag;
       jb.classList.toggle('on', on); jb.classList.toggle('run', on && runMul() > 1);
       const st = on ? `${joy.ox}|${joy.oy}|${joy.dx.toFixed(2)}|${joy.dy.toFixed(2)}` : '';
-      if (st !== jb._st) { jb._st = st; if (on) { jb.style.left = joy.ox + 'px'; jb.style.top = joy.oy + 'px'; $('joyKnob').style.transform = `translate(${joy.dx * 42}px, ${joy.dy * 42}px)`; } else { jb.style.left = ''; jb.style.top = ''; $('joyKnob').style.transform = ''; } }
+      // konum bir kez left/top ile, sonra yalnızca transform ile (GPU katmanı: her karede yeniden boyama/yerleşim yok)
+      if (st !== jb._st) {
+        jb._st = st; const kn = $('joyKnob');
+        if (on) {
+          if (!jb._a) { jb._a = [joy.ox, joy.oy]; jb.style.left = joy.ox + 'px'; jb.style.top = joy.oy + 'px'; }
+          jb.style.transform = `translate3d(calc(-50% + ${joy.ox - jb._a[0]}px), calc(-50% + ${joy.oy - jb._a[1]}px), 0)`;
+          kn.style.transform = `translate3d(${(joy.dx * 42).toFixed(1)}px, ${(joy.dy * 42).toFixed(1)}px, 0)`;
+        } else { jb._a = null; jb.style.left = ''; jb.style.top = ''; jb.style.transform = ''; kn.style.transform = ''; }
+      }
     }
   }
   // eylem adı
