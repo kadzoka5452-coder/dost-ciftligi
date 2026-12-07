@@ -46,3 +46,30 @@
 /* dar / yatay telefon */
 @media (max-width: 640px) { .s4Body { grid-template-columns: 1fr; } .s4Grid { max-height: 34vh; } .s4Det { max-height: none; } }
 @media (max-height: 460px) { .s4Card { max-height: 98vh; } .s4Body { grid-template-columns: 1fr 230px; } .s4Grid, .s4Det { max-height: 56vh; } .s4Hero { width: 60px; height: 60px; } .s4Hero img { width: 46px; height: 46px; } .s4Card > .hint { display: none; } }
+/* ---------- Satış Sandığı v4 ---------- */
+.b4Card .s4Buy.b4Go { background: linear-gradient(180deg, #e8b860, #b8802a); box-shadow: 0 3px 0 #6a4410; color: #2a1404; }
+.b4Bonus { border-color: #ffe08a !important; } .b4Bonus b { color: #ffe08a !important; }
+.b4Crate { position: relative; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 12px; border: 2px solid #1a0e06;
+  background: repeating-linear-gradient(0deg, #8a5a30 0 9px, #77492a 9px 10px); box-shadow: inset 0 0 0 2px rgba(255, 220, 160, .18), inset 0 0 0 4px #5a5a62; color: #fff3d6; }
+.b4Lbl { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .5px; color: #ffe08a; text-shadow: 0 1px 0 #000; }
+.b4In { flex: 1; display: flex; gap: 5px; flex-wrap: wrap; min-width: 120px; max-height: 76px; overflow-y: auto; }
+.b4In span { position: relative; width: 34px; height: 34px; border-radius: 8px; background: rgba(0, 0, 0, .3); display: flex; align-items: center; justify-content: center; }
+.b4In img { width: 26px; height: 26px; image-rendering: pixelated; }
+.b4In i { position: absolute; right: -3px; bottom: -3px; font-style: normal; font-size: 10px; font-weight: 900; background: #3b1d08; color: #ffe08a; border-radius: 6px; padding: 0 4px; border: 1px solid #1a0e06; }
+.b4In em { font-size: 12px; color: #e0ccaa; }
+.b4Sum { display: flex; flex-direction: column; align-items: flex-end; font-size: 11px; color: #f0dcb8; }
+.b4Sum b { font-size: 18px; color: #ffe08a; text-shadow: 0 2px 0 #000; }
+.b4Undo { padding: 6px 10px; border-radius: 9px; border: 2px solid #1a0e06; background: linear-gradient(180deg, #fff6dc, #e8d29c); color: #3b1d08; font-weight: 900; font-size: 12px; display: inline-flex; align-items: center; gap: 4px; box-shadow: 0 2px 0 #8a6a3a; }
+.b4Undo img { width: 18px; height: 18px; image-rendering: pixelated; }
+.b4Fly { position: absolute; right: 18px; top: -6px; display: flex; align-items: center; gap: 4px; font-weight: 900; font-size: 14px; color: #ffe08a; text-shadow: 0 2px 0 #000; pointer-events: none; animation: b4fly .9s ease-out forwards; }
+.b4Fly img { width: 22px; height: 22px; image-rendering: pixelated; }
+@keyframes b4fly { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-34px); opacity: 0; } }
+@media (max-width: 640px) { .b4Sum { align-items: flex-start; } }
+.b4Card > .big { padding: 8px; margin-top: 8px; }
+.b4Card .s4Desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 500px) and (max-width: 640px) { .s4Card .s4Body { grid-template-columns: 1fr 220px; } .s4Card .s4Grid, .s4Card .s4Det { max-height: 52vh; } }
+@media (max-height: 520px) { .b4Card .s4Hero { width: 54px; height: 54px; } .b4Card .s4Hero img { width: 40px; height: 40px; } .b4Card > .hint { display: none; } .b4Card .s4Det { gap: 5px; padding: 9px; } }
+.b4Card > button.big { padding: 7px !important; font-size: 15px !important; margin-top: 8px !important; }
+.b4Card .s4Det { overflow-x: hidden; }
+.b4Card .s4Qty { flex-wrap: wrap; gap: 4px; } .b4Card .s4Qty button { min-width: 28px; height: 28px; font-size: 14px; }
+.b4In { padding: 2px 4px 4px 0; }

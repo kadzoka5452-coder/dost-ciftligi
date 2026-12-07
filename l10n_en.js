@@ -415,3 +415,13 @@ Object.assign(L10N_UI, {
 
   );
 })();
+Object.assign(L10N_UI, {
+  'Satış Sandığı': 'Shipping Bin', 'Kutuya koyduğun her şey gece satılır, parası sabah gelir.': 'Everything you put in the bin sells overnight; the money arrives in the morning.',
+  'Çantanda satılacak bir şey yok.': 'Nothing in your bag to sell.', 'Ürün, balık, cevher ya da hayvan ürünü topla, buraya getir.': 'Gather crops, fish, ore or animal products and bring them here.',
+  'tanesi': 'each', 'beceri': 'skill', 'Hepsi': 'All', 'Sabah gelecek': 'Paid tomorrow', 'Kutuya koy': 'Put in bin', 'Bugün kutuda': 'In the bin today', 'Kutu boş': 'Bin is empty',
+  'Sabah ödenecek': 'Paid in the morning', 'Geri al': 'Undo', 'Boş': 'Empty',
+  '🌾 Ürünler': '🌾 Crops', '🥚 Hayvan': '🥚 Animal', '🐟 Balık': '🐟 Fish', '🍲 Yiyecek': '🍲 Food', '💎 Diğer': '💎 Other',
+  'Sandığı buraya koyamazsın, boş bir taş zemin seç': "You can't put the chest here, pick an empty stone floor", 'Madene yalnızca sandık koyabilirsin': 'You can only place chests in the mine',
+  'Sandığı çiftliğine ya da madenin girişine koyabilirsin': 'You can place chests on your farm or at the mine entrance',
+  '24 eşya saklar. Çiftliğe ya da madenin girişine koy, önüne gelip aç.': 'Stores 24 items. Place it on your farm or at the mine entrance, then open it from the front.',
+});

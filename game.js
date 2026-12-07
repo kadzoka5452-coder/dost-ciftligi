@@ -97,7 +97,7 @@ const IT = {
   cat:     { n: 'Kedi', e: '🐈', price: 300, animal: 'cat' },
   dog:     { n: 'Köpek', e: '🐕', price: 300, animal: 'dog' },
   c_fence:      { n: 'Çit', e: '🪵', place: 'p_fence', d: 'Çiftliğe yerleştirilir. Baltayla geri alınır.' },
-  c_chest:      { n: 'Sandık', e: '📦', place: 'p_chest', d: '24 eşya saklar. Çiftliğe koy, önüne gelip aç.' },
+  c_chest:      { n: 'Sandık', e: '📦', place: 'p_chest', d: '24 eşya saklar. Çiftliğe ya da madenin girişine koy, önüne gelip aç.' },
   c_torch:      { n: 'Fener', e: '🏮', place: 'p_torch', d: 'Geceleri etrafını aydınlatır.' },
   c_scarecrow:  { n: 'Korkuluk', e: '🎃', place: 'p_scarecrow', d: 'Tarlana şirin bir bekçi.' },
   c_sprinkler:  { n: 'Fıskiye', e: '💦', place: 'p_sprinkler', d: 'Her sabah 4 komşu toprağı kendiliğinden sular.' },
@@ -308,7 +308,8 @@ function performAction(pid, a) {
         add(a.item, -1); r.ok = true; break;
       }
       if (!it.place) break;
-      if (!freeSpot()) { r.msg = 'Buraya konamaz (çiftlikte boş bir yer seç)'; break; }
+      const mineSpot = m.id === 'mine' && it.place === 'p_chest' && tget(m, a.x, a.y) === TT.R && !mapSolid(m, a.x, a.y) && !m.warps[key] && !m.acts[key] && !o && !(m.down && Math.abs(a.x - m.down[0]) <= 1 && Math.abs(a.y - m.down[1]) <= 1) && !(a.x >= 13 && a.x <= 16 && a.y >= 18);
+      if (!freeSpot() && !mineSpot) { r.msg = m.id === 'mine' ? (it.place === 'p_chest' ? 'Sandığı buraya koyamazsın, boş bir taş zemin seç' : 'Madene yalnızca sandık koyabilirsin') : 'Buraya konamaz (çiftlikte boş bir yer seç)'; break; }
       objs[key] = it.place === 'p_chest' ? { k: 'p_chest', items: new Array(24).fill(null) } : { k: it.place };
       if (MACHINES[it.place]) machinePlaced(objs[key]);
       add(a.item, -1); r.ok = true; break;
@@ -891,7 +892,7 @@ function ctxAction() {
   if (s && s.c && cropReady(s.c)) return { e: '🧺', fn: () => { fx('harvest', f.x, f.y); act({ k: 'harvest', x: f.x, y: f.y }); } };
   if (!it) return { e: '✋', fn: () => { } };
   if (it.seed) return { e: '🌱', fn: () => { const cs = CROPS[it.seed].s, sz = seasonOf(W.day); if (m.id !== 'farm') toast('Tohumları çiftliğine ek'); else if (!cs.includes(sz)) toast(sz === 3 ? '❄️ Kışın dışarıda bir şey yetişmez' : `${CROPS[it.seed].n} ${cs.map(i => SEASONS[i].n).join(' / ')} mevsiminde yetişir`); else if (!s) toast('Önce çapayla toprağı sür 🪏'); else if (s.c) toast('Burada zaten bir şey ekili'); else act({ k: 'plant', x: f.x, y: f.y, seed: id }); } };
-  if (it.place) return { e: '📍', fn: () => { if (m.id !== 'farm') toast('Bunu çiftliğine yerleştirebilirsin'); else act({ k: 'place', item: id, x: f.x, y: f.y }); } };
+  if (it.place) return { e: '📍', fn: () => { if (m.id !== 'farm' && !(m.id === 'mine' && it.place === 'p_chest')) toast(it.place === 'p_chest' ? 'Sandığı çiftliğine ya da madenin girişine koyabilirsin' : 'Bunu çiftliğine yerleştirebilirsin'); else act({ k: 'place', item: id, x: f.x, y: f.y }); } };
   if (id === 'fert') return { e: '🟤', fn: () => { if (!s) toast('Gübreyi sürülmüş toprağa ser'); else act({ k: 'fert', x: f.x, y: f.y }); } };
   if (it.food) return { e: '🍽️', fn: () => (typeof startEat === 'function' ? startEat(id) : eat(id)) };
   if (isWeapon(id)) { const wt = weaponOf(id).type; return { e: wt === 'bow' ? '🏹' : wt === 'dagger' ? '🔪' : '🗡️', fn: () => attackWith(selIdx) }; }
@@ -951,7 +952,6 @@ function checkWarp() {
     if (m.up && tx0 === m.up[0] && ty0 === m.up[1]) return startFade(() => { Object.assign(me, { map: 'mine', x: 14.5, y: 7.6, dir: 0 }); camX = null; showMapName(); });
   }
   if (!w) return;
-  if (w.to === 'mine' && !hasTool('sword')) { addInv({ sword: 1 }); toast('🗡️ Madenin girişinde paslı bir kılıç buldun! Aşağısı tehlikeli olabilir.'); }
   let to = w.to, tx = w.tx, ty = w.ty; if (to === 'in_house') { to = houseMap(); [tx, ty] = MAPS[to].arrive; }
   if (LOCKED_HOMES.has(to) && !m.indoor && homesLocked()) { me.y += .45; me.walk = null; if (Date.now() - (checkWarp.lt || 0) > 2500) { checkWarp.lt = Date.now(); sfx('door', .4); toast(`🔒 ${MAPS[to].name} kapısı kilitli. Herkes evinde dinleniyor, sabah 06:00'dan sonra gel. (Han açık 🍺)`); } return; }
   if (seamlessWarp(m, to, tx, ty, w)) return;
@@ -1035,7 +1035,7 @@ function hostUpdate(dt) {
 function flushWorld() {
   if (!dirty) return;
   wT = .1; dirty = false;
-  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, market: W.market, quota: W.quota, econ: W.econ, houseLvl: W.houseLvl, rugs: W.rugs, clues: W.clues, gifted: W.gifted, romDay: W.romDay, fishC: W.fishC, festEv: W.festEv, pfrTog: W.pfrTog, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, arcTop: W.arcTop, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir, name: a.name })) } });
+  if (conns.length) broadcast({ t: 'w', w: { day: W.day, money: W.money, bin: W.bin, binItems: W.binItems, soil: W.soil, objs: W.objs, drops: W.drops, friend: W.friend, wish: W.wish, market: W.market, quota: W.quota, econ: W.econ, houseLvl: W.houseLvl, rugs: W.rugs, clues: W.clues, gifted: W.gifted, romDay: W.romDay, fishC: W.fishC, festEv: W.festEv, pfrTog: W.pfrTog, built: W.built, build: W.build, silo: W.silo, hunt: W.hunt, hev: W.hev, trough: W.trough, legend: W.legend, bossDead: W.bossDead, poi: W.poi, arcHi: W.arcHi, arcTop: W.arcTop, plotPos: W.plotPos, pfr: W.pfr, pfrToday: W.pfrToday, pfrDays: W.pfrDays, plooks: W.plooks, rel: W.rel, couples: W.couples, story: W.story, stats: W.stats, deepest: W.deepest, talked: W.talked, cc: W.cc, unlock: W.unlock, ccFinal: W.ccFinal, felled: W.felled, weather: W.weather, tomorrow: W.tomorrow, animals: W.animals.map(a => ({ id: a.id, k: a.k, x: a.x, y: a.y, fed: a.fed, dir: a.dir, name: a.name })) } });
 }
 
 // ---------- Döngü ----------
