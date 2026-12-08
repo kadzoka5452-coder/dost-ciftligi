@@ -147,7 +147,7 @@ function romanceTick() {
 }
 function romanceItems() {
   IT.buket = { n: 'Çiçek Buketi', e: '💐', price: 200, sell: 40, d: '8 kalpteki bekar bir köylüye verirsen sevgili olursunuz. Oyuncular da birbirine verebilir.' };
-  IT.yuzuk = { n: 'Nişan Yüzüğü', e: '💍', price: 5000, sell: 1000, d: '10 kalpteki sevgiline verirsen nişanlanırsınız, 3 gün sonra düğün! (Evin büyütülmüş olmalı)' };
+  IT.yuzuk = { n: 'Nişan Yüzüğü', e: '💍', price: 5000, sell: 1000, d: 'Sevgilin olan bir köylüye (önce 💐 buket, 10 kalp) verirsen nişanlanırsınız, 3 gün sonra düğün! Evlenince eşin evine taşınır, aynı evde yaşarsınız: gününü çiftlikte geçirir, çoğu sabah sana yemek hazırlayıp kapının önüne bırakır. (Evin büyütülmüş olmalı)' };
 }
 function buildRomanceIcons() {
   ICON.buket = mk(16, 16, g => { sP(g, [5, 9, 11, 9, 9, 15, 7, 15], '#5aa84a'); sR(g, 7, 9, 2, 2, '#f6f0e2'); for (const [x, y, c] of [[5, 5, '#ff6b8b'], [8, 3, '#ffd84a'], [11, 5, '#e8304a'], [6.5, 7, '#ffffff'], [9.5, 7, '#b48cff']]) { sE(g, x, y, 2.2, 2.2, c); sE(g, x, y, .8, .8, '#f4d03f'); } });
