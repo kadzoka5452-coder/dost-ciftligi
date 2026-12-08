@@ -3,13 +3,14 @@
    Kadir girişi — gölge sahnesi (~4 sn)
    Adı "Kadir" olan oyuncu oyuna girdiğinde herkesin ekranında:
    ekran kararır, kenarlardan kara sis sarar, dünyanın rengi solup
-   siyah beyaza döner; Kadir'in karakteri siyah-gri bir silüete dönüşür
-   ve etrafından kara duman tüter. 3 sn sonra sis çekilir, renkler ve
-   karakter eski hâline döner.
+   siyah beyaza döner; Kadir'in karakteri siyah-gri bir silüete dönüşür,
+   gözleri kıpkırmızı yanar, ayaklarının altında gölgeden bir fırtına döner,
+   çevresinde kara ruhlar dalgalanarak dolaşır ve kara duman tüter.
+   3 sn sonra sis çekilir, renkler ve karakter eski hâline döner.
    Zamanlama JS'de (rAF). Tıklamalar alttan geçer. Mehlika sahnesiyle
    aynı sıra kurallarını kullanır (mehlika.js'den sonra yüklenir).
    ========================================================= */
-const KDR = { seen: new Set(), wasRunning: false, queue: [], raf: 0, who: null, sil: 0, k: 0 };
+const KDR = { seen: new Set(), wasRunning: false, queue: [], raf: 0, who: null, sil: 0, k: 0, eyes: [], eyesAt: 0 };
 const isKadir = n => !!n && String(n).toLocaleLowerCase('tr').replace(/\s+/g, '').includes('kadir');
 const KDR_IN = .7, KDR_HOLD = 3, KDR_END = 3.95, KDR_LV = 6;
 
@@ -25,9 +26,17 @@ function kdrSound() {
   } catch (e) { }
 }
 
+// ---- gözler (32×48 karakter görüntüsünde): öne bakarken iki, yandan bir göz; arkadan görünmez.
+//      içe doğru aşağı eğik, öfkeli bakış ----
+const KDR_EYES = {
+  0: [[10, 15], [11, 15], [12, 15], [11, 16], [12, 16], [13, 16], [19, 15], [20, 15], [21, 15], [18, 16], [19, 16], [20, 16]],
+  1: [[10, 15], [11, 15], [9, 16], [10, 16], [11, 16]]
+};
+KDR_EYES[2] = KDR_EYES[1].map(([x, y]) => [31 - x, y]);
+
 // ---- silüet: karakter görüntüsünü siyah-gri tonlara çevirir (lv 1..KDR_LV arası geçiş, önbellekli) ----
-const kdrSilCache = new WeakMap();
-function kdrSil(src, lv) {
+const kdrSilCache = new WeakMap(), kdrEyeOf = new WeakMap();
+function kdrSil(src, lv, dir) {
   if (!src || !src.width) return src;
   let arr = kdrSilCache.get(src); if (!arr) kdrSilCache.set(src, arr = []);
   if (arr[lv]) return arr[lv];
@@ -43,7 +52,14 @@ function kdrSil(src, lv) {
     const v = edge ? 78 + L * 22 : 10 + Math.pow(L, 1.5) * 52 + (1 - y / h) * 8;
     d[i] = mkLerp(d[i], v, k); d[i + 1] = mkLerp(d[i + 1], v, k); d[i + 2] = mkLerp(d[i + 2], v + 5, k);
   }
+  // gözler: silüet koyulaştıkça yanar (asıl kırmızı ışık, gri süzgecin etkilemediği üst katmanda çizilir)
+  const eyes = w === 32 && h === 48 && lv >= 2 && KDR_EYES[dir];
+  if (eyes) {
+    const e = (lv - 1) / (KDR_LV - 1);
+    for (const [x, y] of eyes) { const i = (y * w + x) * 4; if (!d[i + 3]) continue; d[i] = mkLerp(d[i], 255, e); d[i + 1] = mkLerp(d[i + 1], 60, e); d[i + 2] = mkLerp(d[i + 2], 52, e); }
+  }
   g.putImageData(im, 0, 0);
+  if (eyes) kdrEyeOf.set(c, eyes);
   return (arr[lv] = c);
 }
 
@@ -59,6 +75,64 @@ function kdrWisps(g, X, Y, now, k, front) {
   g.globalAlpha = 1;
 }
 
+// etrafında dolaşan kara ruhlar: uca doğru incelen, dalgalanan kara kuyruklar; karakterin çevresinde farklı hız ve yükseklikte döner
+function kdrSpirits(g, X, Y, now, k, front) {
+  const L = 72;
+  for (let s = 0; s < 4; s++) {
+    const dir = s % 2 ? -1 : 1, ph = s * 1.7, sp = (.0017 + s * .00025) * dir;
+    const rx = 16 + (s % 2) * 7, ry = 5 + (s % 3) * 1.5, hy = 9 + s * 3.5, th0 = now * sp + ph;
+    if ((Math.sin(th0) > 0) !== !!front) continue;   // önden geçerken karakterin önünde, arkadan geçerken arkasında
+    const pts = [];
+    for (let i = 0; i < L; i++) {
+      const u = i / (L - 1), th = th0 - sp * i * 16;
+      pts.push([X + Math.cos(th) * rx, Y - hy + Math.sin(th) * ry + Math.sin(now / 260 + i * .17 + ph) * (.6 + u * 3.4) + Math.sin(now / 700 + ph) * 3, .5 + 2.35 * Math.pow(1 - u, 1.15)]);
+    }
+    // önce soluk gri bir hale (karanlıkta seçilsin), sonra kapkara gövde; baş biraz daha iri
+    for (let pass = 0; pass < 2; pass++) {
+      g.globalAlpha = k * (pass ? 1 : .2); g.fillStyle = pass ? '#040406' : '#9a9aae';
+      g.beginPath();
+      for (let i = L - 1; i >= 0; i--) { const [x, y, r] = pts[i], rr = r + (pass ? 0 : .9) + (i === 0 ? .5 : 0); g.moveTo(x + rr, y); g.arc(x, y, rr, 0, 6.283); }
+      g.fill();
+    }
+  }
+  g.globalAlpha = 1;
+}
+
+// ayakların altında dönen gölge fırtınası: koyu girdap, uca doğru incelen kıvrık kollar, dönen rüzgâr halkası
+// ve rüzgârla savrulan kara kırıntılar
+function kdrStorm(g, X, Y, now, k) {
+  const rot = now / 230, RX = 26 * (.55 + .45 * k), SQ = .36, ARMS = 5, ST = 22;
+  g.save();
+  g.save(); g.translate(X, Y); g.scale(1, SQ);
+  const rg = g.createRadialGradient(0, 0, 0, 0, 0, RX);
+  rg.addColorStop(0, `rgba(0,0,0,${(.8 * k).toFixed(3)})`); rg.addColorStop(.5, `rgba(4,4,7,${(.42 * k).toFixed(3)})`); rg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = rg; g.beginPath(); g.arc(0, 0, RX, 0, 7); g.fill();
+  // rüzgâr halkası: kesik kesik, girdapla birlikte döner
+  g.setLineDash([5, 7]); g.lineDashOffset = -now / 28; g.lineWidth = 1.1; g.strokeStyle = `rgba(110,110,124,${(.4 * k).toFixed(3)})`;
+  g.beginPath(); g.arc(0, 0, RX * .92, 0, 7); g.stroke(); g.setLineDash([]);
+  g.restore();
+  g.lineCap = 'round';
+  for (let pass = 0; pass < 2; pass++) for (let a = 0; a < ARMS; a++) {
+    let px = 0, py = 0;
+    for (let i = 0; i <= ST; i++) {
+      const t = i / ST, ang = rot + a * 6.283 / ARMS - t * 3.3 + (pass ? .2 : 0), r = 2 + t * (RX - 2);
+      const x = X + Math.cos(ang) * r, y = Y + Math.sin(ang) * r * SQ;
+      if (i) {
+        const w = Math.sin(Math.PI * Math.min(1, t * 1.08));
+        g.globalAlpha = k * w * (pass ? .55 : .95); g.lineWidth = pass ? .55 : .5 + 2.1 * w; g.strokeStyle = pass ? '#6a6a78' : '#040406';
+        g.beginPath(); g.moveTo(px, py); g.lineTo(x, y); g.stroke();
+      }
+      px = x; py = y;
+    }
+  }
+  for (let i = 0; i < 12; i++) {
+    const lift = (now / 650 + i * .37) % 1, ang = rot * 1.5 + i * .53, r = 7 + (i * 5) % 17;
+    g.globalAlpha = k * (1 - lift) * .85; g.fillStyle = i % 3 ? '#121217' : '#62626e';
+    g.fillRect(Math.round(X + Math.cos(ang) * r), Math.round(Y + Math.sin(ang) * r * SQ - lift * 12), 1, 1);
+  }
+  g.restore();
+}
+
 addEventListener('load', () => {
   // silüet açıkken (yalnızca Kadir çizilirken) karakter görüntüsü siyah-gri sürüme çevrilir.
   // iç çağrılar (ayna görüntüsü gibi) normal kalır ki önbellek bozulmasın
@@ -67,7 +141,7 @@ addEventListener('load', () => {
     charSpr = function (look, dir, frame) {
       const lv = KDR.sil; if (!lv) return oc(look, dir, frame);
       KDR.sil = 0; let s; try { s = oc(look, dir, frame); } finally { KDR.sil = lv; }
-      return kdrSil(s, lv);
+      return kdrSil(s, lv, dir);
     };
   }
   if (typeof drawPlayer === 'function') {
@@ -75,10 +149,31 @@ addEventListener('load', () => {
     drawPlayer = function (g, p, x, y) {
       if (!p || p !== KDR.who || KDR.k <= 0) return od(g, p, x, y);
       const k = KDR.k, now = performance.now(), X = Math.round(x * T), Y = Math.round(y * T) + 3;
-      g.save(); g.fillStyle = `rgba(0,0,0,${(.5 * k).toFixed(3)})`; g.beginPath(); g.ellipse(X, Y, 10, 3.3, 0, 0, 7); g.fill(); g.restore();
+      kdrStorm(g, X, Y, now, k);
+      kdrSpirits(g, X, Y, now, k, 0);
       kdrWisps(g, X, Y, now, k, 0);
-      KDR.sil = Math.max(1, Math.round(k * KDR_LV)); try { od(g, p, x, y); } finally { KDR.sil = 0; }
+      // silüeti çizerken gözlerin ekrandaki yerini yakala (oturma, yatma gibi duruşlarda da doğru yer)
+      const rec = [], own = Object.prototype.hasOwnProperty.call(g, 'drawImage'), dI = g.drawImage;
+      g.drawImage = function (img, ...a) { const e = kdrEyeOf.get(img); if (e) rec.push({ e, a, m: this.getTransform() }); return dI.call(this, img, ...a); };
+      KDR.sil = Math.max(1, Math.round(k * KDR_LV));
+      try { od(g, p, x, y); } finally { KDR.sil = 0; if (own) g.drawImage = dI; else delete g.drawImage; }
       kdrWisps(g, X, Y, now, k, 1);
+      kdrSpirits(g, X, Y, now, k, 1);
+      const eyes = [];
+      if (rec.length && typeof cv !== 'undefined') {
+        const R = cv.getBoundingClientRect(), fx = R.width / cv.width, fy = R.height / cv.height;
+        for (const { e, a, m } of rec) {
+          let sx = 0, sy = 0, sw = 32, sh = 48, dx, dy, dw = 32, dh = 48;
+          if (a.length >= 8) [sx, sy, sw, sh, dx, dy, dw, dh] = a; else if (a.length >= 4) [dx, dy, dw, dh] = a; else [dx, dy] = a;
+          const px = Math.hypot(m.a, m.b) * dw / sw * fx;   // bir görüntü pikselinin ekrandaki boyu
+          for (const [ex, ey] of e) {
+            if (ex < sx || ex >= sx + sw || ey < sy || ey >= sy + sh) continue;
+            const q = m.transformPoint(new DOMPoint(dx + (ex + .5 - sx) * dw / sw, dy + (ey + .5 - sy) * dh / sh));
+            eyes.push([R.left + q.x * fx, R.top + q.y * fy, px]);
+          }
+        }
+      }
+      KDR.eyes = eyes; KDR.eyesAt = now;
     };
   }
 });
@@ -113,9 +208,14 @@ function kdrPlay(p) {
   const d = document.createElement('div'); d.id = 'kdr'; d.setAttribute('data-notl', ''); d.setAttribute('aria-hidden', 'true');
   d.style.cssText = 'position:fixed;inset:0;z-index:9490;pointer-events:none;contain:strict';
   const c = document.createElement('canvas'); c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; d.appendChild(c);
-  const g = c.getContext('2d'), FOG = kdrFog(), R = Math.random, RES = .5;
-  let Wv = 0, Hv = 0, px = 0, py = 0;
-  const layout = () => { Wv = innerWidth; Hv = innerHeight; c.width = Math.max(1, Math.round(Wv * RES)); c.height = Math.max(1, Math.round(Hv * RES)); g.setTransform(RES, 0, 0, RES, 0, 0); };
+  // gözler ayrı, tam çözünürlüklü katmanda: karanlığın ve gri süzgecin üstünde kıpkırmızı yanar
+  const ec = document.createElement('canvas'); ec.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; d.appendChild(ec);
+  const g = c.getContext('2d'), eg = ec.getContext('2d'), FOG = kdrFog(), R = Math.random, RES = .5;
+  let Wv = 0, Hv = 0, px = 0, py = 0, dpr = 1;
+  const layout = () => {
+    Wv = innerWidth; Hv = innerHeight; c.width = Math.max(1, Math.round(Wv * RES)); c.height = Math.max(1, Math.round(Hv * RES)); g.setTransform(RES, 0, 0, RES, 0, 0);
+    dpr = Math.min(2, devicePixelRatio || 1); ec.width = Math.max(1, Math.round(Wv * dpr)); ec.height = Math.max(1, Math.round(Hv * dpr)); eg.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
   // karakterin ekrandaki yeri (yürürse sis açıklığı onunla kayar)
   const where = () => {
     let x = Wv / 2, y = Hv / 2;
@@ -177,6 +277,21 @@ function kdrPlay(p) {
       g.globalAlpha = a.a * on; g.fillRect((a.x + Math.sin(t * 1.3 + a.sw) * .012) * Wv, a.y * Hv, a.s, a.s);
     }
     g.globalAlpha = 1;
+    // kırmızı gözler: silüet oturunca bir parlamayla yanar, hafifçe titreşir
+    eg.clearRect(0, 0, Wv, Hv);
+    const ek = mk01(KDR.k, .45, 1), eyes = performance.now() - (KDR.eyesAt || 0) < 150 ? KDR.eyes || [] : [];
+    if (ek > 0 && eyes.length) {
+      const fl = .86 + .14 * Math.sin(now / 55) * Math.sin(now / 137), ign = Math.exp(-Math.max(0, t - .85) * 5) * mk01(t, .7, .85);
+      eg.globalCompositeOperation = 'lighter';
+      for (const [x, y, s] of eyes) {
+        const rr = s * (3.2 + ign * 3), rg = eg.createRadialGradient(x, y, 0, x, y, rr);
+        rg.addColorStop(0, `rgba(255,70,50,${(.32 * ek * fl + ign * .3).toFixed(3)})`); rg.addColorStop(.45, `rgba(220,10,10,${(.14 * ek * fl + ign * .12).toFixed(3)})`); rg.addColorStop(1, 'rgba(160,0,0,0)');
+        eg.fillStyle = rg; eg.fillRect(x - rr, y - rr, rr * 2, rr * 2);
+      }
+      eg.globalCompositeOperation = 'source-over'; eg.globalAlpha = ek;
+      for (const [x, y, s] of eyes) { eg.fillStyle = ign > .3 ? '#ffd2c4' : '#ff2a22'; const q = Math.max(1, s); eg.fillRect(Math.round((x - q / 2) * dpr) / dpr, Math.round((y - q / 2) * dpr) / dpr, Math.ceil(q * dpr) / dpr, Math.ceil(q * dpr) / dpr); }
+      eg.globalAlpha = 1;
+    }
     KDR.raf = requestAnimationFrame(frame);
   };
   KDR.who = p; KDR.k = 0;
