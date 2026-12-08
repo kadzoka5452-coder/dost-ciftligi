@@ -1008,8 +1008,8 @@ addEventListener('load', () => {
 });
 
 // ---- can aktarma: Kadir canından bir kısmını Mehlika'ya verir; Mehlika 1 sn hasar almaz ----
-const KGB_GIVE = 20, KGB_GIVE_CD = 3000, KGB_GIVE_FAR = 10, KGB_SHIELD = 1000;
-KGB.links = []; KGB.shield = {}; KGB.giveAt = 0; KGB.giveHint = false; KGB.gbtn = null;
+const KGB_GIVE = 20, KGB_GIVE_CD = 3000, KGB_GIVE_FAR = 10, KGB_SHIELD = 1000, KGB_TRAVEL = 550;
+KGB.links = []; KGB.gp = []; KGB.gpT = 0; KGB.pulse = null; KGB.giveAt = 0; KGB.giveHint = false; KGB.gbtn = null;
 const gbPos = p => p === me ? [p.x, p.y] : [p.rx ?? p.x, p.ry ?? p.y];
 // aynı haritadaki en yakın Mehlika
 function gbGiveTarget() {
@@ -1049,46 +1049,97 @@ function gbGiveFx(ev) {
     if (me.name === ev.from) { me.hp = Math.max(1, me.hp - ev.n); toast(`💞 ${ev.to} için ${ev.n} canını verdin.`); }
     if (me.name === ev.to) {
       if (!me.faint) me.hp = Math.min(HPMAX, me.hp + ev.n);
-      me.inv = Math.max(me.inv || 0, Date.now() + KGB_SHIELD);   // hurtMe bu süre boyunca hasarı yok sayar
+      me.inv = Math.max(me.inv || 0, Date.now() + KGB_TRAVEL + KGB_SHIELD);   // ışık ona ulaştığı andan itibaren 1 sn; hurtMe bu sürede hasarı yok sayar
       toast(`💞 ${ev.from} sana ${ev.n} can verdi! 1 saniye hasar almazsın.`);
       if (typeof vibrate === 'function') try { vibrate([20, 40, 20]); } catch (e) { }
     }
     if (me.map === ev.map) {
-      KGB.links.push({ from: ev.from, to: ev.to, at: nowp, until: nowp + 750 });
-      KGB.shield[ev.to] = { at: nowp, until: nowp + KGB_SHIELD };
+      KGB.links.push({ from: ev.from, to: ev.to, at: nowp, side: Math.random() < .5 ? -1 : 1 });
+      const who = gbFind(ev.from); if (who) KGB.pulse = { who, at: nowp };
       gbGiveChime();
     }
   } catch (e) { }
 }
+// ses: gölgenin uğultusu, ardından ışığın çınlaması
 function gbGiveChime() {
   if (typeof SND === 'undefined' || !SND.ctx || SETTINGS.sfx <= 0) return;
-  try { tn({ f: 330, f2: 660, dur: .5, g: .05, at: .02 }); [660, 880, 1320].forEach((f, i) => tn({ f, dur: .7, g: .04, at: .01, when: .35 + i * .07 })); } catch (e) { }
+  try {
+    nz({ dur: .6, type: 'bandpass', f: 260, f2: 1600, q: .8, g: .05, at: .12, when: 0 });
+    tn({ f: 92, f2: 46, dur: .5, g: .06, at: .03 });
+    [784, 1046, 1318, 1568].forEach((f, i) => tn({ f, dur: 1, g: .042 - i * .006, at: .01, when: KGB_TRAVEL / 1000 - .03 + i * .06 }));
+  } catch (e) { }
 }
-// akan can: Kadir'den Mehlika'ya kızıldan altına dönen kıvrımlı bir ışık akışı; Mehlika'nın çevresinde altın kalkan
+// gölgeden ışığa: Kadir bir an gölgeye bürünür, içinden kızıl közler saçan kara bir ruh çıkar,
+// yolda ışığa dönüşür; Mehlika'ya varınca altın bir patlama olur ve kanatları ile halesi belirir
+function gbSpark(x, y, vx, vy, life, c, s, add) { if (KGB.gp.length < 220) KGB.gp.push({ x, y, vx, vy, l: life, L: life, c, s, add }); }
 function gbDrawGive(nowp) {
   if (typeof ctx === 'undefined' || typeof me === 'undefined') return;
-  KGB.links = KGB.links.filter(l => l.until > nowp);
-  const sh = Object.entries(KGB.shield).filter(([n, s]) => s.until > nowp || (delete KGB.shield[n], false));
-  if (!KGB.links.length && !sh.length) return;
-  const g = ctx; g.save(); g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z); g.globalCompositeOperation = 'lighter';
+  const dt = Math.min(.05, KGB.gpT ? (nowp - KGB.gpT) / 1000 : .016); KGB.gpT = nowp;
+  const busy = !!document.getElementById('kdr'), P = KGB.pulse;
+  if (P) {   // Kadir'in kısa gölge nabzı: silüet, kızıl gözler, ayağının altında küçük fırtına
+    const u = (nowp - P.at) / 1000;
+    if (u >= 1 || busy) { if (!busy && KDR.who === P.who) { KDR.who = null; KDR.k = 0; } KGB.pulse = null; }
+    else { KDR.who = P.who; KDR.k = .72 * Math.sin(Math.PI * Math.min(1, u)); }
+  }
+  KGB.links = KGB.links.filter(l => nowp - l.at < KGB_TRAVEL + 900);
+  if (!KGB.links.length && !KGB.gp.length) return;
+  const g = ctx; g.save(); g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z);
+  const TR = KGB_TRAVEL / 1000;
   for (const l of KGB.links) {
     const a = gbFind(l.from), b = gbFind(l.to); if (!a || !b || a.map !== me.map || b.map !== me.map) continue;
-    const [ax, ay] = gbPos(a), [bx, by] = gbPos(b), x0 = ax * T, y0 = ay * T - 12, x1 = bx * T, y1 = by * T - 12;
-    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 18 - Math.hypot(x1 - x0, y1 - y0) * .15, u0 = (nowp - l.at) / (l.until - l.at);
-    for (let i = 0; i < 16; i++) {
-      const u = Math.max(0, Math.min(1, u0 * 1.6 - i * .045)); if (u <= 0 || u >= 1) continue;
-      const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * mx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * my + u * u * y1;
-      const r = Math.round(mkLerp(200, 255, u)), gg = Math.round(mkLerp(30, 230, u)), bb = Math.round(mkLerp(30, 150, u)), sz = i === 0 ? 3 : 2;
-      g.fillStyle = `rgba(${r},${gg},${bb},${(1 - i / 16).toFixed(3)})`; g.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
+    const [ax, ay] = gbPos(a), [bx, by] = gbPos(b), x0 = ax * T, y0 = ay * T - 11, x1 = bx * T, y1 = by * T - 11;
+    const d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d, bend = Math.min(24, d * .4) * l.side;
+    const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend - 10 - d * .15;
+    const bez = u => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1];
+    const tt = (nowp - l.at) / 1000;
+    // çıkış: Kadir'in göğsünden kara bir duman püskürür
+    if (!l.puff) { l.puff = 1; for (let i = 0; i < 14; i++) { const an = Math.random() * 6.283, sp = 6 + Math.random() * 14; gbSpark(x0, y0 + 4, Math.cos(an) * sp, Math.sin(an) * sp * .6 - 6, .5 + Math.random() * .4, Math.random() < .3 ? '#ff3a24' : '#0c0b10', Math.random() < .3 ? 1 : 2, false); } }
+    if (tt < .4) { const k = tt / .4, pr = 6 + 14 * k, pg = g.createRadialGradient(x0, y0 + 6, 0, x0, y0 + 6, pr); pg.addColorStop(0, `rgba(4,4,8,${(.55 * (1 - k)).toFixed(3)})`); pg.addColorStop(1, 'rgba(4,4,8,0)'); g.fillStyle = pg; g.fillRect(x0 - pr, y0 + 6 - pr, pr * 2, pr * 2); }
+    // yol: incelen kara ruh şeridi; başı yol boyunca ışığa döner
+    if (tt < TR + .3) {
+      const hu = mkInOut(Math.min(1, tt / TR)), shrink = mk01(tt, TR, TR + .3), N = 22, pts = [];
+      for (let i = 0; i < N; i++) {
+        const u = Math.max(0, hu - (i * .03) * (1 - shrink)), q = i / (N - 1);
+        let [x, y] = bez(u); const w = Math.sin(i * .85 - nowp / 50) * q * 2.4; x += nx * w; y += ny * w;
+        pts.push([x, y, (.35 + 2.5 * Math.pow(1 - q, 1.3)) * (1 - shrink * .8)]);
+      }
+      const light = mk01(hu, .3, .92), [hx, hy] = pts[0], [tx, ty] = pts[N - 1], al = 1 - shrink;
+      g.globalAlpha = .28 * al * (1 - light * .6); g.fillStyle = '#9a9aae'; kdrRibbon(g, pts, .9);   // soluk hale: karanlık zeminde seçilsin
+      const gr = g.createLinearGradient(tx, ty, hx, hy);
+      gr.addColorStop(0, 'rgba(5,5,8,.92)'); gr.addColorStop(Math.max(.02, Math.min(.98, 1 - light * .85)), 'rgba(12,9,14,.96)');
+      gr.addColorStop(1, light > .02 ? `rgb(255,${Math.round(mkLerp(110, 240, light))},${Math.round(mkLerp(70, 185, light))})` : 'rgb(12,9,14)');
+      g.globalAlpha = al; g.fillStyle = gr; kdrRibbon(g, pts, 0);
+      g.globalCompositeOperation = 'lighter';
+      const hr = 6 + light * 7, hc = light < .45 ? '255,50,30' : '255,226,150', hg = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
+      hg.addColorStop(0, `rgba(${hc},${(.6 * al).toFixed(3)})`); hg.addColorStop(1, `rgba(${hc},0)`); g.fillStyle = hg; g.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      if (tt < TR) {
+        for (let k = 0; k < 2; k++) { const p = pts[6 + Math.floor(Math.random() * (N - 6))]; if (Math.random() < .55) gbSpark(p[0], p[1], (Math.random() - .5) * 8, -4 - Math.random() * 8, .45 + Math.random() * .35, Math.random() < .55 ? '#ff3a24' : '#16141c', 1, false); }
+        if (light > .35) gbSpark(hx, hy, (Math.random() - .5) * 14, (Math.random() - .5) * 14, .4 + Math.random() * .3, Math.random() < .5 ? '#fff4d0' : '#ffd36a', 1, true);
+      }
+    }
+    // varış: altın patlama ve Mehlika'nın kanatları ile halesi
+    if (tt >= TR && !l.hit) {
+      l.hit = 1;
+      for (let i = 0; i < 22; i++) { const an = i / 22 * 6.283 + Math.random() * .2, sp = 16 + Math.random() * 22; gbSpark(x1, y1, Math.cos(an) * sp, Math.sin(an) * sp * .7, .5 + Math.random() * .4, i % 3 ? '#ffe6a0' : '#ffffff', i % 4 ? 1 : 2, true); }
+      if (typeof MHK !== 'undefined' && MHK.aura && !(MHK.aura[b.name] && MHK.aura[b.name].hide)) MHK.aura[b.name] = { hide: false, show: nowp, until: nowp + 2300 };
+    }
+    if (tt >= TR && tt < TR + .7) {
+      const k = (tt - TR) / .7, r = 4 + 22 * mkOut3(k);
+      g.globalCompositeOperation = 'lighter';
+      const fg = g.createRadialGradient(x1, y1, 0, x1, y1, 16); fg.addColorStop(0, `rgba(255,244,210,${(.7 * (1 - k)).toFixed(3)})`); fg.addColorStop(1, 'rgba(255,244,210,0)'); g.fillStyle = fg; g.fillRect(x1 - 16, y1 - 16, 32, 32);
+      g.strokeStyle = `rgba(255,232,160,${(.8 * (1 - k)).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(x1, y1 + 8, r, r * .35, 0, 0, 7); g.stroke();
+      g.globalCompositeOperation = 'source-over';
     }
   }
-  for (const [n, s] of sh) {
-    const p = gbFind(n); if (!p || p.map !== me.map) continue;
-    const [x, y] = gbPos(p), k = Math.min(1, (nowp - s.at) / 120) * Math.min(1, (s.until - nowp) / 250), X = x * T, Y = y * T - 11, rr = 13 + Math.sin(nowp / 70) * .6;
-    const rg = g.createRadialGradient(X, Y, rr * .55, X, Y, rr); rg.addColorStop(0, 'rgba(255,230,150,0)'); rg.addColorStop(.85, `rgba(255,226,140,${(.35 * k).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,226,140,0)');
-    g.fillStyle = rg; g.fillRect(X - rr, Y - rr, rr * 2, rr * 2);
-    g.strokeStyle = `rgba(255,240,190,${(.75 * k).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(X, Y, rr - 1, rr - 1, 0, 0, 7); g.stroke();
+  // közler ve kıvılcımlar
+  for (let i = KGB.gp.length - 1; i >= 0; i--) {
+    const p = KGB.gp[i]; p.l -= dt; if (p.l <= 0) { KGB.gp.splice(i, 1); continue; }
+    p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= Math.pow(.15, dt); p.vy = p.vy * Math.pow(.15, dt) - (p.add ? 4 : 10) * dt;
+    g.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; g.globalAlpha = Math.min(1, p.l / p.L * 1.6);
+    g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
   }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   g.restore();
 }
 function gbGiveButton() {
