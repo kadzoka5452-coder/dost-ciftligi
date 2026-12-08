@@ -113,6 +113,7 @@ addEventListener('keydown', e => {
   try { if (!running || e.repeat) return; } catch (x) { return; }
   const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
   if (document.querySelector('.modal:not(.hidden):not(#dayScreen)')) return;
+  if (!e.key) return;
   const k = e.key.toLowerCase();
   if ((k === 'z' || k === 'x') && typeof selectSlot === 'function') { e.preventDefault(); selectSlot(((selIdx + (k === 'x' ? 1 : -1)) % HOT_N + HOT_N) % HOT_N); }
 });

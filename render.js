@@ -507,6 +507,20 @@ function drawTool(g, p, X, Y, held) {
     g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 14, a0, a1); g.stroke(); g.restore();
   }
 }
+// ---------- Çizim hatası kurtarma ----------
+// bir öğenin çizimi yarıda kalırsa: kamerayı geri kur, saydamlık/karışımı sıfırla, hatayı bir kez yaz.
+// açık kalmış save() katmanları kare bitince ctxReset ile boşaltılır (kare sonunda meşru açık katman olmaz).
+let ctxLeak = false; const entErrSeen = new Set();
+function entErr(g, err, tr) {
+  const msg = String(err && err.message || err);
+  if (!entErrSeen.has(msg) && entErrSeen.size < 40) { entErrSeen.add(msg); console.error('[Yeşiltepe] çizim hatası:', err); }
+  try { if (tr) g.setTransform(tr); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.filter = 'none'; } catch (e) { }
+  ctxLeak = true;
+}
+function ctxReset() {
+  if (!ctxLeak) return; ctxLeak = false;
+  try { for (let i = 0; i < 16; i++) ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } catch (e) { }
+}
 // ---------- Efektler ----------
 const FX = []; let camShake = 0;
 function shake(m) { camShake = Math.max(camShake, m); }
@@ -730,7 +744,10 @@ function render(dt) {
     const corners = [[X, Y, 4, 1], [X, Y, 1, 4], [X + 12, Y, 4, 1], [X + 15, Y, 1, 4], [X, Y + 15, 4, 1], [X, Y + 12, 1, 4], [X + 12, Y + 15, 4, 1], [X + 15, Y + 12, 1, 4]];
     g.fillStyle = OUTC; corners.forEach(([a, b, w, h]) => g.fillRect(a - .5, b - .5, w + 1, h + 1)); g.fillStyle = '#fff'; corners.forEach(q => g.fillRect(...q));
   }
-  ents.sort((a, b) => a.y - b.y); for (const e of ents) e.f();
+  ents.sort((a, b) => a.y - b.y);
+  // tek bir öğenin (ör. bozuk veriyle gelen bir oyuncu) hatası karenin geri kalanını durdurmasın
+  const entTr = g.getTransform();
+  for (const e of ents) { try { e.f(); } catch (err) { entErr(g, err, entTr); } }
   for (const f of lateTags) f(); // köylü isimleri ağaç/binaların arkasında kalmasın
   drawWalkMark(g, now); drawEditOverlay(g, m, now); drawFestDeco(g, m, now); drawPlacement(g, m, now); drawShore(g, m, now); drawRanch(g, m, now);
   if (m.id === 'farm' && W.build && W.build.b === 'house') {

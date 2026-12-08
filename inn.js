@@ -319,7 +319,7 @@ function arcHiAction(pid, a, r) { const p = pid === 'host' ? me : others[pid], n
 
 // ---------------- sürprizler (easter egg) ----------------
 const KONAMI = ['arrowup', 'arrowup', 'arrowdown', 'arrowdown', 'arrowleft', 'arrowright', 'arrowleft', 'arrowright', 'b', 'a']; let konamiI = 0, rainbowUntil = 0;
-addEventListener('keydown', e => { const k = e.key.toLowerCase(); konamiI = k === KONAMI[konamiI] ? konamiI + 1 : (k === KONAMI[0] ? 1 : 0); if (konamiI === KONAMI.length) { konamiI = 0; rainbowUntil = Date.now() + 60000; toast('🌈 Gizli kod! 60 saniye boyunca gökkuşağı izi!'); sfx('catch'); } });
+addEventListener('keydown', e => { const k = (e.key || '').toLowerCase(); konamiI = k === KONAMI[konamiI] ? konamiI + 1 : (k === KONAMI[0] ? 1 : 0); if (konamiI === KONAMI.length) { konamiI = 0; rainbowUntil = Date.now() + 60000; toast('🌈 Gizli kod! 60 saniye boyunca gökkuşağı izi!'); sfx('catch'); } });
 function eggTick() {
   if (!running || !W) return;
   if (Date.now() < rainbowUntil && me.moving && Math.random() < .7) particles.push({ x: me.x * T + (Math.random() - .5) * 6, y: me.y * T - 4, vx: (Math.random() - .5) * 20, vy: -15, l: .6, c: `hsl(${(Date.now() / 5) % 360},90%,60%)`, s: 2 });

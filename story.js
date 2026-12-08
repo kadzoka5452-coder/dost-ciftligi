@@ -100,7 +100,7 @@ function playStory(id) {
   };
   M.onpointerdown = e => { if (e.target.id === 'storySkip') return; e.preventDefault(); next(); };
   $('storySkip').onclick = done;
-  storyKey = e => { if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'e') next(); if (e.key === 'Escape') done(); };
+  storyKey = e => { if (e.key === ' ' || e.key === 'Enter' || (e.key || '').toLowerCase() === 'e') next(); if (e.key === 'Escape') done(); };
   setLine();
   const cvs = $('storyCv'), g = cvs.getContext('2d'); g.imageSmoothingEnabled = false;
   const loop = () => {

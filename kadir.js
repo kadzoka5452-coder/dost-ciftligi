@@ -818,9 +818,11 @@ function gbChime() {
 // ışık sütunu (merdivenin üstünde) ve ekran dışındaysa ona dönük altın ok
 function gbDrawBeam(B, nowp) {
   if (B.x == null || typeof ctx === 'undefined') return;
-  const k = Math.min(1, (nowp - B.at) / 500) * Math.min(1, (B.until - nowp) / 2500), g = ctx;
+  const k = Math.max(0, Math.min(1, (nowp - B.at) / 500) * Math.min(1, (B.until - nowp) / 2500)), g = ctx;
   const X = (B.x + .5) * T, Yb = (B.y + .85) * T, H = 100;
+  if (!Number.isFinite(X) || !Number.isFinite(Yb)) return;
   g.save();
+  try {   // çizim yarıda kalsa da canvas durumu mutlaka geri alınır
   g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z); g.globalCompositeOperation = 'lighter';
   const pu = .85 + .15 * Math.sin(nowp / 260);
   const bg = g.createLinearGradient(0, Yb - H, 0, Yb); bg.addColorStop(0, 'rgba(255,236,170,0)'); bg.addColorStop(.45, `rgba(255,232,160,${(.2 * k * pu).toFixed(3)})`); bg.addColorStop(1, `rgba(255,246,210,${(.5 * k).toFixed(3)})`);
@@ -839,7 +841,7 @@ function gbDrawBeam(B, nowp) {
     g.shadowColor = 'rgba(255,220,120,.9)'; g.shadowBlur = 10 * s;
     g.fillStyle = '#ffe9a0'; g.beginPath(); g.moveTo(19 * s, 0); g.lineTo(-10 * s, -12 * s); g.lineTo(-5 * s, 0); g.lineTo(-10 * s, 12 * s); g.closePath(); g.fill();
   }
-  g.restore();
+  } finally { g.restore(); }
 }
 
 // ---- düğme ve F tuşu (yalnızca madende, gücü olan oyuncuya) ----
@@ -1036,9 +1038,13 @@ function gbGive() {
 function gbGiveAction(pid, a) {
   const r = { give: {} }, p = pid === 'host' ? me : others[pid];
   if (!p || !isKadir(p.name)) return r;
+  // sunucu tarafı bekleme: istemci kendi sayacını atlasa bile art arda aktarım yapılamaz
+  const now = Date.now(), lastAt = (KGB.giveHost || (KGB.giveHost = {}))[p.name] || 0;
+  if (now - lastAt < KGB_GIVE_CD - 400) return r;
   const t = gbAll().find(q => q && q !== p && q.name === a.to && gbIsMeh(q.name));
-  if (!t || t.map !== a.map) { r.msg = `${a.to} bu haritada değil.`; return r; }
-  const ev = { t: 'gbt', from: p.name, to: t.name, n: KGB_GIVE, map: a.map };
+  if (!t || t.map !== p.map) { r.msg = `${String(a.to || '').slice(0, 16)} bu haritada değil.`; return r; }
+  KGB.giveHost[p.name] = now;
+  const ev = { t: 'gbt', from: p.name, to: t.name, n: KGB_GIVE, map: p.map };
   gbGiveFx(ev); if (typeof broadcast === 'function') broadcast(ev);
   r.ok = true; return r;
 }
@@ -1083,11 +1089,14 @@ function gbDrawGive(nowp) {
   }
   KGB.links = KGB.links.filter(l => nowp - l.at < KGB_TRAVEL + 900);
   if (!KGB.links.length && !KGB.gp.length) return;
-  const g = ctx; g.save(); g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z);
+  const g = ctx; g.save();
+  try {   // çizim yarıda kalsa da canvas durumu mutlaka geri alınır
+  g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z);
   const TR = KGB_TRAVEL / 1000;
   for (const l of KGB.links) {
     const a = gbFind(l.from), b = gbFind(l.to); if (!a || !b || a.map !== me.map || b.map !== me.map) continue;
     const [ax, ay] = gbPos(a), [bx, by] = gbPos(b), x0 = ax * T, y0 = ay * T - 11, x1 = bx * T, y1 = by * T - 11;
+    if (!Number.isFinite(x0 + y0 + x1 + y1)) continue;
     const d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d, ny = (x1 - x0) / d, bend = Math.min(24, d * .4) * l.side;
     const cx = (x0 + x1) / 2 + nx * bend, cy = (y0 + y1) / 2 + ny * bend - 10 - d * .15;
     const bez = u => [(1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * cx + u * u * x1, (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * cy + u * u * y1];
@@ -1139,8 +1148,7 @@ function gbDrawGive(nowp) {
     g.globalCompositeOperation = p.add ? 'lighter' : 'source-over'; g.globalAlpha = Math.min(1, p.l / p.L * 1.6);
     g.fillStyle = p.c; g.fillRect(Math.round(p.x), Math.round(p.y), p.s, p.s);
   }
-  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  g.restore();
+  } finally { g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.restore(); }
 }
 function gbGiveButton() {
   const hud = document.getElementById('hud'); if (!hud) return null;

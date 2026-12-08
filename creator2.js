@@ -22,7 +22,7 @@
       <div class="cdBlock"><div class="cdRole">Yapım, tasarım ve geliştirme</div><div class="cdStudio"><span>🎮</span>KadirGameStudio</div></div>
       <div class="cdGrid"><div><b>🌾</b><span>160+ ekin</span></div><div><b>🧑‍🌾</b><span>Yaşayan köy</span></div><div><b>🕯️</b><span>Gizemli hikâye</span></div><div><b>🤝</b><span>Online ortak oyun</span></div></div>
       <div class="cdBlock"><div class="cdRole">Teşekkürler</div><p>Bu çiftlikte birlikte ekip biçen, balık tutan ve halay çeken herkese 💚</p></div>
-      <div class="cdVer">Sürüm 4.0 · HTML5 Canvas</div>`;
+      <div class="cdVer">Sürüm 0.5 · HTML5 Canvas</div>`;
     close.className = 'cdClose'; close.textContent = 'Kapat'; cc.appendChild(close);
     $('credits').addEventListener('pointerdown', e => { if (e.target.id === 'credits') $('credits').classList.add('hidden'); });
   }

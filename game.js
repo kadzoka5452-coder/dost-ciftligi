@@ -599,21 +599,46 @@ function startHostPeer() {
   });
   peer.on('disconnected', () => { if (role === 'host' && peer && !peer.destroyed) setTimeout(() => { if (peer && !peer.destroyed) peer.reconnect(); }, 2000); });
   peer.on('connection', c => {
-    c.on('data', d => onHostData(c, d));
+    // tek bir bozuk paket bağlantıyı ve oyunu düşürmesin
+    c.on('data', d => { try { onHostData(c, d); } catch (e) { console.error('[Yeşiltepe] misafirden gelen mesaj işlenemedi:', d && d.t, e); } });
     c.on('close', () => { conns = conns.filter(x => x !== c); const o = others[c.peer]; if (o) toast(`👋 ${o.name} ayrıldı`); delete others[c.peer]; });
     c.on('open', () => conns.push(c));
   });
 }
+// ağdan gelen oyuncu bilgisini temizle: eski sürümden ya da bozuk gelen bir paket çizimi ve oyunu bozmasın.
+// geçersiz alanlar atılır (eldeki eski değer korunur); yeni oyuncuya netNewPlayer varsayılanları verir.
+function netPlayer(p) {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+  const q = { ...p };
+  if (q.name != null) q.name = String(q.name).slice(0, 16); else delete q.name;
+  for (const k of ['x', 'y']) if (!Number.isFinite(q[k])) delete q[k];
+  if (!(Number.isInteger(q.dir) && q.dir >= 0 && q.dir < 4)) delete q.dir;
+  if (typeof q.map !== 'string') delete q.map;
+  if (q.look != null && typeof q.look !== 'object') delete q.look;
+  if (q.gl != null && typeof q.gl !== 'object') q.gl = null;
+  if (q.emote != null && typeof q.emote !== 'object') q.emote = null;
+  if (q.fb != null && !Array.isArray(q.fb)) q.fb = null;
+  if (q.tool != null && !(typeof q.tool === 'string' && Object.prototype.hasOwnProperty.call(IT, q.tool))) q.tool = null;
+  if (!Number.isFinite(q.sw)) q.sw = 0;
+  return q;
+}
+function netNewPlayer(p) { const o = { name: 'Çiftçi', map: 'farm', x: 27.5, y: 10.6, dir: 0, ...p }; o.rx = o.x; o.ry = o.y; return o; }
+function netMovePlayer(o, p) { if (p.map !== undefined && o.map !== p.map) { o.rx = p.x ?? o.x; o.ry = p.y ?? o.y; } Object.assign(o, p); }
 function onHostData(c, d) {
+  if (!d || typeof d !== 'object') return;
   if (d.t === 'hello') {
-    others[c.peer] = { ...d.p, id: c.peer, rx: d.p.x, ry: d.p.y };
+    const p = netPlayer(d.p); if (!p) return;
+    const o = others[c.peer] = netNewPlayer({ ...p, id: c.peer });
     c.send({ t: 'welcome', w: W, id: c.peer });
-    toast(`🎉 ${d.p.name} çiftliğe katıldı!`);
+    toast(`🎉 ${o.name} çiftliğe katıldı!`);
   } else if (d.t === 'p') {
-    const o = others[c.peer]; if (o) { if (o.map !== d.p.map) { o.rx = d.p.x; o.ry = d.p.y; } Object.assign(o, d.p, { id: c.peer }); }
+    const o = others[c.peer], p = netPlayer(d.p); if (o && p) netMovePlayer(o, { ...p, id: c.peer });
   } else if (d.t === 'act') {
-    const r = performAction(c.peer, d.a);
-    c.send({ t: 'res', rid: d.rid, give: r.give, msg: r.msg, dlg: r.dlg, hev: r.hev, statue: r.statue, bag: r.bag });
+    // eylem hata verse bile misafire mutlaka cevap dön: aksi halde işlemi askıda kalır
+    let r = null;
+    try { if (d.a && typeof d.a === 'object') r = performAction(c.peer, d.a); } catch (e) { console.error('[Yeşiltepe] misafir eylemi işlenemedi:', d.a && d.a.k, e); }
+    if (!r) r = { give: {}, msg: '⚠️ Bu işlem şu an yapılamadı, tekrar dene.' };
+    c.send({ t: 'res', rid: d.rid, give: r.give || {}, msg: r.msg, dlg: r.dlg, hev: r.hev, statue: r.statue, bag: r.bag });
     flushWorld();
   } else if (d.t === 'ixr') { ixRoute(d);
   } else if (d.t === 'chat') {
@@ -630,26 +655,27 @@ function joinGame(code) {
   peer.on('open', () => {
     hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
     hostConn.on('open', () => hostConn.send({ t: 'hello', p: pubMe() }));
-    hostConn.on('data', d => { if (d.t === 'welcome') clearTimeout(fail); onGuestData(d); });
+    hostConn.on('data', d => { if (d && d.t === 'welcome') clearTimeout(fail); try { onGuestData(d); } catch (e) { console.error('[Yeşiltepe] sunucudan gelen mesaj işlenemedi:', d && d.t, e); } });
     hostConn.on('close', () => { if (running) { toast('Bağlantı koptu 😢'); quitToMenu(); } });
   });
 }
 function onGuestData(d) {
+  if (!d || typeof d !== 'object') return;
   if (!W && d.t !== 'welcome') return;
   if (d.t === 'welcome') { W = d.w; me.id = d.id; startGame(); }
   else if (d.t === 'w') { const an = W.animals; Object.assign(W, d.w); for (const a of W.animals) { const o = an.find(q => q.id === a.id); if (o) { for (const k of ['rx', 'ry', 'x', 'y', 'dir', 'h', 'in', 'mood', 'mv', '_lx', '_ly', '_mvT', '_stT', '_wk']) if (o[k] !== undefined) a[k] = o[k]; } } refreshChest(); }
   else if (d.t === 'ps') {
     W.time = d.time; W.money = d.money;
     const seen = {};
-    for (const p of d.ps) {
-      if (p.id === me.id) continue; seen[p.id] = 1;
-      const o = others[p.id]; if (o) { if (o.map !== p.map) { o.rx = p.x; o.ry = p.y; } Object.assign(o, p); } else others[p.id] = { ...p, rx: p.x, ry: p.y };
+    for (const p0 of d.ps || []) {
+      const p = netPlayer(p0); if (!p || p.id == null || p.id === me.id) continue; seen[p.id] = 1;
+      const o = others[p.id]; if (o) netMovePlayer(o, p); else others[p.id] = netNewPlayer(p);
     }
     for (const id in others) if (!seen[id]) delete others[id];
-    for (const [id, x, y, dir, h, inn, mood, mv] of d.an) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; a.mv = mv; } }
+    for (const [id, x, y, dir, h, inn, mood, mv] of d.an || []) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; a.mv = mv; } }
     if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
-    for (const [id, map, x, y, dir, mv, wk] of d.np) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map || Math.hypot(x - s.x, y - s.y) > 3) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
+    for (const [id, map, x, y, dir, mv, wk] of d.np || []) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map || Math.hypot(x - s.x, y - s.y) > 3) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
   }
   else if (d.t === 'res') { applyRes(d); refreshChest(); }
   else if (d.t === 'day') onNewDay(d);
@@ -795,6 +821,7 @@ const keys = {};
 addEventListener('keydown', e => {
   const ae = document.activeElement;
   if (!running || (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable))) return;
+  if (!e.key) return; // tarayıcı otomatik doldurması ve bazı IME olayları tuşsuz gelir
   const k = e.key.toLowerCase();
   // açık bir pencere varken harf/rakam kısayolları çalışmaz (çanta kendi tuşuyla kapanabilir)
   const openM = document.querySelector('.modal:not(.hidden):not(#dayScreen)');
@@ -806,7 +833,7 @@ addEventListener('keydown', e => {
   if (k === 'i' || k === 'tab') { e.preventDefault(); toggleInv(); }
   if (e.key === 'Escape') togglePause();
 });
-addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('keyup', e => { if (e.key) keys[e.key.toLowerCase()] = false; });
 const joy = { id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
 const cv = $('c'), ctx = cv.getContext('2d', { alpha: false }); // opak tuval: telefonlarda daha hızlı birleştirme
 cv.addEventListener('pointerdown', e => { if (!running || joy.id !== null) return; joyDown(e); cv.setPointerCapture(e.pointerId); });
@@ -1067,6 +1094,8 @@ let frameErrN = 0, frameErrLast = '';
 function frameErr(e) {
   frameErrN++; const msg = String(e && e.message || e);
   if (msg !== frameErrLast) { frameErrLast = msg; console.error('[Yeşiltepe] kare hatası:', e); }
+  // yarıda kalan çizimin açık bıraktığı save() katmanlarını ve saydamlık/karışım ayarını geri al: sonraki kareler bozuk görünmesin
+  try { if (typeof ctx !== 'undefined' && ctx) { for (let i = 0; i < 16; i++) ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } } catch (e2) { }
   if (frameErrN === 1 || frameErrN % 600 === 0) { try { saveWorld(); toast('⚠️ Küçük bir hata oldu, oyun kaydedildi ve devam ediyor.'); } catch (e2) { } }
 }
 function frame(t) {
@@ -1076,7 +1105,7 @@ function frame(t) {
   if (typeof IS_TOUCH !== 'undefined' && IS_TOUCH && frame.iv && frame.iv < 9.5 && (frame.odd = !frame.odd)) { requestAnimationFrame(frame); return; }
   const dt = Math.min(.05, (t - last) / 1000); last = t;
   // tek karelik bir hata oyunu dondurmasın: döngü her durumda sürer
-  try { if (running && W) { update(dt); render(dt); } } catch (e) { frameErr(e); }
+  try { if (running && W) { update(dt); render(dt); if (typeof ctxReset === 'function') ctxReset(); } } catch (e) { frameErr(e); }
   requestAnimationFrame(frame);
 }
 setInterval(() => {

@@ -45,7 +45,8 @@ const KEY_HELP = [
 addEventListener('keydown', e => {
   if (typeof running === 'undefined' || !running || e.repeat) return;
   const tag = document.activeElement && document.activeElement.tagName; if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-  const openM = document.querySelector('.modal:not(.hidden):not(#dayScreen)'); if (openM && !(openM.id === 'worldMap' && e.key.toLowerCase() === 'm')) return;
+  const openM = document.querySelector('.modal:not(.hidden):not(#dayScreen)'); if (openM && !(openM.id === 'worldMap' && (e.key || '').toLowerCase() === 'm')) return;
+  if (!e.key) return;
   const k = e.key.toLowerCase();
   if (k === 'm' && typeof openWorldMap === 'function') { e.preventDefault(); const wm = document.getElementById('worldMap') || document.getElementById('wmModal'); if (wm && !wm.classList.contains('hidden')) wm.classList.add('hidden'); else openWorldMap(); }
   else if (k === 'g' && typeof toggleEmotes === 'function') { e.preventDefault(); toggleEmotes(); }

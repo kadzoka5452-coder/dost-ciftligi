@@ -255,7 +255,7 @@ openArcade = function () {
     cv2.addEventListener('pointerdown', e => { if (!ARC2.on && !ARC2.over) return; if (ARC2.over) return; ARC2.touch = pos(e); ARC2.tv = [0, 0]; cv2.setPointerCapture(e.pointerId); });
     cv2.addEventListener('pointermove', e => { if (!ARC2.touch) return; const [x, y] = pos(e); ARC2.tv = [x - ARC2.touch[0], y - ARC2.touch[1]]; });
     const up = () => { ARC2.touch = null; ARC2.tv = [0, 0]; }; cv2.addEventListener('pointerup', up); cv2.addEventListener('pointercancel', up);
-    addEventListener('keydown', e => { if (!ARC2.on || M.classList.contains('hidden')) return; if (e.key === 'p' || e.key === 'P') arc2Pause(); if (e.key.startsWith('Arrow')) e.preventDefault(); });
+    addEventListener('keydown', e => { if (!ARC2.on || M.classList.contains('hidden')) return; if (e.key === 'p' || e.key === 'P') arc2Pause(); if ((e.key || '').startsWith('Arrow')) e.preventDefault(); });
   }
   M.classList.remove('hidden'); ARC2.over = false; ARC2.title = true; $('arc2Start').textContent = '▶ Başla'; arc2TitleLoop(performance.now());
 };
