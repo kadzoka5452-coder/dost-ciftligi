@@ -1007,6 +1007,133 @@ addEventListener('load', () => {
   );
 });
 
+// ---- can aktarma: Kadir canından bir kısmını Mehlika'ya verir; Mehlika 1 sn hasar almaz ----
+const KGB_GIVE = 20, KGB_GIVE_CD = 3000, KGB_GIVE_FAR = 10, KGB_SHIELD = 1000;
+KGB.links = []; KGB.shield = {}; KGB.giveAt = 0; KGB.giveHint = false; KGB.gbtn = null;
+const gbPos = p => p === me ? [p.x, p.y] : [p.rx ?? p.x, p.ry ?? p.y];
+// aynı haritadaki en yakın Mehlika
+function gbGiveTarget() {
+  if (typeof me === 'undefined' || !me || !isKadir(me.name)) return null;
+  let best = null, bd = 1e9;
+  for (const p of Object.values(typeof others !== 'undefined' ? others : {})) {
+    if (!p || p.map !== me.map || !gbIsMeh(p.name)) continue;
+    const [x, y] = gbPos(p), d = Math.hypot(x - me.x, y - me.y); if (d < bd) { bd = d; best = p; }
+  }
+  return best ? { p: best, d: bd } : null;
+}
+function gbGive() {
+  if (typeof running === 'undefined' || !running) return;
+  const T0 = gbGiveTarget(); if (!T0) return;
+  if (anyModalOpen() || (typeof storyPlaying !== 'undefined' && storyPlaying) || me.faint) return;
+  const now = Date.now();
+  if (now - KGB.giveAt < KGB_GIVE_CD) return;
+  if (T0.p.faint) { toast(`${T0.p.name} baygın, önce onu ayağa kaldır.`); return; }
+  if (T0.d > KGB_GIVE_FAR) { toast('Biraz daha yaklaş.'); return; }
+  if (me.hp <= KGB_GIVE) { toast('Aktaracak kadar canın yok.'); return; }
+  KGB.giveAt = now; act({ k: 'gbGive', to: T0.p.name });
+}
+// sunucu: doğrula ve herkese duyur (canlar her oyuncunun kendi cihazında değişir)
+function gbGiveAction(pid, a) {
+  const r = { give: {} }, p = pid === 'host' ? me : others[pid];
+  if (!p || !isKadir(p.name)) return r;
+  const t = gbAll().find(q => q && q !== p && q.name === a.to && gbIsMeh(q.name));
+  if (!t || t.map !== a.map) { r.msg = `${a.to} bu haritada değil.`; return r; }
+  const ev = { t: 'gbt', from: p.name, to: t.name, n: KGB_GIVE, map: a.map };
+  gbGiveFx(ev); if (typeof broadcast === 'function') broadcast(ev);
+  r.ok = true; return r;
+}
+function gbGiveFx(ev) {
+  try {
+    if (typeof me === 'undefined' || !me) return;
+    const nowp = performance.now();
+    if (me.name === ev.from) { me.hp = Math.max(1, me.hp - ev.n); toast(`💞 ${ev.to} için ${ev.n} canını verdin.`); }
+    if (me.name === ev.to) {
+      if (!me.faint) me.hp = Math.min(HPMAX, me.hp + ev.n);
+      me.inv = Math.max(me.inv || 0, Date.now() + KGB_SHIELD);   // hurtMe bu süre boyunca hasarı yok sayar
+      toast(`💞 ${ev.from} sana ${ev.n} can verdi! 1 saniye hasar almazsın.`);
+      if (typeof vibrate === 'function') try { vibrate([20, 40, 20]); } catch (e) { }
+    }
+    if (me.map === ev.map) {
+      KGB.links.push({ from: ev.from, to: ev.to, at: nowp, until: nowp + 750 });
+      KGB.shield[ev.to] = { at: nowp, until: nowp + KGB_SHIELD };
+      gbGiveChime();
+    }
+  } catch (e) { }
+}
+function gbGiveChime() {
+  if (typeof SND === 'undefined' || !SND.ctx || SETTINGS.sfx <= 0) return;
+  try { tn({ f: 330, f2: 660, dur: .5, g: .05, at: .02 }); [660, 880, 1320].forEach((f, i) => tn({ f, dur: .7, g: .04, at: .01, when: .35 + i * .07 })); } catch (e) { }
+}
+// akan can: Kadir'den Mehlika'ya kızıldan altına dönen kıvrımlı bir ışık akışı; Mehlika'nın çevresinde altın kalkan
+function gbDrawGive(nowp) {
+  if (typeof ctx === 'undefined' || typeof me === 'undefined') return;
+  KGB.links = KGB.links.filter(l => l.until > nowp);
+  const sh = Object.entries(KGB.shield).filter(([n, s]) => s.until > nowp || (delete KGB.shield[n], false));
+  if (!KGB.links.length && !sh.length) return;
+  const g = ctx; g.save(); g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z); g.globalCompositeOperation = 'lighter';
+  for (const l of KGB.links) {
+    const a = gbFind(l.from), b = gbFind(l.to); if (!a || !b || a.map !== me.map || b.map !== me.map) continue;
+    const [ax, ay] = gbPos(a), [bx, by] = gbPos(b), x0 = ax * T, y0 = ay * T - 12, x1 = bx * T, y1 = by * T - 12;
+    const mx = (x0 + x1) / 2, my = Math.min(y0, y1) - 18 - Math.hypot(x1 - x0, y1 - y0) * .15, u0 = (nowp - l.at) / (l.until - l.at);
+    for (let i = 0; i < 16; i++) {
+      const u = Math.max(0, Math.min(1, u0 * 1.6 - i * .045)); if (u <= 0 || u >= 1) continue;
+      const x = (1 - u) * (1 - u) * x0 + 2 * (1 - u) * u * mx + u * u * x1, y = (1 - u) * (1 - u) * y0 + 2 * (1 - u) * u * my + u * u * y1;
+      const r = Math.round(mkLerp(200, 255, u)), gg = Math.round(mkLerp(30, 230, u)), bb = Math.round(mkLerp(30, 150, u)), sz = i === 0 ? 3 : 2;
+      g.fillStyle = `rgba(${r},${gg},${bb},${(1 - i / 16).toFixed(3)})`; g.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
+    }
+  }
+  for (const [n, s] of sh) {
+    const p = gbFind(n); if (!p || p.map !== me.map) continue;
+    const [x, y] = gbPos(p), k = Math.min(1, (nowp - s.at) / 120) * Math.min(1, (s.until - nowp) / 250), X = x * T, Y = y * T - 11, rr = 13 + Math.sin(nowp / 70) * .6;
+    const rg = g.createRadialGradient(X, Y, rr * .55, X, Y, rr); rg.addColorStop(0, 'rgba(255,230,150,0)'); rg.addColorStop(.85, `rgba(255,226,140,${(.35 * k).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,226,140,0)');
+    g.fillStyle = rg; g.fillRect(X - rr, Y - rr, rr * 2, rr * 2);
+    g.strokeStyle = `rgba(255,240,190,${(.75 * k).toFixed(3)})`; g.lineWidth = 1; g.beginPath(); g.ellipse(X, Y, rr - 1, rr - 1, 0, 0, 7); g.stroke();
+  }
+  g.restore();
+}
+function gbGiveButton() {
+  const hud = document.getElementById('hud'); if (!hud) return null;
+  if (KGB.gbtn && KGB.gbtn.isConnected) return KGB.gbtn;
+  const b = document.createElement('button'); b.className = 'wood'; b.id = 'gbGiveBtn';
+  b.style.cssText = 'position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 262px);width:66px;height:50px;padding:2px 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;pointer-events:auto;font-family:inherit';
+  b.innerHTML = '<span style="font-size:20px">💞</span><small style="font-size:10px;letter-spacing:.04em">Can ver</small>';
+  b.onclick = e => { e.preventDefault(); e.stopPropagation(); gbGive(); };
+  hud.appendChild(b); return (KGB.gbtn = b);
+}
+setInterval(() => {
+  try {
+    const T0 = typeof running !== 'undefined' && running ? gbGiveTarget() : null;
+    const b = (T0 || KGB.gbtn) ? gbGiveButton() : null; if (!b) return;
+    if (!T0) { b.style.display = 'none'; return; }
+    const pw = document.getElementById('gbBtn'), up = pw && pw.style.display !== 'none';
+    b.style.bottom = `calc(env(safe-area-inset-bottom) + ${up ? 318 : 262}px)`;
+    const ok = T0.d <= KGB_GIVE_FAR && me.hp > KGB_GIVE && !T0.p.faint && Date.now() - KGB.giveAt >= KGB_GIVE_CD;
+    b.style.display = 'flex'; b.style.opacity = ok ? '1' : '.5';
+    b.title = `Can ver (H): ${T0.p.name} için ${KGB_GIVE} canını aktarır, o 1 saniye hasar almaz`;
+    if (!KGB.giveHint) { KGB.giveHint = true; toast(`💞 ${T0.p.name} yakınında: H tuşu ya da sağdaki 💞 düğmesiyle ona canından verebilirsin`); }
+  } catch (e) { }
+}, 400);
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.key || '').toLowerCase() !== 'h') return;
+  const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return;
+  if (!gbGiveTarget()) return;
+  e.preventDefault(); gbGive();
+});
+addEventListener('load', () => {
+  if (typeof performAction === 'function') { const op = performAction; performAction = function (pid, a) { if (a && a.k === 'gbGive') return gbGiveAction(pid, a); return op(pid, a); }; }
+  if (typeof onGuestData === 'function') { const og = onGuestData; onGuestData = function (d) { if (d && d.t === 'gbt') return gbGiveFx(d); return og(d); }; }
+  if (typeof render === 'function') { const orr = render; render = function (dt) { orr(dt); try { gbDrawGive(performance.now()); } catch (e) { } }; }
+  if (typeof L10N_UI !== 'undefined') Object.assign(L10N_UI, { 'Can ver': 'Give HP', 'Biraz daha yaklaş.': 'Get a little closer.', 'Aktaracak kadar canın yok.': "You don't have enough HP to give." });
+  if (typeof L10N_RX !== 'undefined') L10N_RX.push(
+    [/^(.+) için (\d+) canını verdin\.$/, 'You gave $2 HP to $1.'],
+    [/^(.+) sana (\d+) can verdi! 1 saniye hasar almazsın\.$/, "$1 gave you $2 HP! You can't be hurt for 1 second."],
+    [/^(.+) baygın, önce onu ayağa kaldır\.$/, '$1 has fainted, revive them first.'],
+    [/^(.+) bu haritada değil\.$/, '$1 is not on this map.'],
+    [/^Can ver \(H\): (.+) için (\d+) canını aktarır, o 1 saniye hasar almaz$/, "Give HP (H): gives $2 of your HP to $1, who can't be hurt for 1 second"],
+    [/^(.+) yakınında: H tuşu ya da sağdaki 💞 düğmesiyle ona canından verebilirsin$/, '$1 is nearby: press H or the 💞 button on the right to give them some of your HP'],
+  );
+});
+
 function kdrCanPlay(waited) { return !document.getElementById('kdr') && (typeof mhkCanPlay !== 'function' || mhkCanPlay(waited)); }
 
 // giriş algılama: yeni gelen oyuncular ve oyunu açan Kadir'in kendisi
