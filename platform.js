@@ -19,7 +19,7 @@ function platformAsk(force) {
   d.innerHTML = `<div class="ppBox"><div class="ppHead"><b>${plT('Nerede oynuyorsun?')}</b><span>${plT('Kontroller seçtiğin cihaza göre ayarlanır.')}</span></div>
     <div class="ppCards">
       <button class="ppCard" data-p="pc"><div class="ppArt pc"><i class="scr"></i><i class="kb"></i><i class="ms"></i></div><b>🖥️ ${plT('Bilgisayar')}</b><small>${plT('Klavye ve fare')}</small><div class="ppKeys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>E</kbd></div></button>
-      <button class="ppCard" data-p="mob"><div class="ppArt mob"><i class="ph"></i><i class="jy"></i><i class="bt"></i></div><b>📱 ${plT('Telefon / Tablet')}</b><small>${plT('Dokunmatik ekran')}</small><div class="ppKeys"><span>👆 ${plT('Dokun: yürü')}</span><span>👆👆 ${plT('Çift dokun: koş')}</span></div></button>
+      <button class="ppCard" data-p="mob"><div class="ppArt mob"><i class="ph"></i><i class="jy"></i><i class="bt"></i></div><b>📱 ${plT('Telefon / Tablet')}</b><small>${plT('Dokunmatik ekran')}</small><div class="ppKeys"><span>👆 ${plT('Dokun: yürü')}</span><span>👆👆 ${plT('Çift dokun: koş')}</span><span>✋ ${plT('Basılı tut: takip et')}</span></div></button>
     </div>
     <label class="ppRem"><input type="checkbox" id="ppRem" ${SETTINGS.platRem ? 'checked' : ''}> ${plT('Bir daha sorma')}</label></div>`;
   document.body.appendChild(d);

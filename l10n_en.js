@@ -426,7 +426,7 @@ Object.assign(L10N_UI, {
   '24 eşya saklar. Çiftliğe ya da madenin girişine koy, önüne gelip aç.': 'Stores 24 items. Place it on your farm or at the mine entrance, then open it from the front.',
 });
 Object.assign(L10N_UI, { 'FPS göstergesi': 'FPS meter', 'Ekranın üstünde kare hızını gösterir': 'Shows the frame rate at the top of the screen', 'Açık': 'On', 'Kapalı': 'Off' });
-Object.assign(L10N_UI, { 'Dokun: yürü': 'Tap: walk', 'Çift dokun: koş': 'Double-tap: run', '🎮 Yeni kontroller: dokunarak yürü, çift dokunuşla koş, tuş ipuçları': '🎮 New controls: tap to walk, double-tap to run, key hints' });
+Object.assign(L10N_UI, { 'Dokun: yürü': 'Tap: walk', 'Çift dokun: koş': 'Double-tap: run', 'Basılı tut: takip et': 'Hold: follow finger', '🎮 Yeni kontroller: dokunarak yürü, çift dokunuşla koş, tuş ipuçları': '🎮 New controls: tap to walk, double-tap to run, key hints' });
 Object.assign(L10N_UI, { 'Yeni kontroller: dokunarak yürü, çift dokunuşla koş, tuş ipuçları': 'New controls: tap to walk, double-tap to run, key hints' });
 Object.assign(L10N_UI, { 'dokun': 'tap', 'tıkla': 'click', '▼ dokun': '▼ tap', '▼ E · tıkla': '▼ E · click', 'sunar': 'presents', 'Yükleniyor': 'Loading' });
 Object.assign(L10N_UI, { 'Sohbet et': 'Chat', 'Nasılsın?': 'How are you?', 'Ne var ne yok?': "What's new?", 'Hoşça kal': 'Goodbye' });
