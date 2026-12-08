@@ -144,6 +144,24 @@ function kdrFreeze(on) {
   if (on === KDR.fz) return;
   KDR.fz = on;
   if (on) { KDR.fzNow = performance.now(); KDR.fzUntil = KDR.fzNow + (KDR_HOLD + 1.5) * 1000; KDR.pin = new WeakMap(); if (typeof me !== 'undefined' && !kdrImmune(me)) me.walk = null; }
+  else kdrReact();
+}
+// ---- zaman yeniden akınca yakındaki köylüler olanı konuşur (Mehlika oradaysa biri ışığı da fark eder) ----
+const KDR_SAY = ['Bir an her şey karardı, gördün mü?', 'Üşüdüm birden… zaman durmuş gibiydi.', 'Dedem anlatırdı… Gölge Bekçisi!', 'Kıpırdayamadım… sanki biri bizi izledi.', 'Gözleri… kıpkırmızıydı.'];
+const KDR_SAY_LIGHT = 'Bir tek ışıklı olan yürüyordu…';
+function kdrReact() {
+  try {
+    if (typeof me === 'undefined' || typeof W === 'undefined' || !W || !W.npcs) return;
+    const mh = n => typeof isMehlika === 'function' && isMehlika(n);
+    const near = Object.values(W.npcs).filter(s => s && s.map === me.map)
+      .map(s => [s, Math.hypot((s.rx ?? s.x) - me.x, (s.ry ?? s.y) - me.y)]).filter(([, d]) => d < 16)
+      .sort((a, b) => a[1] - b[1]).slice(0, 3).map(([s]) => s);
+    if (!near.length) return;
+    const lines = [...KDR_SAY].sort(() => Math.random() - .5);
+    const light = mh(me.name) || Object.values(typeof others !== 'undefined' ? others : {}).some(p => p && p.map === me.map && mh(p.name));
+    if (light) lines.splice(near.length > 1 ? 1 : 0, 0, KDR_SAY_LIGHT);
+    near.forEach((s, i) => setTimeout(() => { s.say = { text: lines[i], until: Date.now() + 2900 }; }, 300 + i * 2700));   // sırayla: balonlar üst üste binmesin
+  } catch (e) { }
 }
 // donan her şey ilk görüldüğü yerde, adımının ortasında kalır (sunucudan gelen yeni konum da ekrana yansımaz; çözülünce yumuşakça yetişir)
 function kdrPinAll() {
@@ -279,10 +297,25 @@ function kdrPlay(p) {
   // gözler ayrı, tam çözünürlüklü katmanda: karanlığın ve gri süzgecin üstünde kıpkırmızı yanar
   const ec = document.createElement('canvas'); ec.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block'; d.appendChild(ec);
   const g = c.getContext('2d'), eg = ec.getContext('2d'), FOG = kdrFog(), R = Math.random, RES = .5;
-  let Wv = 0, Hv = 0, px = 0, py = 0, dpr = 1;
+  // başlık kartı: "DERİNLERDEN BİR GÖLGE" ve oyuncunun adı (ad kullanıcıdan gelir: yalnızca textContent ile yazılır)
+  kdrCss();
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const tEl = el('div', 'kdrT'), cap = el('div', 'kdrCap'), nameEl = el('div', 'kdrName'), rule = el('div', 'kdrRule'), gem = el('b');
+  cap.append(el('i'), el('span', '', typeof EN === 'function' && EN() ? 'A SHADOW FROM THE DEPTHS' : 'DERİNLERDEN BİR GÖLGE'), el('i'));
+  const letters = [...String(p.name || 'Kadir').trim().toLocaleUpperCase('tr')].slice(0, 16).map(ch => nameEl.appendChild(el('span', '', ch === ' ' ? ' ' : ch)));
+  rule.append(el('i'), gem, el('i')); tEl.append(cap, nameEl, rule); d.appendChild(tEl);
+  const capL = [...cap.querySelectorAll('i')], ruleL = [...rule.querySelectorAll('i')];
+  let Wv = 0, Hv = 0, px = 0, py = 0, pk = 3, dpr = 1, S = 1, tW = 0;
   const layout = () => {
     Wv = innerWidth; Hv = innerHeight; c.width = Math.max(1, Math.round(Wv * RES)); c.height = Math.max(1, Math.round(Hv * RES)); g.setTransform(RES, 0, 0, RES, 0, 0);
     dpr = Math.min(2, devicePixelRatio || 1); ec.width = Math.max(1, Math.round(Wv * dpr)); ec.height = Math.max(1, Math.round(Hv * dpr)); eg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S = Math.max(.58, Math.min(1.15, Wv / 900, Hv / 640)); d.style.setProperty('--S', S.toFixed(3));
+    // uzun adlar ekrana sığsın; kartın genişliği (harf aralığı en açıkken) bir kez ölçülür
+    if (d.isConnected) {
+      const ls = nameEl.style.letterSpacing; nameEl.style.fontSize = ''; nameEl.style.letterSpacing = '.18em';
+      const nw = nameEl.getBoundingClientRect().width; if (nw > Wv * .9) nameEl.style.fontSize = (78 * S * Wv * .9 / nw).toFixed(1) + 'px';
+      nameEl.style.letterSpacing = '.62em'; tW = tEl.getBoundingClientRect().width; nameEl.style.letterSpacing = ls;
+    }
   };
   // karakterin ekrandaki yeri (yürürse sis açıklığı onunla kayar)
   const where = () => {
@@ -290,7 +323,7 @@ function kdrPlay(p) {
     if (typeof me !== 'undefined' && p.map === me.map && typeof camX === 'number' && typeof camY === 'number') try {
       const k = Z / (cv.width / innerWidth), qx = p === me ? p.x : (p.rx ?? p.x), qy = p === me ? p.y : (p.ry ?? p.y);
       const sx = (qx * T - camX) * k, sy = (qy * T - 8 - camY) * k;
-      if (isFinite(sx) && isFinite(sy)) { x = sx; y = sy; }
+      if (isFinite(sx) && isFinite(sy)) { x = sx; y = sy; pk = k; }
     } catch (e) { }
     if (!px && !py) { px = x; py = y; } else { px = mkLerp(px, x, .2); py = mkLerp(py, y, .2); }
   };
@@ -392,6 +425,23 @@ function kdrPlay(p) {
       g.globalAlpha = a.a * on; g.fillRect((a.x + Math.sin(t * 1.3 + a.sw) * .012) * Wv, a.y * Hv, a.s, a.s);
     }
     g.globalAlpha = 1;
+    // başlık kartı: harfler dumanın içinden belirir, gölge dağılmadan önce yukarı süzülüp kaybolur
+    const tOut = mkInOut(mk01(t, KDR_HOLD - .75, KDR_HOLD + .05));
+    if (t > .9 && tOut < 1) {
+      const half = tW / 2 + 8, lx = half * 2 < Wv ? Math.max(half, Math.min(Wv - half, px)) : Wv / 2;
+      tEl.style.left = lx.toFixed(1) + 'px'; tEl.style.top = Math.max(8, Math.min(Hv - 136 * S, py + 20 * pk + 24 * S)).toFixed(1) + 'px';
+      tEl.style.opacity = (1 - tOut).toFixed(3); tEl.style.transform = `translate(-50%, ${(-tOut * 12 * S).toFixed(1)}px)`;
+      const ck = mkOut3(mk01(t, .95, 1.5)); cap.style.opacity = ck.toFixed(3); cap.style.transform = `translateY(${((1 - ck) * 8 * S).toFixed(1)}px)`;
+      const lk = mkOut3(mk01(t, 1.05, 1.8)); capL.forEach(e => e.style.transform = `scaleX(${lk.toFixed(3)})`);
+      nameEl.style.letterSpacing = mkLerp(.62, .18, mkOutExpo(mk01(t, 1.1, 2.8))).toFixed(3) + 'em';
+      letters.forEach((s, i) => {
+        const k = mkOut3(mk01(t, 1.15 + i * .06, 1.8 + i * .06));
+        s.style.opacity = k.toFixed(3); s.style.transform = `translateY(${((1 - k) * 12 * S).toFixed(1)}px)`; s.style.filter = k < 1 ? `blur(${((1 - k) * 7 * S).toFixed(1)}px)` : '';
+      });
+      const rk = mkOut3(mk01(t, 1.6, 2.4)), gk = mk01(t, 1.95, 2.35);
+      ruleL.forEach(e => e.style.transform = `scaleX(${rk.toFixed(3)})`); rule.style.opacity = Math.min(1, rk * 2).toFixed(3);
+      gem.style.transform = `rotate(45deg) scale(${(gk > 0 ? mkBack(gk) : 0).toFixed(3)})`; gem.style.opacity = (.78 + .22 * Math.sin(now / 55) * Math.sin(now / 137)).toFixed(3);
+    } else if (tEl.style.opacity !== '0') tEl.style.opacity = '0';
     // kırmızı gözler: silüet oturunca bir parlamayla yanar, hafifçe titreşir
     eg.clearRect(0, 0, Wv, Hv);
     const ek = mk01(KDR.k, .45, 1), eyes = performance.now() - (KDR.eyesAt || 0) < 150 ? KDR.eyes || [] : [];
@@ -415,6 +465,143 @@ function kdrPlay(p) {
   try { camShake = Math.max(camShake || 0, .7); } catch (e) { }
   try { if (typeof vibrate === 'function' && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) vibrate([45]); } catch (e) { }
 }
+
+// başlık kartının görünümü (Mehlika'nınkiyle aynı düzen; altın yerine çelik gri ve kızıl parıltı)
+function kdrCss() {
+  if (document.getElementById('kdrCss')) return;
+  const s = document.createElement('style'); s.id = 'kdrCss';
+  s.textContent = `
+#kdr .kdrT { position: absolute; left: 50%; top: 0; width: max-content; transform: translateX(-50%); text-align: center; white-space: nowrap; font-family: "Pixelify Sans", system-ui, sans-serif; opacity: 0; }
+#kdr .kdrCap { display: flex; align-items: center; justify-content: center; gap: calc(var(--S) * 14px); font-size: calc(var(--S) * 14px); font-weight: 600; letter-spacing: .42em; color: #cfcfd8; opacity: 0;
+  text-shadow: 0 1px 0 #000, 0 0 12px rgba(220, 24, 24, .6); }
+#kdr .kdrCap span { margin-right: -.42em; }
+#kdr .kdrCap i { display: block; height: 1px; width: calc(var(--S) * 64px); background: linear-gradient(90deg, rgba(170, 24, 24, 0), #c4282b); transform-origin: 100% 50%; transform: scaleX(0); }
+#kdr .kdrCap i:last-child { background: linear-gradient(270deg, rgba(170, 24, 24, 0), #c4282b); transform-origin: 0 50%; }
+#kdr .kdrName { font-size: calc(var(--S) * 78px); font-weight: 700; line-height: 1.08; margin-top: calc(var(--S) * 4px); letter-spacing: .62em; padding-left: .18em;
+  filter: drop-shadow(0 calc(var(--S) * 3px) 0 #000) drop-shadow(0 0 calc(var(--S) * 16px) rgba(214, 18, 18, .55)); }
+#kdr .kdrName span { display: inline-block; opacity: 0; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(180deg, #f4f4f8 0%, #c2c5cf 36%, #5f6372 54%, #a3a7b4 72%, #3b3e4a 100%); }
+#kdr .kdrRule { display: flex; align-items: center; justify-content: center; gap: calc(var(--S) * 10px); margin-top: calc(var(--S) * 8px); opacity: 0; }
+#kdr .kdrRule i { display: block; height: 1px; width: calc(var(--S) * 130px); background: linear-gradient(90deg, rgba(140, 140, 156, 0), #9a9aaa); transform-origin: 100% 50%; transform: scaleX(0); }
+#kdr .kdrRule i:last-child { background: linear-gradient(270deg, rgba(140, 140, 156, 0), #9a9aaa); transform-origin: 0 50%; }
+#kdr .kdrRule b { display: block; width: calc(var(--S) * 7px); height: calc(var(--S) * 7px); background: #ff2a22; transform: rotate(45deg) scale(0); box-shadow: 0 0 calc(var(--S) * 10px) rgba(255, 34, 24, .95); }`;
+  document.head.appendChild(s);
+}
+
+// ---- hikâye: madenin 25. katında dedenin kayıp günlük sayfası (mührün iki bekçisi: Gölge ve Işık) ----
+const KDR_PAGE = 'Babam anlatırdı: mührün iki bekçisi varmış. Biri derinlerin gölgesi; o uyanınca zaman durur, cinler bile kıpırdayamaz. Öbürü gökten inen ışık; gölge ona dokunamaz, zaman dursa da o yürür. Torunum, gözleri kızıl yanan kara bir gölge görürsen korkma. Her gölge Halka\'dan değildir.';
+const KDR_DEPTH = 25;
+// madende sayfanın bulunduğu an: yalnız sen, meşale ve karanlıkta bir an yanıp sönen iki kızıl göz
+function kdrMineScene(g, t, now) {
+  const W2 = 320, H = 180, me2 = (typeof me !== 'undefined' && me && me.look) || DEFAULT_LOOK;
+  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#0c0a11'); sk.addColorStop(1, '#1e1722'); g.fillStyle = sk; g.fillRect(0, 0, W2, H);
+  for (let i = 0; i < 26; i++) { g.fillStyle = i % 3 ? '#211a25' : '#2a212e'; g.fillRect((i * 47) % W2, (i * 29) % 110, 16 + (i * 7) % 12, 9 + (i * 5) % 6); }
+  for (const [x, y, s] of [[22, 66, 1], [92, 40, .8], [238, 58, 1.1], [300, 92, .9]]) {   // duvardaki mor kristaller (mührün ışığı burada da sızıyor)
+    g.fillStyle = `rgba(150,70,220,${.5 + .2 * Math.sin(now / 500 + x)})`; g.beginPath(); g.moveTo(x, y - 9 * s); g.lineTo(x + 4 * s, y); g.lineTo(x - 4 * s, y); g.fill();
+    g.fillStyle = 'rgba(210,170,255,.6)'; g.fillRect(x - 1, y - 6 * s, 1, 4 * s);
+  }
+  g.fillStyle = '#2b222e'; g.fillRect(0, 130, W2, 50); g.fillStyle = '#3a2f3d'; g.fillRect(0, 130, W2, 2);
+  for (let i = 0; i < 12; i++) { g.fillStyle = '#231b26'; g.fillRect((i * 61) % W2, 138 + (i * 13) % 36, 6, 3); }
+  const fl = .7 + .3 * Math.sin(now / 90) * Math.sin(now / 37), gr = g.createRadialGradient(60, 92, 0, 60, 92, 140);
+  gr.addColorStop(0, `rgba(255,160,70,${(.32 * fl).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,160,70,0)'); g.fillStyle = gr; g.fillRect(0, 0, W2, H);
+  g.fillStyle = '#5a3e26'; g.fillRect(58, 84, 4, 20); g.fillStyle = fl > .82 ? '#ffd23a' : '#ff8a2a'; g.fillRect(56, 77, 8, 8);
+  g.drawImage(charSpr(me2, 2, 0), 148, 114, 32, 48);
+  // kayanın dibine sıkışmış sararmış sayfa: parıldar
+  g.fillStyle = '#4a3c46'; g.fillRect(196, 150, 22, 10); g.fillStyle = '#e8d6a4'; g.fillRect(190, 154, 10, 7); g.fillStyle = '#c9b27a'; g.fillRect(190, 160, 10, 1);
+  const tw = Math.max(0, Math.sin(now / 260)); g.fillStyle = `rgba(255,248,210,${(.9 * tw).toFixed(3)})`; g.fillRect(194, 151, 1, 3); g.fillRect(193, 152, 3, 1);
+  // karanlığın derinliğinde iki kızıl göz bir an belirip kaybolur
+  const ph = (now / 1000) % 5.5, ea = mk01(ph, 1.6, 2.1) * (1 - mk01(ph, 2.9, 3.3));
+  if (ea > 0 && !(ph > 2.45 && ph < 2.55)) {
+    g.fillStyle = `rgba(255,40,30,${(.85 * ea).toFixed(3)})`; g.fillRect(282, 104, 2, 1); g.fillRect(288, 104, 2, 1);
+    const eg = g.createRadialGradient(286, 104, 0, 286, 104, 10); eg.addColorStop(0, `rgba(255,40,30,${(.25 * ea).toFixed(3)})`); eg.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = eg; g.fillRect(274, 94, 24, 20);
+  }
+  const vg = g.createRadialGradient(150, 110, 60, 160, 100, 230); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); g.fillStyle = vg; g.fillRect(0, 0, W2, H);
+}
+// günlük sayfası: deden kenarına iki bekçiyi çizmiş (kızıl gözlü gölge ve kanatlı ışık), altlarında mührün halkası
+function kdrPageArt() {
+  if (kdrPageArt.c) return kdrPageArt.c;
+  const base = { g: 'm', skin: '#f3c391', hs: 'short', hair: '#2a2a2a', shirt: '#3a3a3a', pants: '#262626', dress: false, hat: null };
+  const sil = kdrSil(charSpr(base, 0, 0), KDR_LV, 0);
+  const lite = charSpr({ g: 'f', skin: '#f6d2a8', hs: 'long', hair: '#f2e2a6', shirt: '#ffffff', pants: '#f4f0e6', dress: true, hat: null }, 0, 0);
+  const ang = document.createElement('canvas'); ang.width = 32; ang.height = 48; const a = ang.getContext('2d');
+  a.drawImage(lite, 0, 0); a.globalCompositeOperation = 'source-atop'; a.fillStyle = 'rgba(255,250,232,.5)'; a.fillRect(0, 0, 32, 48);
+  return (kdrPageArt.c = { sil, eyes: kdrEyeOf.get(sil) || [], ang });
+}
+function kdrPageScene(g, t, now) {
+  const W2 = 320, H = 180, A = kdrPageArt(), fa = mk01(t, 0, .8);
+  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#2c1d12'); sk.addColorStop(1, '#130b05'); g.fillStyle = sk; g.fillRect(0, 0, W2, H);
+  // yırtık kenarlı sararmış kâğıt
+  g.fillStyle = '#ecdcae'; g.beginPath(); g.moveTo(36, 10); g.lineTo(284, 10);
+  for (let y = 10; y <= 170; y += 8) g.lineTo(284 - ((y * 13) % 7), y);
+  g.lineTo(36, 170); g.closePath(); g.fill();
+  g.fillStyle = '#dcc690'; g.fillRect(36, 10, 248, 3); g.fillRect(36, 167, 244, 3);
+  for (const [x, y, r] of [[70, 150, 14], [250, 40, 18], [150, 30, 9]]) { const st = g.createRadialGradient(x, y, 0, x, y, r); st.addColorStop(0, 'rgba(150,110,50,.22)'); st.addColorStop(1, 'rgba(150,110,50,0)'); g.fillStyle = st; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.fillStyle = 'rgba(110,80,50,.55)'; for (let y = 20; y < 36; y += 6) g.fillRect(50, y, 200 - ((y * 11) % 50), 1);
+  g.save(); g.globalAlpha = fa; g.imageSmoothingEnabled = false;
+  // mührün halkası: iki bekçinin ayağının altında
+  g.strokeStyle = 'rgba(80,52,28,.75)'; g.lineWidth = 1;
+  for (const [rx, ry] of [[78, 15], [56, 10]]) { g.beginPath(); g.ellipse(152, 140, rx, ry, 0, 0, 7); g.stroke(); }
+  for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283; g.fillStyle = 'rgba(80,52,28,.7)'; g.fillRect(152 + Math.cos(an) * 67 - 1, 140 + Math.sin(an) * 12.5 - 1, 2, 2); }
+  // gölge: kara silüet, çevresinde mürekkep dumanı, kızıl gözler
+  g.strokeStyle = 'rgba(30,18,10,.45)'; g.lineWidth = 1.2;
+  for (let i = 0; i < 5; i++) { const ox = 96 + Math.sin(i * 1.7) * 26, b = 136 - i * 4; g.beginPath(); g.moveTo(ox, b); for (let k = 1; k <= 8; k++) g.lineTo(ox + Math.sin(k * .9 + now / 700 + i) * 5, b - k * 9); g.stroke(); }
+  g.drawImage(A.sil, 64, 42, 64, 96);
+  const fl = .8 + .2 * Math.sin(now / 70) * Math.sin(now / 160);
+  for (const [ex, ey] of A.eyes) {
+    const x = 64 + (ex + .5) * 2, y = 42 + (ey + .5) * 2, rg = g.createRadialGradient(x, y, 0, x, y, 7);
+    rg.addColorStop(0, `rgba(255,40,30,${(.4 * fl).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = rg; g.fillRect(x - 7, y - 7, 14, 14);
+  }
+  // ışık: kanatlı, haleli, soluk altın parıltılı figür
+  const cx = 208, lg = g.createRadialGradient(cx, 86, 0, cx, 86, 62); lg.addColorStop(0, 'rgba(255,232,160,.42)'); lg.addColorStop(1, 'rgba(255,232,160,0)'); g.fillStyle = lg; g.fillRect(cx - 62, 24, 124, 124);
+  if (typeof mhkPixWing === 'function') {
+    const w = mhkPixWing(), fold = 1 - .08 * (1 + Math.sin(now / 260)) / 2;
+    for (const s of [-1, 1]) { g.save(); g.translate(cx + s * 6, 88); g.scale(-s * fold, 1); g.drawImage(w, -64, -16, 64, 56); g.restore(); }
+  }
+  g.drawImage(A.ang, cx - 32, 42, 64, 96);
+  g.strokeStyle = '#d9a72e'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(cx, 50 + Math.sin(now / 320), 12, 3.5, 0, 0, 7); g.stroke();
+  g.restore();
+  // dedenin titrek el yazısı (alt satır) ve mum ışığı
+  g.fillStyle = 'rgba(90,60,35,.6)'; g.fillRect(96, 158, 128, 1); g.fillRect(112, 162, 96, 1);
+  g.fillStyle = '#ffd27a'; g.globalAlpha = .12 + .08 * Math.sin(now / 300); g.fillRect(0, 0, W2, H); g.globalAlpha = 1;
+}
+addEventListener('load', () => {
+  if (typeof PAGES !== 'undefined' && !PAGES.some(p => p.at === 'gb25')) PAGES.push({ at: 'gb25', n: 'Kayıp Sayfa', t: KDR_PAGE });
+  if (typeof SCENES !== 'undefined') SCENES.gb25 = [
+    { bg: 'gbmine', lines: [['', 'Madenin 25. katı. Meşalelerin ışığı burada bile zor yetiyor.'], ['', 'Bir kayanın dibine sıkışmış, sararmış bir kâğıt parçası gözüne çarptı.'], ['', 'Dedenin el yazısı… Bu, günlükten koparılmış kayıp bir sayfa!']] },
+    { bg: 'gbpage', lines: [['📜 Günlük · Kayıp Sayfa', KDR_PAGE], ['', 'Sayfanın kenarına deden iki şey çizmişti: kızıl gözlü bir gölge ve kanatlı, ışıklı bir figür.'], ['', 'Altına titrek harflerle tek bir satır eklemişti: "Gölgeden korkma. Işığı bekle."']] },
+  ];
+  if (typeof drawScene === 'function') {
+    const ods = drawScene;
+    drawScene = function (g, sc, t, now) {
+      if (sc && sc.bg === 'gbmine') return kdrMineScene(g, t, now);
+      if (sc && sc.bg === 'gbpage') return kdrPageScene(g, t, now);
+      return ods(g, sc, t, now);
+    };
+  }
+  // sunucu: biri 25. kata indiğinde sayfa bulunur (daha önce inmiş olanlar da bir sonraki girişte bulur)
+  if (typeof storyTick === 'function') {
+    const ot = storyTick;
+    storyTick = function () {
+      ot();
+      try { if (role === 'host' && W && W.story && (W.deepest || 0) >= KDR_DEPTH && !W.story.ev.includes('gb25')) { W.story.ev.push('gb25'); dirty = true; } } catch (e) { }
+    };
+  }
+  if (typeof L10N_UI !== 'undefined') Object.assign(L10N_UI, {
+    'Bir an her şey karardı, gördün mü?': 'Everything went dark for a moment, did you see?',
+    'Üşüdüm birden… zaman durmuş gibiydi.': 'I suddenly felt cold… as if time had stopped.',
+    'Dedem anlatırdı… Gölge Bekçisi!': 'My grandpa used to tell of it… the Shadow Warden!',
+    'Kıpırdayamadım… sanki biri bizi izledi.': "I couldn't move… as if something was watching us.",
+    'Gözleri… kıpkırmızıydı.': 'Its eyes… they were blood red.',
+    [KDR_SAY_LIGHT]: 'Only the glowing one kept walking…',
+    'Madenin 25. katı. Meşalelerin ışığı burada bile zor yetiyor.': 'Floor 25 of the mine. Even the torchlight barely reaches this deep.',
+    'Bir kayanın dibine sıkışmış, sararmış bir kâğıt parçası gözüne çarptı.': 'A yellowed scrap of paper wedged under a rock catches your eye.',
+    'Dedenin el yazısı… Bu, günlükten koparılmış kayıp bir sayfa!': "Grandpa's handwriting… It's a lost page torn from his journal!",
+    'Günlük · Kayıp Sayfa': 'Journal · Lost Page', 'Kayıp Sayfa': 'Lost Page',
+    [KDR_PAGE]: 'My father used to say the seal had two wardens. One is the shadow of the depths; when it wakes, time stops and even the jinn cannot move. The other is the light that descends from the sky; the shadow cannot touch it, and it keeps walking even when time stands still. Grandchild, if you ever see a black shadow with burning red eyes, do not be afraid. Not every shadow belongs to the Ring.',
+    'Sayfanın kenarına deden iki şey çizmişti: kızıl gözlü bir gölge ve kanatlı, ışıklı bir figür.': 'In the margin, Grandpa had sketched two things: a shadow with red eyes and a winged figure of light.',
+    'Altına titrek harflerle tek bir satır eklemişti: "Gölgeden korkma. Işığı bekle."': 'Beneath them, in shaky letters, a single line: "Do not fear the shadow. Wait for the light."',
+  });
+});
 
 function kdrCanPlay(waited) { return !document.getElementById('kdr') && (typeof mhkCanPlay !== 'function' || mhkCanPlay(waited)); }
 

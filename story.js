@@ -202,7 +202,7 @@ function openJournal() {
     h += '</div>';
   });
   const pages = PAGES.filter(p => S.ev.includes(p.at));
-  h += `<h3>📜 Dedenin Günlüğü (${pages.length}/3)</h3>` + (pages.length ? pages.map((p, i) => `<div class="jPage"><b>Sayfa ${i + 1}</b><br>${p.t}</div>`).join('') : '<p class="hint">Madenin derinliklerinde dedenin günlük sayfaları saklı...</p>');
+  h += `<h3>📜 Dedenin Günlüğü (${pages.length}/${PAGES.length})</h3>` + (pages.length ? pages.map((p, i) => `<div class="jPage"><b>${p.n || 'Sayfa ' + (i + 1)}</b><br>${p.t}${p.n ? `<br><button class="jRe" data-ev="${p.at}">▶ Sahneyi tekrar izle</button>` : ''}</div>`).join('') : '<p class="hint">Madenin derinliklerinde dedenin günlük sayfaları saklı...</p>');
   h += '<button class="jRe" data-ev="intro">▶ Açılış sahnesini tekrar izle</button>';
   B.innerHTML = h;
   for (const b of B.querySelectorAll('.jRe')) b.onclick = () => { M.classList.add('hidden'); playStory(b.dataset.ev); };
