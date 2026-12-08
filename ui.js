@@ -174,13 +174,17 @@ function openWorldMap() {
   let maxY = IH; for (const [id, [x0, y0]] of Object.entries(WORLD)) if (!WM_IN[id]) maxY = Math.max(maxY, P(0, y0 + MAPS[id].h + 2)[1]);
   c.width = IW; c.height = Math.ceil(maxY);
   g.fillStyle = '#1d4a1f'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = true;
-  if (WM_IMG.naturalWidth) for (let y = IH - 20; y < c.height; y += 180) for (let x = 0; x < IW; x += 130) g.drawImage(WM_IMG, 4, 430, 130, 180, x, y, 130, 180); // alt kısım orman dokusu
+  // güney şeridi + göl resmin üslubunda üretilir (wmsouth.js); olmazsa eski basit çizime düşülür
+  let south = null;
+  if (WM_IMG.naturalWidth && typeof wmSouth === 'function') { try { south = wmSouth(c.height); } catch (e) { console.error('[Yeşiltepe] harita güney bölümü çizilemedi:', e); } }
+  if (south) { g.drawImage(south, 0, 0); wmsLabel(g); }
+  else if (WM_IMG.naturalWidth) for (let y = IH - 20; y < c.height; y += 180) for (let x = 0; x < IW; x += 130) g.drawImage(WM_IMG, 4, 430, 130, 180, x, y, 130, 180); // alt kısım orman dokusu
   for (const [id, [x0, y0]] of Object.entries(WORLD)) {
-    if (WM_IN[id] && WM_IMG.naturalWidth) continue; const m = MAPS[id], [px0, py0] = P(x0, y0);
+    if ((WM_IN[id] || (south && id === 'lake')) && WM_IMG.naturalWidth) continue; const m = MAPS[id], [px0, py0] = P(x0, y0);
     g.drawImage(thumb(m), px0, py0, m.w * SX, m.h * SY);
     g.font = 'bold 34px ' + PFONT; g.textAlign = 'center'; g.lineWidth = 7; g.strokeStyle = '#3b1d08'; const ly = Math.max(py0 + 44, IH + 44); g.strokeText(m.name, px0 + m.w * SX / 2, ly); g.fillStyle = '#fff3d1'; g.fillText(m.name, px0 + m.w * SX / 2, ly);
   }
-  if (WM_IMG.naturalWidth) g.drawImage(wmClean(), 0, 0, IW, IH);
+  if (WM_IMG.naturalWidth && !south) g.drawImage(wmClean(), 0, 0, IW, IH);
   g.font = '28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle';
   for (const [to, d] of Object.entries(doors())) { const ic = DOOR_ICON[to]; if (!ic || (WM_IN[d.map] && WM_IMG.naturalWidth)) continue; const [x, y] = P(WORLD[d.map][0] + d.x + .5, WORLD[d.map][1] + d.y - 1); g.fillText(ic, x, y); }
   for (const [id, s] of Object.entries(W.npcs || {})) { const wp = worldPos(s.map, s.rx ?? s.x, s.ry ?? s.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]); g.fillStyle = '#000'; g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = '#fff'; g.fillRect(x - 6, y - 6, 12, 12); }
@@ -502,6 +506,7 @@ function initUI() {
     if (!W.objs.forest) { W.objs.forest = {}; genForest(); }
     if (!W.weather) { W.weather = 'sun'; W.tomorrow = rollWeather(W.day + 1); }
     initHouse(); if (!W.objs.deepforest) { W.objs.deepforest = {}; refillTrees('deepforest', 55); refillForest('deepforest'); }
+    try { forestFix(); } catch (e) { console.error('[Yeşiltepe] orman düzeni güncellenemedi:', e); }
     { const fm = MAPS.farm, fo = O('farm'); for (const k of Object.keys(fo)) { const [x, y] = k.split(',').map(Number); if (tget(fm, x, y) !== TT.G) delete fo[k]; } }
     for (const d of W.drops) { d.map = d.map || 'farm'; d.n = d.n || 1; }
     const op = O('farm'); for (const k of Object.keys(op)) { const [x, y] = k.split(',').map(Number); if (Object.values(PLOTS).some(p => inPlot(p, x, y))) delete op[k]; }

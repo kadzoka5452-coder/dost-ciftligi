@@ -651,6 +651,28 @@ function propTreeAt(m, x, y) {
   if (W.felled && W.felled[m.id] && W.felled[m.id][K(x, y)]) return null;
   return m.props.find(p => PROP_TREES.has(p.k) && p.x === x && p.y === y) || null;
 }
+// orman düzeni yürünebilir hale gelince (v2) eski kayıttaki nesneleri yeni ağaçlara uydur (yalnızca bir kez, sunucuda):
+// eski kesik-ağaç listesi yeni gövdelere denk gelmesin; aralıkları kapatan eski ağaç/kütükler kalkar;
+// ağaç altında kalan toplanabilir otlar silinir (yeniden çıkar), ipucu gibi nesneler kalsın diye o ağaç kaldırılır
+function forestFix() {
+  if (!W || W.forestV === 2) return;
+  W.felled = W.felled || {};
+  for (const id of ['forest', 'deepforest', 'lake']) {
+    const m = MAPS[id]; if (!m || !W.objs) continue;
+    const o = W.objs[id] || {}; delete W.felled[id];
+    const prop = new Set(); for (const p of m.props) if (p.solid && (PROP_TREES.has(p.k) || p.k === 'bush')) prop.add(K(p.x, p.y));
+    const isTree = q => q && (q.k === 'tree' || q.k === 'stump' || q.k === 'twig');
+    for (const [k, q] of Object.entries(o)) {
+      const [x, y] = KXY(k), under = prop.has(k);
+      if (isTree(q)) {
+        let crowd = under; for (let dy = -1; dy <= 1 && !crowd; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const kk = K(x + dx, y + dy); if (prop.has(kk) || (isTree(o[kk]) && kk < k)) { crowd = true; break; } }
+        if (crowd) delete o[k];
+      } else if (q.k === 'forage') { if (under) delete o[k]; }
+      else if (under) (W.felled[id] || (W.felled[id] = {}))[k] = W.day;
+    }
+  }
+  W.forestV = 2;
+}
 function chopPropTree(m, x, y, pow, add) {
   const key = K(x, y), id = m.id + '|' + key; propHp[id] = (propHp[id] ?? 3) - pow;
   if (propHp[id] > 0) return; delete propHp[id];

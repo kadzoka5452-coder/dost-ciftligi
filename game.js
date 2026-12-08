@@ -228,20 +228,29 @@ function initHouse() {
   if (W.hlay !== HOUSE_LAYOUT) { migrateHouseLayout(); W.hlay = HOUSE_LAYOUT; }
   seedHouseFurn(houseMap()); fixHouseObjs();
 }
+// yürünebilir ormanda yeni ağaç: 8 komşuda katı kare ya da başka ağaç/kütük olmasın (gövdelerin arası hep geçilebilir kalır)
+function woodGap(m, o, x, y) {
+  if (!m.forest) return true;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+    if (!dx && !dy) continue; if (mapSolid(m, x + dx, y + dy)) return false;
+    const q = o[K(x + dx, y + dy)]; if (q && (q.k === 'tree' || q.k === 'stump')) return false;
+  }
+  return true;
+}
 function refillTrees(mapId, target, area) {
   const m = MAPS[mapId], o = O(mapId);
   let cnt = Object.values(o).filter(q => q.k === 'tree' || q.k === 'stump').length, g = 0;
   for (const q of Object.values(o)) if (q.k === 'stump') { q.k = 'tree'; q.hp = 3; delete q.d; }
   while (cnt < target && g++ < 3000) {
     const x = area ? ri(area.x0, area.x1) : ri(3, m.w - 4), y = area ? ri(area.y0, area.y1) : ri(3, m.h - 4);
-    if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || nearOpen(m, x, y) || (mapId === 'farm' && (W.soil[K(x, y)] || nearPlot(x, y)))) continue;
+    if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || nearOpen(m, x, y) || !woodGap(m, o, x, y) || (mapId === 'farm' && (W.soil[K(x, y)] || nearPlot(x, y)))) continue;
     if (Object.values(W.npcs || {}).some(s => s.map === mapId && Math.floor(s.x) === x && Math.floor(s.y) === y)) continue;
     o[K(x, y)] = { k: 'tree', hp: 3 }; cnt++;
   }
 }
 function genForest() {
   const m = MAPS.forest, o = O('forest'); let n = 0, g = 0;
-  while (n < 30 && g++ < 5000) { const x = ri(3, 60), y = ri(3, 44); if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || nearOpen(m, x, y)) continue; o[K(x, y)] = { k: 'tree', hp: 3 }; n++; }
+  while (n < 30 && g++ < 5000) { const x = ri(3, 60), y = ri(3, 44); if (tget(m, x, y) !== TT.G || mapSolid(m, x, y) || o[K(x, y)] || nearOpen(m, x, y) || !woodGap(m, o, x, y)) continue; o[K(x, y)] = { k: 'tree', hp: 3 }; n++; }
   refillForest();
 }
 function refillForest(mapId = 'forest') {

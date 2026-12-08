@@ -65,6 +65,35 @@ function forestProps(m) {
   for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (tget(m, x, y) === TT.FOR && R() < .78)
     m.props.push({ k: R() < .55 ? 'pine' : 'oak', x, y, fw: 1, fh: 1, solid: 0, v: Math.floor(R() * 6), jx: Math.round((R() - .5) * 8), jy: Math.round((R() - .5) * 6) });
 }
+// yürünebilir orman (saklambaç için): iki ağaç gövdesi arasında her yönde en az bir boş kare kalır, böylece ormanın
+// her yerinde dolaşılabilir; taçlar üst üste bindiği için yine sık bir orman görünür ve ağaçların arkasına saklanılır.
+// adaylar karışık sırayla iki kez dolaşılır (doğal, sıra sıra olmayan dağılım); keep: boş kalacak daireler [x, y, r]
+function walkWoods(m, seed, mix, keep, accept = .92) {
+  const R = mulberry(seed), W2 = m.w, inKeep = (x, y) => keep.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) <= r);
+  const blk = new Uint8Array(W2 * m.h);   // gövde ya da katı zemin: yanına ağaç dikilmez
+  for (let i = 0; i < blk.length; i++) if (SOLID_T.has(m.t[i])) blk[i] = 1;
+  for (const p of m.props) if (p.solid) for (let y = p.y - p.fh + 1; y <= p.y; y++) for (let x = p.x; x < p.x + p.fw; x++) if (x >= 0 && y >= 0 && x < W2 && y < m.h) blk[y * W2 + x] = 1;
+  const cand = [];
+  for (let y = 3; y < m.h - 3; y++) for (let x = 3; x < W2 - 3; x++) {
+    if (tget(m, x, y) !== TT.G || inKeep(x, y) || occupied(m, x, y, 1) || m.acts[K(x, y)]) continue;
+    let near = false;
+    for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) { const t = tget(m, x + dx, y + dy); if (t === TT.D || t === TT.BR || t === TT.C || t === TT.FEN || m.acts[K(x + dx, y + dy)]) { near = true; break; } }
+    if (!near) cand.push([x, y]);
+  }
+  let n = 0;
+  for (let i = cand.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [cand[i], cand[j]] = [cand[j], cand[i]]; }
+  for (let pass = 0; pass < 2; pass++) {
+    for (const [x, y] of cand) {
+      if (R() > accept) continue;
+      let ok = true; for (let dy = -1; dy <= 1 && ok; dy++) for (let dx = -1; dx <= 1; dx++) if (blk[(y + dy) * W2 + x + dx]) { ok = false; break; }
+      if (!ok) continue;
+      const r = R(); let k = mix[mix.length - 1][0]; for (const [kk, w] of mix) if (r < w) { k = kk; break; }
+      addProp(m, k, x, y, { v: Math.floor(R() * 6), jx: Math.round((R() - .5) * 8), jy: Math.round((R() - .5) * 6) });
+      blk[y * W2 + x] = 1; n++;
+    }
+  }
+  return n;
+}
 function room(id, w, h, o) {
   const m = newMap(id, w, h, TT.VOID, { indoor: true, ...o });
   fill(m, 0, 0, w - 1, 1, TT.WALL); fill(m, 0, 2, 0, h - 1, TT.WALL); fill(m, w - 1, 2, w - 1, h - 1, TT.WALL); fill(m, 0, h - 1, w - 1, h - 1, TT.WALL);
@@ -157,6 +186,9 @@ function buildMaps() {
   addWarp(m, 44, 0, 45, 0, 'town', 29, 42, 3);
   scatterTrees(m, 34, ['oak', 'pine', 'pine', 'sakura', 'bush']);
   { const R = mulberry(77); for (let i = 0; i < 14; i++) { const x = 10 + Math.floor(R() * 42), y = 11 + Math.floor(R() * 22); if (tget(m, x, y) === TT.S && !occupied(m, x, y, 1) && tget(m, x, y - 1) !== TT.BR) addProp(m, 'rockd', x, y); } }
+  // gölün çevresi de yürünebilir koru: kıyı şeridi ve kulübe önü açık kalır; ağaçları kesilebilir (forest bayrağı)
+  m.forest = true;
+  walkWoods(m, 3031, [['oak', .45], ['pine', .82], ['sakura', .92], ['bush', 1]], [[18, 10, 1.5], [20, 10, 1.5], [22, 11, 1.5], [24, 11, 1.5], [40, 10, 1.5], [9, 10, 2.5]], .85);
   forestProps(m);
 
   // ===== Orman =====
@@ -170,14 +202,9 @@ function buildMaps() {
   placeBuilding(m, 'fcabin', 9, 20, 'in_fcabin', 5, 6);
   addWarp(m, 31, 47, 32, 47, 'farm', 34, 1, 0);
   fill(m, 55, 9, 63, 10, TT.D); addWarp(m, 63, 9, 63, 10, 'deepforest', 1, 19, 2);
-  m.clear = [[31, 31, 4], [22, 36, 4], [52, 30, 4], [40, 18, 3], [16, 17, 2], [38, 40, 3]];
-  { const R = mulberry(5051), inClear = (x, y) => m.clear.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) <= r);
-    for (let y = 3; y < 45; y++) for (let x = 3; x < 61; x++) {
-      if (tget(m, x, y) !== TT.G || inClear(x, y) || R() > .4) continue;
-      let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) { const t = tget(m, x + dx, y + dy); if (t === TT.D || t === TT.BR) { near = true; break; } }
-      if (near || occupied(m, x, y, 0)) continue;
-      const r = R(); addProp(m, r < .45 ? 'pine' : r < .85 ? 'oak' : 'bush', x, y, { v: Math.floor(R() * 6), jx: Math.round((R() - .5) * 4) });
-    } }
+  // açıklıklar (ebe için nefes alanları) biraz daraltıldı: orman daha geniş; köylü durakları ve eski kuyu boş kalır
+  m.clear = [[31, 31, 3], [22, 36, 3], [52, 30, 3], [40, 18, 2], [16, 17, 2], [38, 40, 2]];
+  walkWoods(m, 5051, [['pine', .46], ['oak', .9], ['bush', 1]], [...m.clear, [14, 24, 1.5], [25, 30, 1.5], [40, 15, 1.5], [22, 36, 2.5]]);
   forestProps(m);
 
   // ===== Yaşlı Orman =====
@@ -188,14 +215,8 @@ function buildMaps() {
   for (let y = 2; y <= 6; y++) { tset(m, 37, y, TT.W); tset(m, 38, y, TT.W); }
   fill(m, 0, 19, 24, 20, TT.D); fill(m, 23, 12, 24, 30, TT.D); fill(m, 23, 29, 40, 30, TT.D); fill(m, 23, 12, 30, 13, TT.D);
   addWarp(m, 0, 19, 0, 20, 'forest', 62, 9, 1);
-  m.clear = [[16, 30, 4], [40, 24, 4], [10, 9, 3], [33, 18, 3]];
-  { const R = mulberry(6061), inClear = (x, y) => m.clear.some(([cx, cy, r]) => Math.hypot(x - cx, y - cy) <= r);
-    for (let y = 3; y < 37; y++) for (let x = 3; x < 49; x++) {
-      if (tget(m, x, y) !== TT.G || inClear(x, y) || R() > .48) continue;
-      let near = false; for (let dy = -1; dy <= 1 && !near; dy++) for (let dx = -1; dx <= 1; dx++) { const t = tget(m, x + dx, y + dy); if (t === TT.D || t === TT.W) { near = true; break; } }
-      if (near || occupied(m, x, y, 0)) continue;
-      const r = R(); addProp(m, r < .6 ? 'pine' : r < .9 ? 'oak' : 'bush', x, y, { v: Math.floor(R() * 6), jx: Math.round((R() - .5) * 4) });
-    } }
+  m.clear = [[16, 30, 3], [40, 24, 3], [10, 9, 3], [33, 18, 3]];
+  walkWoods(m, 6061, [['pine', .6], ['oak', .9], ['bush', 1]], m.clear, .96);
   forestProps(m);
 
   // ===== Maden =====

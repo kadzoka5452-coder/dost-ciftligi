@@ -507,6 +507,15 @@ function drawTool(g, p, X, Y, held) {
     g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, 14, a0, a1); g.stroke(); g.restore();
   }
 }
+// ---------- Ağaç tacı saydamlığı (saklambaç) ----------
+// kendi karakterin bir ağacın arkasındaysa (taç onu örtüyorsa) o ağaç yarı saydam çizilir: sen kendini görürsün,
+// başka oyuncular ağacın arkasında saklı kalır. kutu: sprite'ın taç kısmı; ty: ağacın gövde satırı
+const LEAFY = new Set(['pine', 'oak', 'sakura', 'blossom', 'bush']);
+function behindLeaves(m, sx, sy, sw, sh, ty) {
+  if (!me || me.map !== m.id || me.sleep || me.y >= ty + .9) return false;
+  const px = me.x * T, top = me.y * T - 20, bot = me.y * T - 2;
+  return px > sx + 3 && px < sx + sw - 3 && bot > sy + 2 && top < sy + sh - 8;
+}
 // ---------- Çizim hatası kurtarma ----------
 // bir öğenin çizimi yarıda kalırsa: kamerayı geri kur, saydamlık/karışımı sıfırla, hatayı bir kez yaz.
 // açık kalmış save() katmanları kare bitince ctxReset ile boşaltılır (kare sonunda meşru açık katman olmaz).
@@ -635,8 +644,15 @@ function render(dt) {
     if (W.felled && W.felled[m.id] && W.felled[m.id][K(p.x, p.y)]) { m.solid[p.y * m.w + p.x] = 0; continue; }
     const s = propSprite(p); if (!s) continue;
     const [dx, dy] = propPos(p, s);
-    const shd = m.indoor && p.solid && !m.cave;
-    ents.push({ y: p.y + .95, f: () => { if (shd) { g.fillStyle = '#00000026'; g.fillRect(dx + 2, (p.y + 1) * T - 3, s.width - 4, 4); } if (p.k === 'nboard') drawNBoard(g, s, dx, dy, now); else { g.drawImage(s, dx, dy); if (s.night && wg > 0) { g.globalAlpha = wg; g.drawImage(s.night, dx, dy); g.globalAlpha = 1; } } } });
+    const shd = m.indoor && p.solid && !m.cave, leafy = m.forest && p.solid && LEAFY.has(p.k);
+    ents.push({ y: p.y + .95, f: () => {
+      if (shd) { g.fillStyle = '#00000026'; g.fillRect(dx + 2, (p.y + 1) * T - 3, s.width - 4, 4); }
+      if (p.k === 'nboard') { drawNBoard(g, s, dx, dy, now); return; }
+      const see = leafy && behindLeaves(m, dx, dy, s.width, s.height, p.y);   // kendi karakterin arkadaysa taç yarı saydam
+      if (see) g.globalAlpha = .45;
+      g.drawImage(s, dx, dy); if (s.night && wg > 0) { g.globalAlpha = wg * (see ? .45 : 1); g.drawImage(s.night, dx, dy); }
+      g.globalAlpha = 1;
+    } });
   }
   // dinamik nesneler
   const objs = (W.objs && W.objs[m.id]) || {};
@@ -644,7 +660,7 @@ function render(dt) {
   for (const [key, o] of Object.entries(objs)) {
     const [x, y] = KXY(key); if (!vis(x, y)) continue;
     const X = x * T, Y = y * T, sk = shakes[m.id + ':' + key], sh = sk && now - sk < 250 ? Math.sin((now - sk) / 20) * 1.5 : 0;
-    if (o.k === 'tree') ents.push({ y: y + .9, f: () => { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X + 8, Y + 15, 9, 3, 0, 0, 7); g.fill(); const TL2 = SEASPR ? SEASPR.trees : SPR.trees; g.drawImage(TL2[(x * 7 + y * 13) % TL2.length], X - 8 + Math.round(sh), Y - 28); if (o.mx && o.hp < o.mx) { g.fillStyle = '#e8c08a'; g.fillRect(X + 6, Y + 9, 4, 2 + (o.mx - o.hp)); g.fillStyle = '#6e4220'; g.fillRect(X + 6, Y + 9, 4, 1); } } });
+    if (o.k === 'tree') ents.push({ y: y + .9, f: () => { g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X + 8, Y + 15, 9, 3, 0, 0, 7); g.fill(); const TL2 = SEASPR ? SEASPR.trees : SPR.trees, ts = TL2[(x * 7 + y * 13) % TL2.length], see = behindLeaves(m, X - 8, Y - 28, ts.width, ts.height, y); if (see) g.globalAlpha = .45; g.drawImage(ts, X - 8 + Math.round(sh), Y - 28); g.globalAlpha = 1; if (o.mx && o.hp < o.mx) { g.fillStyle = '#e8c08a'; g.fillRect(X + 6, Y + 9, 4, 2 + (o.mx - o.hp)); g.fillStyle = '#6e4220'; g.fillRect(X + 6, Y + 9, 4, 1); } } });
     else if (o.k === 'grass') ents.push({ y: y + .4, f: () => g.drawImage((SEASPR ? SEASPR.grass : SPR.grass)[(x + y) % 2], X, Y) });
     else if (o.k.startsWith('f_')) {
       const sp = FSPR[o.k], F2 = FURN[o.k] || {};
