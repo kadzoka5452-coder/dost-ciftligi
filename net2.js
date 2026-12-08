@@ -148,3 +148,37 @@ addEventListener('load', () => {
     return r;
   };
 });
+
+// ---------------- paylaşılan çiftliğin misafirdeki kopyası ----------------
+// Dünya yalnızca kurucunun tarayıcısında kayıtlıydı: kurucu uzun süre gelmezse ya da kaydı silinirse çiftlik kayboluyordu.
+// Misafir artık son hâlini kendi cihazında saklar; menüde "Arkadaşının çiftliğini aç" ile kaldığı yerden kurucu olarak devam edebilir
+// (kendi çiftliği önce yedeklenir, Ayarlar'dan geri yüklenebilir). Tarayıcıdan da kayıtların silinmemesi istenir.
+const SAVE_SH = 'dc_shared_v2';
+function sharedSave() {
+  if (role !== 'guest' || !running || !W || !W.objs) return;
+  try { const h = Object.values(others).find(o => o.id === 'host'); localStorage.setItem(SAVE_SH, JSON.stringify({ code: NET.code || W.code || '', host: (h && h.name) || '', day: W.day, at: Date.now(), w: W })); } catch (e) { }
+}
+setInterval(() => { try { sharedSave(); } catch (e) { } }, 30000);
+addEventListener('pagehide', sharedSave);
+addEventListener('visibilitychange', () => { if (document.hidden) sharedSave(); });
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => { }); } catch (e) { }
+function sharedBtn() {
+  let b = $('sharedBtn'); let s = null;
+  try { s = JSON.parse(localStorage.getItem(SAVE_SH)); } catch (e) { }
+  const ok = s && s.w && validWorld(JSON.stringify(s.w));
+  if (!ok) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'sharedBtn'; b.style.cssText = 'display:block;width:100%;margin-top:8px;padding:9px 10px;border-radius:6px;background:#3a2414;color:#ffe6a8;border:2px dashed #c98a4a;font:inherit;font-weight:800;font-size:12px;cursor:pointer;text-shadow:none'; const row = $('codeIn') && $('codeIn').parentElement; if (!row) return; row.after(b); }
+  const en = typeof EN === 'function' && EN(), hn = String(s.host || '').slice(0, 12);
+  b.setAttribute('data-notl', '');
+  b.textContent = en ? `🤝 Open the shared farm here (${hn ? hn + ' · ' : ''}day ${s.day})` : `🤝 Paylaşılan çiftliği burada aç (${hn ? hn + ' · ' : ''}${s.day}. gün)`;
+  b.title = en ? 'Host away? Continue the shared farm from where you left off, as the host' : 'Kurucu yokken paylaşılan çiftliğe son kaldığın yerden kurucu olarak devam et';
+  b.onclick = () => {
+    if (!confirm(en ? `The last copy of the shared farm (day ${s.day}) will open on your device with you as the host.\nYour own farm is backed up; you can restore it in Settings. Continue?`
+      : `Paylaşılan çiftliğin son kopyası (${s.day}. gün) senin cihazında açılacak ve kurucu sen olacaksın.\nKendi çiftliğin yedeklenir, Ayarlar'dan geri yükleyebilirsin. Devam edilsin mi?`)) return;
+    const own = localStorage.getItem(SAVE_W); if (own) localStorage.setItem('dc_world_v2_own_backup', own);
+    const w = s.w; w.code = randCode();
+    try { localStorage.setItem(SAVE_W, JSON.stringify(w)); } catch (e) { return toast('⚠️ Kaydedilemedi: tarayıcı depolaması dolu olabilir'); }
+    localStorage.removeItem(SAVE_SH); b.remove(); $('hostBtn').click();
+  };
+}
+addEventListener('load', () => { sharedBtn(); setInterval(() => { if (!running) sharedBtn(); }, 4000); });

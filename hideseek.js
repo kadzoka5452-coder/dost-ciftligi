@@ -10,7 +10,7 @@
      ve herkese bildirir; sonuçları da ebe gönderir, böylece herkeste aynı tablo çıkar.
    - Oyun boyunca saklananların adları görünmez (haritalar zaten yalnız kendi yerini gösterir).
      Arama başladıktan 60 sn sonra ebeye "sıcak / soğuk" ipucu verilir, oyun kilitlenmez.
-   - Haritadan çıkan saklanan oyundan düşer; ebe haritadan çıkar ya da oyundan ayrılırsa oyun biter.
+   - Harita sınırı yok: herkes istediği haritaya gidebilir; ebe oyundan ayrılırsa oyun biter.
    Mesajlar arkadaş etkileşimi kanalından (ixSend) gider, ayrı bir sunucu gerekmez.
    ========================================================= */
 const HS_COUNT = 30000, HS_HINT = 60000, HS_CATCH = 1, HS_INV_WAIT = 16000, HS_GRACE = 2500;
@@ -44,7 +44,7 @@ function hsSfx(k) { try { sfx(k); } catch (e) { } }
 function hsEl(id, cls) { let e = document.getElementById(id); if (!e) { e = document.createElement('div'); e.id = id; if (cls) e.className = cls; e.setAttribute('data-notl', ''); document.body.appendChild(e); } return e; }
 function hsHud(text, hint) {
   const d = hsEl('hsHud', 'wood');
-  if (!d._txt) { d.innerHTML = '<span class="hsTxt"></span><span class="hsHint"></span><button>✖</button>'; d._txt = d.children[0]; d._hint = d.children[1]; d.children[2].onclick = hsQuitMine; d.children[2].title = hsL('Oyundan çık', 'Leave the game'); }
+  if (!d._txt) { d.innerHTML = '<span class="hsTxt"></span><span class="hsHint"></span><button>✖</button>'; d._txt = d.children[0]; d._hint = d.children[1]; d.children[2].onclick = () => (typeof TG !== 'undefined' && TG ? tgQuitMine() : hsQuitMine()); d.children[2].title = hsL('Oyundan çık', 'Leave the game'); }
   if (d._txt.textContent !== text) d._txt.textContent = text;
   const h = hint || ''; if (d._hint.textContent !== h) d._hint.textContent = h;
   d.classList.remove('hidden');
@@ -59,7 +59,7 @@ function hsBlind(ms) {
 
 // ---------------- davet ----------------
 function hsInvite() {
-  if (HS) return toast(hsL('🙈 Zaten bir saklambaç oyunundasın', '🙈 You are already in a hide & seek game'));
+  if (HS || (typeof TG !== 'undefined' && TG)) return toast(hsL('🙈 Zaten bir oyundasın', '🙈 You are already in a game'));
   if (me.faint || me.sleep) return;
   const near = Object.values(others).filter(o => o.map === me.map && !o.sleep && !o.faint);
   if (!near.length) return toast(Object.keys(others).length ? hsL('🙈 Saklambaç için arkadaşların seninle aynı haritada olmalı (en güzeli Orman!)', '🙈 Your friends must be on the same map for hide & seek (the Forest is best!)') : hsL('🙈 Saklambaç için arkadaşının oyuna katılması gerek', '🙈 A friend needs to join the game for hide & seek'));
@@ -174,10 +174,10 @@ onIx = function (m) {
   if (!m || typeof m.k !== 'string' || m.k.slice(0, 2) !== 'hs') return _onIxHS(m);
   const from = m.from, who = String(m.fname || hsL('Arkadaşın', 'Your friend')).slice(0, 20);
   if (m.k === 'hsReq') {
-    if (HS || me.faint || me.sleep) return ixSend(from, { k: 'hsNo', gid: m.gid, busy: 1 });
+    if (HS || (typeof TG !== 'undefined' && TG) || me.faint || me.sleep) return ixSend(from, { k: 'hsNo', gid: m.gid, busy: 1 });
     return ixAsk(hsL(`🙈 ${who} saklambaç oynamak istiyor! Katılıyor musun?`, `🙈 ${who} wants to play hide & seek! Join?`), ok => ixSend(from, { k: ok && !HS ? 'hsJoin' : 'hsNo', gid: m.gid }));
   }
-  if (!HS || m.gid !== HS.gid) { if (m.k === 'hsStart' && !HS && m.names && m.names[me.id] && typeof m.seeker === 'string' && m.names[m.seeker]) hsSetup(m); return; }
+  if (!HS || m.gid !== HS.gid) { if (m.k === 'hsStart' && !HS && !(typeof TG !== 'undefined' && TG) && m.names && m.names[me.id] && typeof m.seeker === 'string' && m.names[m.seeker]) hsSetup(m); return; }
   switch (m.k) {
     case 'hsJoin': if (HS.phase === 'invite' && HS.invited.includes(from) && !HS.answered.has(from)) { HS.answered.add(from); HS.joined.push(from); toast(hsL(`🙈 ${who} katıldı`, `🙈 ${who} joined`)); } break;
     case 'hsNo': if (HS.phase === 'invite' && HS.invited.includes(from) && !HS.answered.has(from)) { HS.answered.add(from); toast(m.busy ? hsL(`🙈 ${who} şu an katılamıyor`, `🙈 ${who} can't join right now`) : hsL(`🙅 ${who} katılmadı`, `🙅 ${who} didn't join`)); } break;

@@ -56,6 +56,11 @@ io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(out)
 assets = ['./', 'index.html', 'bundle.js', 'bundle.css', 'manifest.json', 'favicon.svg', 'favicon-32.png', 'icon-192.png', 'icon-512.png']
 for a in ['worldmap.png', 'map.png']:
     if os.path.exists(os.path.join(ROOT, a)): assets.append(a)
+# bina resimleri (assets/village)
+VDIR = os.path.join(ROOT, 'assets', 'village')
+if os.path.isdir(VDIR):
+    for f in sorted(os.listdir(VDIR)):
+        if f.lower().endswith('.png'): assets.append('assets/village/' + f)
 sw = f"""const CACHE = 'yesiltepe-{ver}';
 const ASSETS = {assets!r};
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); }});
@@ -63,6 +68,10 @@ self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => P
 self.addEventListener('fetch', e => {{
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  // bu sürüme ait paket (bundle.js?v=...) ve resimler önbellekten anında gelir: her açılışta 1.5 MB yeniden inmez.
+  // Önbellek her derlemede yenilendiği için eski dosya kalmaz; sayfanın kendisi her zaman önce ağdan denenir.
+  if (u.searchParams.get('v') === '{ver}' || /\\.(png|webp|svg)$/i.test(u.pathname))
+    return e.respondWith(caches.open(CACHE).then(ca => ca.match(e.request, {{ ignoreSearch: true }}).then(hit => hit || fetch(e.request).then(r => {{ if (r.ok) ca.put(e.request, r.clone()); return r; }}))));
   e.respondWith(fetch(e.request).then(r => {{ const c = r.clone(); caches.open(CACHE).then(ca => ca.put(e.request, c)); return r; }}).catch(() => caches.match(e.request, {{ ignoreSearch: true }})));
 }});
 """
@@ -72,4 +81,8 @@ io.open(os.path.join(OUT, 'sw.js'), 'w', encoding='utf-8').write(sw)
 for f in os.listdir(ROOT):
     if f.lower().endswith(('.png', '.svg', '.json', '.jpg', '.webp')) and f != 'package.json':
         shutil.copy2(os.path.join(ROOT, f), os.path.join(OUT, f))
+if os.path.isdir(VDIR):
+    os.makedirs(os.path.join(OUT, 'assets', 'village'), exist_ok=True)
+    for f in os.listdir(VDIR):
+        if f.lower().endswith('.png'): shutil.copy2(os.path.join(VDIR, f), os.path.join(OUT, 'assets', 'village', f))
 print(f'{len(scripts)} script + {len(styles)} css -> bundle (v {ver}), {len(js)//1024} KB js, {len(css)//1024} KB css')

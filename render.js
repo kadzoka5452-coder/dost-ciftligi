@@ -426,7 +426,9 @@ function drawWeather(g, dt, w, now) {
     }
     g.stroke();
     if (w === 'storm') {
-      WP.next -= dt; if (WP.next <= 0) { WP.flash = 1; WP.next = 5 + Math.random() * 9; setTimeout(() => sfx('thunder'), 300 + Math.random() * 1200); }
+      // şimşek oyun saatinden hesaplanır (saat herkese senkron gelir): bütün oyuncularda aynı anda çakar
+      const slot = Math.floor(W.time / 12), h = (n => { n = Math.imul(n ^ (n >>> 15), 2246822519); n = Math.imul(n ^ (n >>> 13), 3266489917); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; })(W.day * 7919 + slot * 104729), at = slot * 12 + 1 + h * 9, key = W.day + ':' + slot;
+      if (h < .8 && W.time >= at && W.time < at + 3 && WP.lastBolt !== key) { WP.lastBolt = key; WP.flash = 1; setTimeout(() => sfx('thunder'), 300 + h * 1500); }
       if (WP.flash > 0) { g.fillStyle = `rgba(235,240,255,${WP.flash * .7})`; g.fillRect(0, 0, Wd, Hd); WP.flash -= dt * 2.5; }
     }
   } else if (w === 'snow') {
