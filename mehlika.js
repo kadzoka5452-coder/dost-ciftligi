@@ -38,42 +38,56 @@ function mhkSound() {
   } catch (e) { }
 }
 
-// ---- kanat (SVG): kemik eğrisi omuzdan yukarı-dışa kıvrılır; uçuş tüyleri, örtü tüyleri ve küçük tüyler kat kat ----
+// ---- kanat (SVG): kök sırtta, gövdenin arkasında; ön kenar dışarı doğru hafifçe yükselip bilekte tepe yapar,
+//      uca doğru aşağı kıvrılır (açık kanat). Altta uzun uçuş tüyleri, üstte yuvarlak örtü tüyleri kat kat ----
 function mhkWing() {
   if (mhkWing.c) return mhkWing.c;
-  const S = [0, 0], P1 = [-34, -74], P2 = [-104, -132], E = [-172, -140];
-  const bz = t => { const u = 1 - t; return [0, 1].map(k => u * u * u * S[k] + 3 * u * u * t * P1[k] + 3 * u * t * t * P2[k] + t * t * t * E[k]); };
-  const mainLen = t => 104 + 18 * t + 44 * Math.pow(mk01(t, .5, 1), 1.4), angOf = t => 100 + 102 * Math.pow(t, 1.35);
+  const K = [[0, 0], [-58, -14], [-110, -76], [-170, -86], [-228, -50]], n = K.length - 1;
+  const bz = t => {   // Catmull-Rom eğrisi
+    const f = Math.min(n - 1e-6, Math.max(0, t * n)), i = Math.floor(f), u = f - i;
+    const p0 = K[Math.max(0, i - 1)], p1 = K[i], p2 = K[i + 1], p3 = K[Math.min(n, i + 2)];
+    return [0, 1].map(k => .5 * (2 * p1[k] + (p2[k] - p0[k]) * u + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * u * u + (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * u * u * u));
+  };
+  // tüy açısı (derece, 90 = aşağı) ve uzunluğu: kökte aşağı sarkar, uca doğru dışa açılır; en uzunlar uçta
+  const angOf = t => t < .45 ? 92 + 14 * (t / .45) : 108 + 32 * Math.pow((t - .45) / .55, 1.1);
+  const lenOf = t => t < .45 ? 100 + 20 * (t / .45) : 134 + 46 * Math.sin(Math.min(1, (t - .45) / .45) * Math.PI / 2) - 18 * mk01(t, .9, 1);
   let x0 = 0, y0 = 0, x1 = 0, y1 = 0;
   const box = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
-  const f1 = v => v.toFixed(1);
-  const feather = (b, deg, len, w, fill, stroke, vein) => {
-    const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx;
-    const bl = [b[0] + nx * w / 2, b[1] + ny * w / 2], br = [b[0] - nx * w / 2, b[1] - ny * w / 2], tp = [b[0] + dx * len, b[1] + dy * len];
-    box(bl[0], bl[1]); box(br[0], br[1]); box(tp[0], tp[1]);
-    let s = `<path d="M${f1(bl[0])} ${f1(bl[1])}C${f1(bl[0] + dx * len * .78)} ${f1(bl[1] + dy * len * .78)} ${f1(tp[0] + nx * w * .5)} ${f1(tp[1] + ny * w * .5)} ${f1(tp[0])} ${f1(tp[1])}C${f1(tp[0] - nx * w * .5)} ${f1(tp[1] - ny * w * .5)} ${f1(br[0] + dx * len * .78)} ${f1(br[1] + dy * len * .78)} ${f1(br[0])} ${f1(br[1])}Z" fill="${fill}" stroke="${stroke}"/>`;
-    if (vein) s += `<path d="M${f1(b[0])} ${f1(b[1])}L${f1(b[0] + dx * len * .78)} ${f1(b[1] + dy * len * .78)}" stroke="#cdd6ea" stroke-width=".9" fill="none"/>`;
+  const f1 = v => v.toFixed(1), P = (x, y) => f1(x) + ' ' + f1(y);
+  // tüy: dar dip, geniş ve yuvarlak uç; isterse gölge ve tüy sapı
+  const feather = (b, deg, len, w, fill, stroke, o = {}) => {
+    const a = deg * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), nx = -dy, ny = dx, r = w / 2, w0 = w * (o.base || .6);
+    const bl = [b[0] + nx * w0 / 2, b[1] + ny * w0 / 2], br = [b[0] - nx * w0 / 2, b[1] - ny * w0 / 2];
+    const ml = [b[0] + dx * (len - r) + nx * r, b[1] + dy * (len - r) + ny * r], mr = [b[0] + dx * (len - r) - nx * r, b[1] + dy * (len - r) - ny * r];
+    const ry = o.point ? r * 1.7 : r;
+    box(bl[0], bl[1]); box(br[0], br[1]); box(b[0] + dx * (len + ry - r), b[1] + dy * (len + ry - r)); box(ml[0], ml[1]); box(mr[0], mr[1]);
+    const d = `M${P(...bl)}L${P(...ml)}A${f1(r)} ${f1(ry)} ${f1(deg - 90)} 0 0 ${P(...mr)}L${P(...br)}Z`;
+    let s = o.shadow ? `<path d="${d}" transform="translate(1.6 2.6)" fill="rgba(98,114,158,.24)" stroke="none"/>` : '';
+    s += `<path d="${d}" fill="${fill}" stroke="${stroke}"/>`;
+    if (o.vein) s += `<path d="M${P(...b)}L${P(b[0] + dx * len * .86, b[1] + dy * len * .86)}" stroke="#c6d0e6" stroke-width="1" fill="none"/>`;
     return s;
   };
   const out = [];
-  // uçuş tüyleri (uçtan omuza doğru: içtekiler üstte kalır)
-  for (let i = 19; i >= 0; i--) { const t = .03 + .97 * i / 19; out.push(feather(bz(t), angOf(t), mainLen(t), 15 + 7 * t, 'url(#mkwA)', '#b3bfda', 1)); }
+  // uçuş tüyleri: önce uçtakiler, sonra içe doğru (içtekiler üstte)
+  for (let i = 18; i >= 0; i--) { const t = .02 + .98 * i / 18; out.push(feather(bz(t), angOf(t), lenOf(t), t < .45 ? 26 : 24, 'url(#mkwA)', '#a8b5d2', { vein: 1, point: t >= .45, base: .55 })); }
   // büyük örtü tüyleri
-  for (let i = 14; i >= 0; i--) { const t = .02 + .9 * i / 14; out.push(feather(bz(t), angOf(t) - 6, mainLen(t) * .5 + 6, 18, 'url(#mkwB)', '#c1cbe2', 0)); }
-  // küçük örtü tüyleri
-  for (let i = 12; i >= 0; i--) { const t = .02 + .8 * i / 12; out.push(feather(bz(t), angOf(t) - 12, mainLen(t) * .27 + 6, 16, 'url(#mkwC)', '#c8d1e6', 0)); }
-  // kemik / ön kenar
-  const bone = `M${S.join(' ')}C${P1.join(' ')} ${P2.join(' ')} ${E.join(' ')}`;
-  out.push(`<path d="${bone}" fill="none" stroke="#bcc7df" stroke-width="15" stroke-linecap="round"/><path d="${bone}" fill="none" stroke="url(#mkwC)" stroke-width="12" stroke-linecap="round"/><ellipse cx="-6" cy="2" rx="17" ry="13" fill="#fffef8" stroke="#bcc7df" stroke-width="1.2"/>`);
-  for (let t = 0; t <= 1; t += .05) { const [x, y] = bz(t); box(x - 9, y - 9); box(x + 9, y + 9); }
-  box(-24, -14); box(12, 16);
-  x0 -= 4; y0 -= 4; x1 += 4; y1 += 4;
+  for (let i = 14; i >= 0; i--) { const t = .01 + .95 * i / 14; out.push(feather(bz(t), angOf(t) - 5, lenOf(t) * .44 + 8, 28, 'url(#mkwB)', '#b5c1db', { shadow: 1, base: .7 })); }
+  // küçük örtü tüyleri (pul gibi)
+  for (let i = 15; i >= 0; i--) { const t = .0 + .94 * i / 15; out.push(feather(bz(t), angOf(t) - 9, 34, 24, 'url(#mkwC)', '#bfcae2', { shadow: 1, base: .8 })); }
+  // ön kenarı saran en küçük tüyler
+  for (let i = 18; i >= 0; i--) { const t = .97 * i / 18; out.push(feather(bz(t), angOf(t) - 14, 18, 18, '#fffef9', '#c3cde4', { base: .9 })); }
+  // ön kenar
+  const pts = []; for (let t = 0; t <= 1.0001; t += .025) pts.push(bz(Math.min(1, t)));
+  const bone = 'M' + pts.map(q => P(...q)).join('L');
+  pts.forEach(([x, y]) => { box(x - 10, y - 10); box(x + 10, y + 10); });
+  out.push(`<path d="${bone}" fill="none" stroke="#aebbd6" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="${bone}" fill="none" stroke="#fffef9" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`);
+  x0 -= 6; y0 -= 6; x1 += 6; y1 += 6;
   const w = x1 - x0, h = y1 - y0;
   const svg = `<svg viewBox="${f1(x0)} ${f1(y0)} ${f1(w)} ${f1(h)}" aria-hidden="true"><defs>
-    <linearGradient id="mkwA" gradientUnits="userSpaceOnUse" x1="-10" y1="-120" x2="-250" y2="90"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#eef2fb"/><stop offset="1" stop-color="#d5dcef"/></linearGradient>
-    <linearGradient id="mkwB" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="-200" y2="40"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e8edf8"/></linearGradient>
-    <linearGradient id="mkwC" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="-180" y2="0"><stop offset="0" stop-color="#fffdf5"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
-    </defs><g stroke-width="1.1" stroke-linejoin="round">${out.join('')}</g></svg>`;
+    <linearGradient id="mkwA" gradientUnits="userSpaceOnUse" x1="-60" y1="-40" x2="-200" y2="160"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#eef2fa"/><stop offset="1" stop-color="#d9e0f0"/></linearGradient>
+    <linearGradient id="mkwB" gradientUnits="userSpaceOnUse" x1="-60" y1="-60" x2="-160" y2="90"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#edf1f9"/></linearGradient>
+    <linearGradient id="mkwC" gradientUnits="userSpaceOnUse" x1="-60" y1="-60" x2="-140" y2="40"><stop offset="0" stop-color="#fffefa"/><stop offset="1" stop-color="#f6f8fd"/></linearGradient>
+    </defs><g stroke-width="1.2" stroke-linejoin="round">${out.join('')}</g></svg>`;
   return (mhkWing.c = { svg, w, h, ax: -x0 / w, ay: -y0 / h });
 }
 
@@ -141,7 +155,7 @@ function mhkPlay(p) {
     rays.style.left = ax + 'px';
     title.style.top = (ay + 30 * S) + 'px';
     grade.style.background = `radial-gradient(ellipse ${Math.round(Wv * .62)}px ${Math.round(Hv * .62)}px at ${ax}px ${Math.round(ay - 60 * S)}px, rgba(16,12,34,.12), rgba(8,6,22,.6) 62%, rgba(3,2,10,.9))`;
-    const wk = .6 * S, ww = wing2.w * wk, wh = wing2.h * wk, shY = -60 * S, shX = 7 * S;
+    const wk = .56 * S, ww = wing2.w * wk, wh = wing2.h * wk, shY = -56 * S, shX = 16 * S;
     Object.assign(wl.style, { width: ww + 'px', height: wh + 'px', left: (-shX - wing2.ax * ww) + 'px', top: (shY - wing2.ay * wh) + 'px', transformOrigin: `${(wing2.ax * 100).toFixed(1)}% ${(wing2.ay * 100).toFixed(1)}%` });
     Object.assign(wr.style, { width: ww + 'px', height: wh + 'px', left: (shX - (1 - wing2.ax) * ww) + 'px', top: (shY - wing2.ay * wh) + 'px', transformOrigin: `${((1 - wing2.ax) * 100).toFixed(1)}% ${(wing2.ay * 100).toFixed(1)}%` });
     dpr = Math.min(2, devicePixelRatio || 1);
@@ -287,9 +301,11 @@ function mhkPlay(p) {
 // ---- oyun haritasında: piksel kanatlar, hale, ışık sütunu ve parıltı ----
 function mhkPixWing() {
   if (mhkPixWing.c) return mhkPixWing.c;
-  const c = document.createElement('canvas'); c.width = 14; c.height = 14; const g = c.getContext('2d');
-  const rows = ['.......####...', '....###WWWW#..', '..##WWWWWWWW#.', '.#WWWWWWWWWWW#', '#WWWWWWWWWWW#.', '#WWWWLWWWWW#..', '#WWWLWWLWW#...', '.#WLWWLWW#....', '.#WWLWW#......', '..#WLW#.......', '..#WW#........', '...##.........'];
-  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = ch === '#' ? '#9aa8c8' : ch === 'L' ? '#dfe6f5' : '#ffffff'; g.fillRect(x, y + 1, 1, 1); }));
+  // sol kanat, 16x14: kök sağ kenarda (sırt), ön kenar dışarı doğru yükselip uca doğru iner, tüyler aşağı-dışa sarkar
+  const rows = ['........#####...', '......##WWWWW#..', '....##WWWWWWWW#.', '..##WWWWWWWWWWW#', '.#WWWWWWLLLLWWW#', '#WWWWWLLWWWWLWW#', '#WWWWLWWWWLWWW#.',
+    '#WWWLWWWWLWWW#..', '.#WLWWWLWWWL#...', '.#WWWWLWWWL#....', '..#WWLWWWL#.....', '..#WLWWL##......', '...#WW##........', '....##..........'];
+  const c = document.createElement('canvas'); c.width = 16; c.height = 14; const g = c.getContext('2d');
+  rows.forEach((r, y) => [...r].forEach((ch, x) => { if (ch === '.') return; g.fillStyle = ch === '#' ? '#8e9bbf' : ch === 'L' ? '#d3dbee' : '#ffffff'; g.fillRect(x, y, 1, 1); }));
   return (mhkPixWing.c = c);
 }
 addEventListener('load', () => {
@@ -308,9 +324,9 @@ addEventListener('load', () => {
     g.fillStyle = gr; g.fillRect(X - 10, Y - 90, 20, 94);
     g.fillStyle = `rgba(255,245,215,${.3 * k})`; g.beginPath(); g.ellipse(X, Y + 3, 13, 4.5, 0, 0, 7); g.fill();
     g.restore();
-    const w = mhkPixWing(), flap = Math.sin(now / 170) * .24, wy = top - 18;
+    const w = mhkPixWing(), fold = [1, .9, .8, .9][Math.floor(now / 150) % 4], wy = top - 6.5;      // kök: sırtta, omuz altında; çırpma: piksel bozulmasın diye döndürmek yerine katlanır
     g.save(); g.globalAlpha = k;
-    for (const s of [-1, 1]) { g.save(); g.translate(X + s * 2, wy); g.scale(s * -1, 1); g.rotate(-flap); g.drawImage(w, -14, -6, 14, 14); g.restore(); }
+    for (const s of [-1, 1]) { g.save(); g.translate(Math.round(X) + s * 3, Math.round(wy)); g.scale(-s * fold, 1); g.drawImage(w, -16, -4, 16, 14); g.restore(); }
     g.restore();
     orig(g, p, x, y - lift / T);
     g.save(); g.globalAlpha = k; g.strokeStyle = '#ffe9a0'; g.lineWidth = 1.2; g.shadowColor = '#fff2b0'; g.shadowBlur = 6;
