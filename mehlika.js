@@ -128,14 +128,13 @@ function mhkPlay(p) {
     <div class="mhkStage"><div class="mhkAngel"><div class="mhkGlow"></div><div class="mhkWing l">${wing.svg}</div><div class="mhkWing r">${wing.svg}</div><div class="mhkHalo"></div></div></div>
     <canvas class="mhkFx front"></canvas>
     <div class="mhkTitle"><div class="mhkCap"><i></i><span>${en ? 'A GUEST FROM THE HEAVENS' : 'GÖKLERDEN BİR MİSAFİR'}</span><i></i></div>
-      <div class="mhkName">${letters}</div><div class="mhkRule"><i></i><b></b><i></i></div>
-      <div class="mhkSub">${en ? 'An angel has descended upon Yeşiltepe' : 'Yeşiltepe\'ye bir melek indi'}</div></div>
+      <div class="mhkName">${letters}</div><div class="mhkRule"><i></i><b></b><i></i></div></div>
     <div class="mhkBar t"></div><div class="mhkBar b"></div>`;
   const $q = s => d.querySelector(s), $a = s => [...d.querySelectorAll(s)];
   const angel = $q('.mhkAngel'), ch = mhkCharCanvas(p); angel.insertBefore(ch, $q('.mhkHalo'));
   const stage = $q('.mhkStage'), beam = $q('.mhkBeam'), pool = $q('.mhkPool'), rays = $q('.mhkRays'), grade = $q('.mhkGrade'), glow = $q('.mhkGlow'), halo = $q('.mhkHalo');
   const wl = $q('.mhkWing.l'), wr = $q('.mhkWing.r'), title = $q('.mhkTitle'), cap = $q('.mhkCap'), capL = $a('.mhkCap i'), nameEl = $q('.mhkName'), spans = $a('.mhkName span');
-  const rule = $q('.mhkRule'), ruleL = $a('.mhkRule i'), gem = $q('.mhkRule b'), sub = $q('.mhkSub'), barT = $q('.mhkBar.t'), barB = $q('.mhkBar.b');
+  const rule = $q('.mhkRule'), ruleL = $a('.mhkRule i'), gem = $q('.mhkRule b'), barT = $q('.mhkBar.t'), barB = $q('.mhkBar.b');
 
   const SP = mhkSprites(), cvs = $a('.mhkFx'), ctxs = cvs.map(c => c.getContext('2d')), [gb, gf] = ctxs, R = Math.random, wing2 = wing;
   // yerleşim: melek, oyuncunun ekranda durduğu yere iner (ekran kenarına çok yakınsa içeri çekilir); pencere boyu değişirse yeniden kurulur
@@ -234,7 +233,6 @@ function mhkPlay(p) {
     });
     const rk = mkOut3(mk01(t, 3.45, 4.2)); ruleL.forEach(e => e.style.transform = `scaleX(${rk.toFixed(3)})`); rule.style.opacity = Math.min(1, rk * 2).toFixed(3);
     const gk = mkBack(mk01(t, 3.65, 4.1)); gem.style.transform = `rotate(${(45 + (1 - gk) * 180).toFixed(1)}deg) scale(${gk.toFixed(3)})`;
-    const sk = mkOut3(mk01(t, 3.9, 4.55)); sub.style.opacity = sk.toFixed(3); sub.style.transform = `translateY(${((1 - sk) * 8 * S).toFixed(1)}px)`;
 
     // ---- tuval: arka (toz zerreleri, şok halkaları) ----
     if (!impact && t >= MHK_LAND) doImpact();
