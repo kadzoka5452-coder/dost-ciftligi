@@ -420,7 +420,8 @@ function drawWeather(g, dt, w, now) {
     const wind = w === 'storm' ? .35 : .15;
     for (const d of WP.drops) {
       d.y += d.s * Hd * dt * 1.4; d.x += d.s * Hd * dt * wind;
-      if (d.y > Hd) { d.y = -20; d.x = Math.random() * Wd; } if (d.x > Wd) d.x -= Wd;
+      // !(a <= b): bozuk bir karede NaN olan damla da baştan doğar (yoksa yağmur o oyuncuda kalıcı olarak görünmez kalıyordu)
+      if (!(d.y <= Hd)) { d.y = -20; d.x = Math.random() * Wd; } if (!(d.x <= Wd)) d.x = isFinite(d.x) ? d.x % Wd : Math.random() * Wd;
       g.moveTo(d.x, d.y); g.lineTo(d.x - wind * 22 * dpr, d.y - 22 * dpr * d.s);
     }
     g.stroke();
@@ -434,7 +435,7 @@ function drawWeather(g, dt, w, now) {
     g.fillStyle = 'rgba(255,255,255,.9)';
     for (const f of WP.flakes) {
       f.y += f.s * Hd * dt * .18; f.x += Math.sin(now / 900 + f.p) * dpr * .6;
-      if (f.y > Hd) { f.y = -5; f.x = Math.random() * Wd; }
+      if (!(f.y <= Hd) || !isFinite(f.x)) { f.y = -5; f.x = Math.random() * Wd; }
       const r = (1.6 + f.s * 2.4) * dpr; g.fillRect(f.x, f.y, r, r);
     }
   } else if (w === 'wind') {
@@ -442,7 +443,7 @@ function drawWeather(g, dt, w, now) {
     while (WP.leaves.length < 45) WP.leaves.push({ x: Math.random() * Wd, y: Math.random() * Hd, s: .5 + Math.random(), p: Math.random() * 6, c: cols[Math.floor(Math.random() * cols.length)] });
     for (const l of WP.leaves) {
       l.x += l.s * Wd * dt * .25; l.y += Math.sin(now / 500 + l.p) * dpr * 1.2 + dt * 20 * dpr;
-      if (l.x > Wd + 10) { l.x = -10; l.y = Math.random() * Hd; } if (l.y > Hd) l.y = 0;
+      if (!(l.x <= Wd + 10)) { l.x = -10; l.y = Math.random() * Hd; } if (!(l.y <= Hd)) l.y = 0;
       g.save(); g.translate(l.x, l.y); g.rotate(now / 300 + l.p); g.fillStyle = l.c; g.fillRect(-2.5 * dpr, -1.5 * dpr, 5 * dpr, 3 * dpr); g.restore();
     }
   }

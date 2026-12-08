@@ -675,6 +675,8 @@ function onGuestData(d) {
   else if (d.t === 'w') { const an = W.animals; Object.assign(W, d.w); for (const a of W.animals) { const o = an.find(q => q.id === a.id); if (o) { for (const k of ['rx', 'ry', 'x', 'y', 'dir', 'h', 'in', 'mood', 'mv', '_lx', '_ly', '_mvT', '_stT', '_wk']) if (o[k] !== undefined) a[k] = o[k]; } } refreshChest(); }
   else if (d.t === 'ps') {
     W.time = d.time; W.money = d.money;
+    // hava her pakette gelir: gün paketi ya da dünya paketi kaçsa bile misafir ev sahibinin havasında kalır
+    if (d.wx && WEATHER[d.wx]) { W.weather = d.wx; if (d.wt && WEATHER[d.wt]) W.tomorrow = d.wt; }
     const seen = {};
     for (const p0 of d.ps || []) {
       const p = netPlayer(p0); if (!p || p.id == null || p.id === me.id) continue; seen[p.id] = 1;
@@ -1081,7 +1083,7 @@ function hostUpdate(dt) {
   else if (players.every(p => p.sleep)) hostNewDay();
   if ((sendT -= dt) <= 0 && conns.length) {
     sendT = .08;
-    broadcast({ t: 'ps', time: W.time, money: W.money,
+    broadcast({ t: 'ps', time: W.time, money: W.money, wx: W.weather, wt: W.tomorrow,
       ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60, a.mv ? 1 : 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
