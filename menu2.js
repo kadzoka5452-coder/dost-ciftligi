@@ -3,8 +3,8 @@
    Menü ve harita 2.0 (HUD ile aynı koyu ceviz + altın tema)
    - Duraklatma menüsü: başlık, oyuncu kartı (karakter, gün,
      para), oda kartı, Hikaye / Görevler sekmeleri, ikonlu düğmeler.
-   - Dünya haritası: başlık çubuğu, konum etiketi, köylüler için
-     portreli iğneler, oyuncular için karakterli iğneler, pusula,
+   - Dünya haritası: başlık çubuğu, konum etiketi, yalnız kendi
+     konumun için karakterli iğne (köylü / oyuncu iğnesi yok), pusula,
      yakınlaştırma, açıklama ve vagon düğmeleri.
    ========================================================= */
 let pzTab = 'story';
@@ -43,8 +43,7 @@ const _togglePauseM = togglePause;
 togglePause = function () { pauseBuild(); _togglePauseM(); if (!$('pause').classList.contains('hidden')) pauseFill(); };
 
 // ---------------- dünya haritası ----------------
-const WM2 = { zoom: 1, pics: {} };
-function wmPic(id) { if (WM2.pics[id]) return WM2.pics[id]; const im = new Image(); im.src = portraitURL(id); WM2.pics[id] = im; im.onload = () => { if (!$('worldMap').classList.contains('hidden')) wmOverlay(); }; return im; }
+const WM2 = { zoom: 1 };
 function wmBuild() {
   const M = $('worldMap'); if (!M || M.dataset.v2) return; M.dataset.v2 = 1;
   const card = M.querySelector('.card'); card.classList.add('wm2');
@@ -61,15 +60,7 @@ function wmApplyZoom(center) {
 }
 function wmOverlay() {
   const c = $('wmCanvas'), g = c.getContext('2d'), P = (wx, wy) => [27 + wx * 12.02, 645 + wy * 10];
-  // köylüler: portreli iğne
-  for (const [id, s] of Object.entries(W.npcs || {})) {
-    const wp = worldPos(s.map, s.rx ?? s.x, s.ry ?? s.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]), r = 24, im = wmPic(id);
-    g.fillStyle = '#0006'; g.beginPath(); g.ellipse(x, y + 2, 9, 4, 0, 0, 7); g.fill();
-    g.fillStyle = '#f6e7c8'; g.beginPath(); g.moveTo(x - 9, y - 26); g.lineTo(x, y); g.lineTo(x + 9, y - 26); g.fill();
-    g.fillStyle = '#3b1d08'; g.beginPath(); g.arc(x, y - 40, r + 3, 0, 7); g.fill(); g.fillStyle = '#f6e7c8'; g.beginPath(); g.arc(x, y - 56, r + 1, 0, 7); g.fill();
-    if (im.complete && im.naturalWidth) { g.save(); g.beginPath(); g.arc(x, y - 40, r - 1, 0, 7); g.clip(); g.imageSmoothingEnabled = false; g.drawImage(im, x - r, y - 40 - r, r * 2, r * 2); g.restore(); }
-  }
-  // oyuncular: karakterli büyük iğne + isim etiketi
+  // yalnız kendi iğnen (markers() artık köylü ve diğer oyuncuları vermiyor): karakterli büyük iğne + isim etiketi
   const info = [];
   for (const mk2 of markers()) {
     const wp = worldPos(mk2.p.map, mk2.p.x, mk2.p.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]), r = 38; if (mk2.p === me) WM2.me = [x, y];
@@ -82,7 +73,7 @@ function wmOverlay() {
     g.fillStyle = '#fff'; g.fillText(mk2.p.name, x, y - 119);
     info.push(`<span class="wmChip"><i style="background:${mk2.c}"></i>${mk2.p === me ? 'Sen' : mk2.p.name} · ${MAPS[mk2.p.map] ? MAPS[mk2.p.map].name : ''}</span>`);
   }
-  $('wmInfo').innerHTML = info.join('') + '<span class="wmChip"><i class="npc"></i>Köylüler</span><span class="wmChip">🚪 Kapılar</span>';
+  $('wmInfo').innerHTML = info.join('') + '<span class="wmChip">🚪 Kapılar</span>';
 }
 const _openWorldMapM = openWorldMap;
 openWorldMap = function () {

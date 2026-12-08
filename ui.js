@@ -139,11 +139,8 @@ function thumb(m) {
   }
   return m.thumb = c;
 }
-function markers() {
-  const out = [{ p: me, c: '#ffd84a', you: 1 }];
-  for (const o of Object.values(others)) out.push({ p: { ...o, x: o.rx ?? o.x, y: o.ry ?? o.y }, c: '#4fc3ff' });
-  return out;
-}
+// haritalarda yalnız kendi konumun gösterilir: köylülerin ve diğer oyuncuların yeri açık edilmez (saklambaç, keşif)
+function markers() { return [{ p: me, c: '#ffd84a', you: 1 }]; }
 let miniT = 0;
 function drawMini() {
   const c = $('mini'); if (!c || c.classList.contains('hidden') || !SETTINGS.minimap) return;
@@ -152,7 +149,6 @@ function drawMini() {
   const sc = Math.min(W2 / th.width, H2 / th.height), dw = th.width * sc, dh = th.height * sc, ox = (W2 - dw) / 2, oy = (H2 - dh) / 2, k = 3 * sc;
   g.imageSmoothingEnabled = true; g.drawImage(th, ox, oy, dw, dh);
   if (W.mons && W.mons[m.id]) { g.fillStyle = '#ff4d4d'; for (const mo of W.mons[m.id]) g.fillRect(ox + mo.x * k - 1.5, oy + mo.y * k - 1.5, 3, 3); }
-  for (const [id, s] of Object.entries(W.npcs || {})) if (s.map === m.id) { g.fillStyle = '#ffffff'; g.fillRect(ox + (s.rx ?? s.x) * k - 1.5, oy + (s.ry ?? s.y) * k - 1.5, 3, 3); }
   for (const mk2 of markers()) if (mk2.p.map === m.id) { g.fillStyle = '#000'; g.beginPath(); g.arc(ox + mk2.p.x * k, oy + mk2.p.y * k, 4, 0, 7); g.fill(); g.fillStyle = mk2.c; g.beginPath(); g.arc(ox + mk2.p.x * k, oy + mk2.p.y * k, 3, 0, 7); g.fill(); }
   g.fillStyle = '#000a'; g.fillRect(0, H2 - 14, W2, 14); g.fillStyle = '#fff'; g.font = '11px ' + PFONT; g.textAlign = 'center'; g.fillText(m.name, W2 / 2, H2 - 3);
 }
@@ -187,7 +183,6 @@ function openWorldMap() {
   if (WM_IMG.naturalWidth && !south) g.drawImage(wmClean(), 0, 0, IW, IH);
   g.font = '28px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; g.textBaseline = 'middle';
   for (const [to, d] of Object.entries(doors())) { const ic = DOOR_ICON[to]; if (!ic || (WM_IN[d.map] && WM_IMG.naturalWidth)) continue; const [x, y] = P(WORLD[d.map][0] + d.x + .5, WORLD[d.map][1] + d.y - 1); g.fillText(ic, x, y); }
-  for (const [id, s] of Object.entries(W.npcs || {})) { const wp = worldPos(s.map, s.rx ?? s.x, s.ry ?? s.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]); g.fillStyle = '#000'; g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = '#fff'; g.fillRect(x - 6, y - 6, 12, 12); }
   const info = [];
   for (const mk2 of markers()) {
     const wp = worldPos(mk2.p.map, mk2.p.x, mk2.p.y); if (!wp) continue; const [x, y] = P(wp[0], wp[1]);
@@ -195,7 +190,7 @@ function openWorldMap() {
     g.font = 'bold 36px ' + PFONT; g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeText(mk2.p.name, x, y - 46); g.fillStyle = mk2.c; g.fillText(mk2.p.name, x, y - 46);
     info.push(`<span style="color:${mk2.c}">●</span> <b>${mk2.p.name}</b>: ${MAPS[mk2.p.map] ? MAPS[mk2.p.map].name : ''}`);
   }
-  $('wmInfo').innerHTML = info.join(' &nbsp; ') + ' &nbsp; <span style="color:#fff">■</span> köylüler';
+  $('wmInfo').innerHTML = info.join(' &nbsp; ');
 }
 
 // ---------- Alt çubuk ----------
