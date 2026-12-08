@@ -564,18 +564,122 @@ function kdrPageScene(g, t, now) {
   g.fillStyle = 'rgba(90,60,35,.6)'; g.fillRect(96, 158, 128, 1); g.fillRect(112, 162, 96, 1);
   g.fillStyle = '#ffd27a'; g.globalAlpha = .12 + .08 * Math.sin(now / 300); g.fillRect(0, 0, W2, H); g.globalAlpha = 1;
 }
+// Muhtar Hasan'ın anlattığı efsane, masal resmi gibi: tepenin altında mühür, derinlerden yükselen Gölge, gökten inen Işık
+function kdrLegendScene(g, t, now) {
+  const W2 = 320, H = 180, A = kdrPageArt(), GY = 100;
+  g.save(); g.imageSmoothingEnabled = false;
+  const sk = g.createLinearGradient(0, 0, 0, GY); sk.addColorStop(0, '#0a0918'); sk.addColorStop(1, '#241b3c'); g.fillStyle = sk; g.fillRect(0, 0, W2, GY);
+  for (let i = 0; i < 34; i++) { g.fillStyle = `rgba(255,255,255,${(.2 + .5 * Math.abs(Math.sin(now / 800 + i * 1.3))).toFixed(3)})`; g.fillRect((i * 89) % W2, (i * 41) % 80, 1, 1); }
+  // Yeşiltepe ve üstündeki köy
+  g.fillStyle = '#152c1d'; g.beginPath(); g.moveTo(0, GY + 1); g.quadraticCurveTo(80, 58, 160, 60); g.quadraticCurveTo(240, 62, 320, GY + 1); g.fill();
+  for (const [x, y] of [[118, 66], [138, 62], [162, 61], [184, 63]]) {
+    g.fillStyle = '#0c1a11'; g.fillRect(x, y - 7, 11, 7); g.beginPath(); g.moveTo(x - 2, y - 7); g.lineTo(x + 5.5, y - 12); g.lineTo(x + 13, y - 7); g.fill();
+    g.fillStyle = Math.sin(now / 500 + x) > -.6 ? '#ffcf6a' : '#c89a40'; g.fillRect(x + 4, y - 5, 2, 2);
+  }
+  // yerin altı: toprak katmanları, köyden mühre inen maden yolu
+  const ug = g.createLinearGradient(0, GY, 0, H); ug.addColorStop(0, '#2b1e17'); ug.addColorStop(1, '#0f0a08'); g.fillStyle = ug; g.fillRect(0, GY, W2, H - GY);
+  g.fillStyle = 'rgba(70,50,38,.7)';
+  for (let k = 0; k < 4; k++) for (let x = 0; x < W2; x += 3) g.fillRect(x, GY + 14 + k * 16 + Math.round(Math.sin(x / 23 + k * 1.7) * 2), 3, 1);
+  g.fillStyle = '#2f5a2a'; g.fillRect(0, GY, W2, 2);
+  g.fillStyle = '#4a3626'; for (let y = GY + 3; y < 150; y += 5) g.fillRect(159, y, 2, 3);
+  // mühür: mor ışıkla nabız gibi atan halka
+  const pulse = .6 + .4 * Math.sin(now / 420), sx = 160, sy = 160, sg = g.createRadialGradient(sx, sy, 0, sx, sy, 60);
+  sg.addColorStop(0, `rgba(170,80,255,${(.38 * pulse).toFixed(3)})`); sg.addColorStop(1, 'rgba(170,80,255,0)'); g.fillStyle = sg; g.fillRect(sx - 60, sy - 60, 120, 120);
+  g.strokeStyle = `rgba(206,130,255,${(.6 + .3 * pulse).toFixed(3)})`; g.lineWidth = 1;
+  for (const [rx, ry] of [[34, 7], [24, 5]]) { g.beginPath(); g.ellipse(sx, sy, rx, ry, 0, 0, 7); g.stroke(); }
+  g.fillStyle = '#e6c4ff'; for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283 + now / 2000; g.fillRect(Math.round(sx + Math.cos(an) * 29), Math.round(sy + Math.sin(an) * 6), 2, 1); }
+  // Gölge Bekçisi: derinlerdeki oyuktan yükselir
+  const rise = mkOut3(mk01(t, .2, 1.8)), off = Math.round((1 - rise) * 22), fl = .8 + .2 * Math.sin(now / 70) * Math.sin(now / 160);
+  g.fillStyle = '#080505'; g.beginPath(); g.ellipse(72, 138, 30, 27, 0, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.ellipse(72, 138, 30, 27, 0, 0, 7); g.clip();
+  g.strokeStyle = 'rgba(120,120,135,.35)'; g.lineWidth = 1;
+  for (let i = 0; i < 4; i++) { const ox = 60 + i * 8; g.beginPath(); g.moveTo(ox, 164); for (let k = 1; k <= 6; k++) g.lineTo(ox + Math.sin(k * .9 + now / 600 + i) * 4, 164 - k * 9); g.stroke(); }
+  g.globalAlpha = rise; g.drawImage(A.sil, 56, 112 + off, 32, 48);
+  for (const [ex, ey] of A.eyes) {
+    const x = 56 + ex + .5, y = 112 + off + ey + .5, rg = g.createRadialGradient(x, y, 0, x, y, 5);
+    rg.addColorStop(0, `rgba(255,40,30,${(.55 * fl).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = rg; g.fillRect(x - 5, y - 5, 10, 10);
+  }
+  g.restore();
+  // Işık: gökten bir ışık sütunuyla iner
+  const desc = mkOut3(mk01(t, .6, 2.2)), cx = 250, top = Math.round(20 - (1 - desc) * 34);
+  const bm = g.createLinearGradient(0, 0, 0, GY); bm.addColorStop(0, `rgba(255,240,190,${(.05 * desc).toFixed(3)})`); bm.addColorStop(1, `rgba(255,240,190,${(.22 * desc).toFixed(3)})`);
+  g.fillStyle = bm; g.beginPath(); g.moveTo(cx - 8, 0); g.lineTo(cx + 8, 0); g.lineTo(cx + 26, GY - 18); g.lineTo(cx - 26, GY - 18); g.fill();
+  const lg = g.createRadialGradient(cx, top + 24, 0, cx, top + 24, 44); lg.addColorStop(0, `rgba(255,236,170,${(.42 * desc).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = lg; g.fillRect(cx - 44, top - 20, 88, 88);
+  g.globalAlpha = desc;
+  if (typeof mhkPixWing === 'function') {
+    const w = mhkPixWing(), fold = [1, .9, .8, .9][Math.floor(now / 160) % 4];
+    for (const s of [-1, 1]) { g.save(); g.translate(cx + s * 3, top + 21); g.scale(-s * fold, 1); g.drawImage(w, -32, -8, 32, 28); g.restore(); }
+  }
+  g.drawImage(A.ang, cx - 16, top, 32, 48);
+  g.strokeStyle = '#ffe9a0'; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, top + 3 + Math.sin(now / 300) * .6, 6, 1.8, 0, 0, 7); g.stroke();
+  g.globalAlpha = 1;
+  // iki bekçi de gelince mühürle aralarında ince bağlar belirir
+  const bk = mk01(t, 2.2, 3.2);
+  if (bk > 0) {
+    g.fillStyle = `rgba(180,40,40,${(.55 * bk).toFixed(3)})`; for (let i = 0; i <= 10; i++) g.fillRect(Math.round(mkLerp(92, 126, i / 10)), Math.round(mkLerp(150, 160, i / 10)), 1, 1);
+    g.fillStyle = `rgba(255,226,150,${(.6 * bk).toFixed(3)})`; for (let i = 0; i <= 22; i++) g.fillRect(Math.round(mkLerp(246, 194, i / 22)), Math.round(mkLerp(70, 158, i / 22)), 1, 1);
+  }
+  // masal resmi çerçevesi ve sıcak eski renk
+  g.fillStyle = 'rgba(255,200,120,.06)'; g.fillRect(0, 0, W2, H);
+  g.strokeStyle = 'rgba(216,184,120,.55)'; g.lineWidth = 1; g.strokeRect(4.5, 4.5, W2 - 9, H - 9);
+  g.fillStyle = 'rgba(216,184,120,.8)'; for (const [x, y] of [[4, 4], [W2 - 6, 4], [4, H - 6], [W2 - 6, H - 6]]) g.fillRect(x, y, 2, 2);
+  g.restore();
+}
+const KDR_HASAN_HINT = 'Kayıp sayfayı Muhtar Hasan\'a göster';
 addEventListener('load', () => {
   if (typeof PAGES !== 'undefined' && !PAGES.some(p => p.at === 'gb25')) PAGES.push({ at: 'gb25', n: 'Kayıp Sayfa', t: KDR_PAGE });
   if (typeof SCENES !== 'undefined') SCENES.gb25 = [
     { bg: 'gbmine', lines: [['', 'Madenin 25. katı. Meşalelerin ışığı burada bile zor yetiyor.'], ['', 'Bir kayanın dibine sıkışmış, sararmış bir kâğıt parçası gözüne çarptı.'], ['', 'Dedenin el yazısı… Bu, günlükten koparılmış kayıp bir sayfa!']] },
-    { bg: 'gbpage', lines: [['📜 Günlük · Kayıp Sayfa', KDR_PAGE], ['', 'Sayfanın kenarına deden iki şey çizmişti: kızıl gözlü bir gölge ve kanatlı, ışıklı bir figür.'], ['', 'Altına titrek harflerle tek bir satır eklemişti: "Gölgeden korkma. Işığı bekle."']] },
+    { bg: 'gbpage', lines: [['📜 Günlük · Kayıp Sayfa', KDR_PAGE], ['', 'Sayfanın kenarına deden iki şey çizmişti: kızıl gözlü bir gölge ve kanatlı, ışıklı bir figür.'], ['', 'Altına titrek harflerle tek bir satır eklemişti: "Gölgeden korkma. Işığı bekle."'], ['', 'Bu çizimleri köyde tanıyan biri varsa, o da Muhtar Hasan\'dır.']] },
+  ];
+  // Muhtar Hasan efsaneyi anlatır (sayfa bulunduktan sonra onunla konuşunca)
+  const H = 'Muhtar Hasan';
+  if (typeof SCENES !== 'undefined') SCENES.gbh = [
+    { bg: 'roomnight', who: 'hasan', lines: [[H, 'Osman\'ın sayfası… Şu çizimleri yıllardır görmemiştim. Ninem anlatırdı bunları.'], [H, 'Otur evlat. Bu köyde artık kimsenin hatırlamadığı bir hikâye var.']] },
+    { bg: 'gblegend', lines: [
+      [H, 'Çok eskiden, Yeşiltepe daha köy bile değilken, cinler yerin altından taşarmış.'],
+      [H, 'İlk ihtiyarlar madenin dibine bir mühür vurmuş. Ama mühür tek başına durmaz; bekçi ister.'],
+      [H, 'Birinci bekçi derinlerden gelir: gölgeden bir beden, kor gibi kızıl gözler. Ona Gölge Bekçisi derler.'],
+      [H, 'O uyanınca zaman durur. Kuş havada, su akarken donar. Cinler kıpırdayamaz, ayinler yarım kalır.'],
+      [H, 'İkinci bekçi gökten iner: kanatlı, ışıktan bir misafir. Gölge ona dokunamaz; zaman dursa da o yürür.'],
+      [H, 'Biri cinleri durdurur, öbürü yolu gösterir. İkisi bir aradayken mühür çatlamaz, derlerdi.'],
+    ] },
+    { bg: 'roomnight', who: 'hasan', lines: [[H, 'Kara Halka bu hikâyeyi bilir. Gölge\'den korkarlar; gelişini kötüye yorarlar.'], [H, 'Bir gün her şey kararır da zaman durursa korkma evlat. Gölge Bekçisi uyanmış demektir.'], [H, 'Osman haklıymış: her gölge Halka\'dan değildir.']] },
   ];
   if (typeof drawScene === 'function') {
     const ods = drawScene;
     drawScene = function (g, sc, t, now) {
       if (sc && sc.bg === 'gbmine') return kdrMineScene(g, t, now);
       if (sc && sc.bg === 'gbpage') return kdrPageScene(g, t, now);
+      if (sc && sc.bg === 'gblegend') return kdrLegendScene(g, t, now);
       return ods(g, sc, t, now);
+    };
+  }
+  // sunucu: sayfa bulunduktan sonra Muhtar Hasan'la konuşan efsaneyi dinler (sahne herkese oynar)
+  if (typeof npcAction === 'function') {
+    const oa = npcAction;
+    npcAction = function (pid, a, r) {
+      oa(pid, a, r);
+      try {
+        const S = W && W.story;
+        if (a && a.k === 'talk' && a.npc === 'hasan' && r && r.dlg && S && S.ev.includes('gb25') && !S.ev.includes('gbh') && !(typeof npcAsleep === 'function' && npcAsleep('hasan'))) {
+          S.ev.push('gbh'); dirty = true;
+          r.dlg.text = 'Bu… Osman\'ın el yazısı! Şu çizimler… Gel evlat, otur şöyle. Sana bir hikâye anlatacağım.';
+        }
+      } catch (e) { }
+    };
+  }
+  // hikâye kutusu: sayfa bulunup henüz Hasan'a gösterilmediyse küçük bir hatırlatma
+  if (typeof updateStoryBox === 'function') {
+    const ob = updateStoryBox;
+    updateStoryBox = function () {
+      ob();
+      try {
+        const b = document.getElementById('storyBox'); if (!b) return;
+        const S = W && W.story, want = !!(S && S.ev.includes('gb25') && !S.ev.includes('gbh')), h = b.querySelector('.kdrHint');
+        if (want && !h) { const d = document.createElement('div'); d.className = 'kdrHint'; d.textContent = '▫️ ' + KDR_HASAN_HINT; b.appendChild(d); }
+        else if (!want && h) h.remove();
+      } catch (e) { }
     };
   }
   // sunucu: biri 25. kata indiğinde sayfa bulunur (daha önce inmiş olanlar da bir sonraki girişte bulur)
@@ -600,6 +704,20 @@ addEventListener('load', () => {
     [KDR_PAGE]: 'My father used to say the seal had two wardens. One is the shadow of the depths; when it wakes, time stops and even the jinn cannot move. The other is the light that descends from the sky; the shadow cannot touch it, and it keeps walking even when time stands still. Grandchild, if you ever see a black shadow with burning red eyes, do not be afraid. Not every shadow belongs to the Ring.',
     'Sayfanın kenarına deden iki şey çizmişti: kızıl gözlü bir gölge ve kanatlı, ışıklı bir figür.': 'In the margin, Grandpa had sketched two things: a shadow with red eyes and a winged figure of light.',
     'Altına titrek harflerle tek bir satır eklemişti: "Gölgeden korkma. Işığı bekle."': 'Beneath them, in shaky letters, a single line: "Do not fear the shadow. Wait for the light."',
+    'Bu çizimleri köyde tanıyan biri varsa, o da Muhtar Hasan\'dır.': 'If anyone in the village knows these drawings, it is Mayor Hasan.',
+    [KDR_HASAN_HINT]: 'Show the lost page to Mayor Hasan',
+    'Bu… Osman\'ın el yazısı! Şu çizimler… Gel evlat, otur şöyle. Sana bir hikâye anlatacağım.': "This… is Osman's handwriting! These drawings… Come, sit down. I have a story to tell you.",
+    'Osman\'ın sayfası… Şu çizimleri yıllardır görmemiştim. Ninem anlatırdı bunları.': "Osman's page… I haven't seen these drawings in years. My grandmother used to tell of them.",
+    'Otur evlat. Bu köyde artık kimsenin hatırlamadığı bir hikâye var.': 'Sit down. There is a story in this village that no one remembers anymore.',
+    'Çok eskiden, Yeşiltepe daha köy bile değilken, cinler yerin altından taşarmış.': 'Long ago, before Yeşiltepe was even a village, jinn would pour out from under the earth.',
+    'İlk ihtiyarlar madenin dibine bir mühür vurmuş. Ama mühür tek başına durmaz; bekçi ister.': 'The first elders set a seal at the bottom of the mine. But a seal cannot hold on its own; it needs wardens.',
+    'Birinci bekçi derinlerden gelir: gölgeden bir beden, kor gibi kızıl gözler. Ona Gölge Bekçisi derler.': 'The first warden comes from the depths: a body of shadow, eyes red as embers. They call it the Shadow Warden.',
+    'O uyanınca zaman durur. Kuş havada, su akarken donar. Cinler kıpırdayamaz, ayinler yarım kalır.': 'When it wakes, time stops. Birds freeze in the air, water freezes mid-flow. The jinn cannot move, and the rituals are left unfinished.',
+    'İkinci bekçi gökten iner: kanatlı, ışıktan bir misafir. Gölge ona dokunamaz; zaman dursa da o yürür.': 'The second warden descends from the sky: a winged guest made of light. The shadow cannot touch it; even when time stops, it keeps walking.',
+    'Biri cinleri durdurur, öbürü yolu gösterir. İkisi bir aradayken mühür çatlamaz, derlerdi.': 'One stops the jinn, the other shows the way. They used to say the seal never cracks while the two stand together.',
+    'Kara Halka bu hikâyeyi bilir. Gölge\'den korkarlar; gelişini kötüye yorarlar.': 'The Black Ring knows this story. They fear the Shadow; they take its coming as a bad omen.',
+    'Bir gün her şey kararır da zaman durursa korkma evlat. Gölge Bekçisi uyanmış demektir.': 'If one day everything goes dark and time stops, do not be afraid. It means the Shadow Warden has woken.',
+    'Osman haklıymış: her gölge Halka\'dan değildir.': 'Osman was right: not every shadow belongs to the Ring.',
   });
 });
 
