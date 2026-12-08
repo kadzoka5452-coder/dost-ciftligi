@@ -1,18 +1,22 @@
 'use strict';
 /* =========================================================
-   Kadir girişi — gölge sahnesi (~4 sn)
+   Kadir girişi — gölge sahnesi (~6 sn)
    Adı "Kadir" olan oyuncu oyuna girdiğinde herkesin ekranında:
    ekran kararır, kenarlardan kara sis sarar, dünyanın rengi solup
    siyah beyaza döner; Kadir'in karakteri siyah-gri bir silüete dönüşür,
    gözleri kıpkırmızı yanar, ayaklarının altında gölgeden bir fırtına döner,
    çevresinde kara ruhlar dalgalanarak dolaşır ve kara duman tüter.
-   3 sn sonra sis çekilir, renkler ve karakter eski hâline döner.
+   Gölge Kadir'den bir dalga hâlinde bütün haritaya yayılır: kara sis her
+   yeri sarar, kara ruhlar ekranın dört bir yanında dolaşır. Bu sırada zaman
+   durur: Mehlika adlı oyuncular ve Kadir'in kendisi dışında bütün köylüler,
+   hayvanlar, canavarlar ve oyuncular donar. 6 sn sonra sis çekilir, renkler
+   ve herkes eski hâline döner.
    Zamanlama JS'de (rAF). Tıklamalar alttan geçer. Mehlika sahnesiyle
    aynı sıra kurallarını kullanır (mehlika.js'den sonra yüklenir).
    ========================================================= */
-const KDR = { seen: new Set(), wasRunning: false, queue: [], raf: 0, who: null, sil: 0, k: 0, eyes: [], eyesAt: 0 };
+const KDR = { seen: new Set(), wasRunning: false, queue: [], raf: 0, who: null, sil: 0, k: 0, eyes: [], eyesAt: 0, fz: false, fzNow: 0, fzUntil: 0, pin: new WeakMap() };
 const isKadir = n => !!n && String(n).toLocaleLowerCase('tr').replace(/\s+/g, '').includes('kadir');
-const KDR_IN = .7, KDR_HOLD = 3, KDR_END = 3.95, KDR_LV = 6;
+const KDR_IN = .7, KDR_HOLD = 5.2, KDR_END = 6, KDR_LV = 6;
 
 // ---- ses: ağır vuruş, sis uğultusu, kasvetli dron, kalp atışı; renkler dönerken hafif nefes ----
 function kdrSound() {
@@ -20,9 +24,10 @@ function kdrSound() {
   try {
     tn({ f: 72, f2: 36, dur: 1.5, g: .17, at: .01, when: .02 });
     nz({ dur: 1.8, type: 'lowpass', f: 900, f2: 80, g: .08, at: .25, when: 0 });
-    [[55, 0], [77.8, .06], [110, .12]].forEach(([f, w], i) => tn({ f, dur: 3.1, g: .05 - i * .012, at: .9, when: .1 + w }));
-    for (const w of [1.15, 2.15]) { tn({ f: 60, f2: 42, dur: .32, g: .13, at: .005, when: w }); tn({ f: 60, f2: 42, dur: .32, g: .09, at: .005, when: w + .24 }); }
-    nz({ dur: 1.1, type: 'highpass', f: 1400, f2: 4200, g: .025, at: .7, when: 2.9 });
+    nz({ dur: 1.4, type: 'bandpass', f: 220, f2: 1600, q: .7, g: .06, at: .15, when: .12 });   // gölge dalgası haritaya yayılır
+    [[55, 0], [77.8, .06], [110, .12]].forEach(([f, w], i) => tn({ f, dur: 5.4, g: .05 - i * .012, at: .9, when: .1 + w }));
+    for (const w of [1.15, 2.15, 3.15, 4.15]) { tn({ f: 60, f2: 42, dur: .32, g: .13, at: .005, when: w }); tn({ f: 60, f2: 42, dur: .32, g: .09, at: .005, when: w + .24 }); }
+    nz({ dur: 1.2, type: 'highpass', f: 1400, f2: 4200, g: .025, at: .7, when: KDR_HOLD - .1 });
   } catch (e) { }
 }
 
@@ -133,7 +138,54 @@ function kdrStorm(g, X, Y, now, k) {
   g.restore();
 }
 
+// ---- zaman durması: Mehlika adlı oyuncular ve Kadir'in kendisi dışında herkes donar ----
+const kdrImmune = p => !!p && (p === KDR.who || (typeof isMehlika === 'function' && isMehlika(p.name)));
+function kdrFreeze(on) {
+  if (on === KDR.fz) return;
+  KDR.fz = on;
+  if (on) { KDR.fzNow = performance.now(); KDR.fzUntil = KDR.fzNow + (KDR_HOLD + 1.5) * 1000; KDR.pin = new WeakMap(); if (typeof me !== 'undefined' && !kdrImmune(me)) me.walk = null; }
+}
+// donan her şey ilk görüldüğü yerde, adımının ortasında kalır (sunucudan gelen yeni konum da ekrana yansımaz; çözülünce yumuşakça yetişir)
+function kdrPinAll() {
+  const P = KDR.pin;
+  const pin = o => {
+    if (!o) return;
+    let q = P.get(o); if (!q) P.set(o, q = { rx: o.rx ?? o.x, ry: o.ry ?? o.y, anim: o.anim, dir: o.dir, moving: o.moving, mv: o.mv });
+    o.rx = q.rx; o.ry = q.ry; o.anim = q.anim; o.dir = q.dir; o.moving = q.moving; if ('mv' in o) o.mv = q.mv;
+  };
+  try {
+    if (typeof others !== 'undefined') for (const p of Object.values(others)) if (!kdrImmune(p)) pin(p);
+    if (typeof W !== 'undefined' && W) {
+      for (const s of Object.values(W.npcs || {})) pin(s);
+      for (const a of W.animals || []) pin(a);
+      for (const l of Object.values(W.mons || {})) for (const m of l) pin(m);
+    }
+  } catch (e) { }
+}
+
 addEventListener('load', () => {
+  // donma: oyuncu yürüyemez ve bir şey yapamaz (açık bir pencere varmış gibi davranılır)
+  if (typeof anyModalOpen === 'function') { const oa = anyModalOpen; anyModalOpen = function () { return (KDR.fz && typeof me !== 'undefined' && !kdrImmune(me)) || oa(); }; }
+  // donma: köylüler ve canavarlar yerinde kalır (yalnızca sunucuda çalışan yürütme durur)
+  if (typeof npcUpdate === 'function') { const on = npcUpdate; npcUpdate = function (dt) { if (!KDR.fz) return on(dt); }; }
+  if (typeof monsterUpdate === 'function') { const om = monsterUpdate; monsterUpdate = function (dt) { if (!KDR.fz) return om(dt); }; }
+  if (typeof update === 'function') {
+    const ou = update;
+    update = function (dt) {
+      if (KDR.fz && performance.now() > KDR.fzUntil) kdrFreeze(false);   // güvenlik: donma asla takılı kalmasın
+      if (!KDR.fz) return ou(dt);
+      const host = typeof role !== 'undefined' && role === 'host', keep = [];
+      if (host && W && W.animals) for (const a of W.animals) keep.push([a, a.x, a.y, a.tx, a.ty, a.wait]);
+      ou(dt);
+      for (const [a, x, y, tx, ty, w] of keep) { a.x = x; a.y = y; a.tx = tx; a.ty = ty; a.wait = w; }
+      kdrPinAll();
+    };
+  }
+  // donma: hayvanların, canavarların ve ormandaki yaban hayvanlarının kıpırtıları da durur
+  const frozenNow = now => KDR.fz ? KDR.fzNow : now;
+  if (typeof drawAnimal2 === 'function') { const o = drawAnimal2; drawAnimal2 = function (g, a, X, Y, now) { return o(g, a, X, Y, frozenNow(now)); }; }
+  if (typeof drawMon === 'function') { const o = drawMon; drawMon = function (g, mo, sp, X, Y, now) { return o(g, mo, sp, X, Y, frozenNow(now)); }; }
+  if (typeof critters === 'function') { const o = critters; critters = function (m, g, dt, ents, now) { return o(m, g, KDR.fz ? 0 : dt, ents, frozenNow(now)); }; }
   // silüet açıkken (yalnızca Kadir çizilirken) karakter görüntüsü siyah-gri sürüme çevrilir.
   // iç çağrılar (ayna görüntüsü gibi) normal kalır ki önbellek bozulmasın
   if (typeof charSpr === 'function') {
@@ -177,6 +229,22 @@ addEventListener('load', () => {
     };
   }
 });
+
+// uca doğru incelen tek parça şerit (noktalar [x, y, yarıçap]); hızlı harekette boncuk boncuk ayrılmaz
+function kdrRibbon(g, pts, ex) {
+  const n = pts.length; if (n < 2) return;
+  const L = [], Rr = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    let tx = b[0] - a[0], ty = b[1] - a[1]; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l;
+    const r = pts[i][2] + ex; L.push([pts[i][0] - ty * r, pts[i][1] + tx * r]); Rr.push([pts[i][0] + ty * r, pts[i][1] - tx * r]);
+  }
+  g.beginPath(); g.moveTo(L[0][0], L[0][1]);
+  for (let i = 1; i < n; i++) g.lineTo(L[i][0], L[i][1]);
+  for (let i = n - 1; i >= 0; i--) g.lineTo(Rr[i][0], Rr[i][1]);
+  g.closePath(); g.moveTo(pts[0][0] + pts[0][2] + ex, pts[0][1]); g.arc(pts[0][0], pts[0][1], pts[0][2] + ex, 0, 6.283);
+  g.fill('nonzero');
+}
 
 // ---- kara sis bulutları (bir kez çizilir) ----
 function kdrFog() {
@@ -228,9 +296,14 @@ function kdrPlay(p) {
   };
   document.body.appendChild(d); layout(); addEventListener('resize', layout);
 
-  const puffs = [], ash = [];
-  for (let i = 0; i < 44; i++) puffs.push({ a: i / 44 * 6.283 + R() * .2, va: (R() - .5) * .14, rin: .8 + R() * .3, s: .34 + R() * .3, rot: R() * 6.3, vr: (R() - .5) * .5, im: FOG[i % 3], al: .72 + R() * .28, ph: R() * 6.3, del: R() * .25 });
-  for (let i = 0; i < 46; i++) ash.push({ x: R(), y: R(), vy: .02 + R() * .05, sw: R() * 6.3, s: 1 + R() * 2.2, a: .22 + R() * .4 });
+  const puffs = [], wisps = [], ash = [], sprs = [];
+  // kenar sisi: eskisinden daha içeri sokulur
+  for (let i = 0; i < 52; i++) puffs.push({ a: i / 52 * 6.283 + R() * .2, va: (R() - .5) * .14, rin: .64 + R() * .4, s: .32 + R() * .28, rot: R() * 6.3, vr: (R() - .5) * .5, im: FOG[i % 3], al: .5 + R() * .24, ph: R() * 6.3, del: .25 + R() * .55 });
+  // haritanın her yerine çöken kara sis tülleri: gölge dalgası geçtikçe belirir, yavaşça sürüklenir
+  for (let i = 0; i < 26; i++) wisps.push({ x: R(), y: R(), vx: (R() - .5) * .025, vy: (R() - .5) * .02, s: .2 + R() * .2, im: FOG[i % 3], al: .16 + R() * .18, rot: R() * 6.3, vr: (R() - .5) * .4 });
+  // ekranın dört bir yanında dolaşan kara ruhlar: Kadir'den fırlar, dolanır, sonunda ona geri döner
+  for (let i = 0; i < 9; i++) sprs.push({ a1: R() * 6.3, a2: R() * 6.3, a3: R() * 6.3, w1: .35 + R() * .3, w2: .45 + R() * .35, w3: .3 + R() * .3, b: .15 + i * .07, sc: .75 + R() * .5 });
+  for (let i = 0; i < 70; i++) ash.push({ x: R(), y: R(), vy: .02 + R() * .05, sw: R() * 6.3, s: 1 + R() * 2.2, a: .22 + R() * .4 });
 
   // asıl süzgeç (renk körlüğü ayarı gibi); yarım kalmış bir gölge süzgeci varsa ayıklanır
   const base = ((typeof cv !== 'undefined' && cv.style.filter) || '').replace(/\s*grayscale\([^)]*\)\s*brightness\([^)]*\)\s*contrast\([^)]*\)/g, '').trim();
@@ -239,7 +312,7 @@ function kdrPlay(p) {
   const finish = () => {
     d.remove(); removeEventListener('resize', layout);
     if (typeof cv !== 'undefined' && mine !== null && cv.style.filter === mine) cv.style.filter = base;
-    KDR.who = null; KDR.k = 0;
+    KDR.who = null; KDR.k = 0; kdrFreeze(false);
   };
   let tt = 0, last = 0;
   const frame = now => {
@@ -249,22 +322,64 @@ function kdrPlay(p) {
     const on = mkOut3(mk01(t, 0, KDR_IN)) * (1 - mkInOut(mk01(t, KDR_HOLD, KDR_END)));
     const dip = Math.exp(-Math.pow((t - .3) / .2, 2));   // ilk an: ekran bir an iyice kararır
     KDR.k = mkInOut(mk01(t, .12, .8)) * (1 - mkInOut(mk01(t, KDR_HOLD + .1, KDR_END - .1)));
+    kdrFreeze(t >= .3 && t < KDR_HOLD + .3);   // zaman: gölge yayılınca durur, renkler dönerken akmaya başlar
     // dünya: renk solar, siyah beyaza döner
     if (on > .002) setF(`${base} grayscale(${on.toFixed(3)}) brightness(${(1 - .3 * on - .14 * dip).toFixed(3)}) contrast(${(1 + .2 * on).toFixed(3)})`.trim());
     else if (mine !== null) setF(base);
     where();
     g.clearRect(0, 0, Wv, Hv);
-    const D = Math.hypot(Wv, Hv) / 2, M = Math.min(Wv, Hv), cx = Wv / 2, cy = Hv / 2, dk = dip * .3 * Math.min(1, t * 6);
-    // karartma: karakterin çevresi açık kalır, kenarlara doğru koyulaşır
-    const vg = g.createRadialGradient(px, py, M * .12, px, py, D * 1.15);
-    vg.addColorStop(0, `rgba(0,0,0,${(.08 * on + dk).toFixed(3)})`);
-    vg.addColorStop(.45, `rgba(2,2,4,${(.5 * on + dk).toFixed(3)})`);
-    vg.addColorStop(1, `rgba(0,0,2,${Math.min(1, .92 * on + dk).toFixed(3)})`);
+    const D = Math.hypot(Wv, Hv) / 2, M = Math.min(Wv, Hv), cx = Wv / 2, cy = Hv / 2, dk = dip * .3 * Math.min(1, t * 6), S = M / 700;
+    const far = Math.hypot(Math.max(px, Wv - px), Math.max(py, Hv - py));   // Kadir'den en uzak köşe
+    // karartma: Kadir'in çevresi biraz açık kalır, gerisi koyulaşır
+    const vg = g.createRadialGradient(px, py, M * .07, px, py, D * 1.15);
+    vg.addColorStop(0, `rgba(0,0,0,${(.1 * on + dk).toFixed(3)})`);
+    vg.addColorStop(.35, `rgba(2,2,4,${(.3 * on + dk).toFixed(3)})`);
+    vg.addColorStop(1, `rgba(0,0,2,${Math.min(1, .66 * on + dk).toFixed(3)})`);
     g.fillStyle = vg; g.fillRect(0, 0, Wv, Hv);
+    // gölge dalgası: Kadir'den halka hâlinde bütün haritaya yayılır
+    const tw = mk01(t, .1, 1.6);
+    if (tw > 0 && tw < 1) {
+      const wr = mkOutExpo(tw) * far * 1.15 + 1, th = (50 + 220 * tw) * S, wa = (1 - tw) * .85, wg = g.createRadialGradient(px, py, Math.max(0, wr - th), px, py, wr + th * .25);
+      wg.addColorStop(0, 'rgba(0,0,0,0)'); wg.addColorStop(.72, `rgba(0,0,0,${(wa * .6).toFixed(3)})`); wg.addColorStop(.86, `rgba(6,6,10,${wa.toFixed(3)})`); wg.addColorStop(.93, `rgba(120,120,140,${(wa * .18).toFixed(3)})`); wg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = wg; g.fillRect(0, 0, Wv, Hv);
+    }
+    const waveAt = (x, y) => { const dd = Math.hypot(x - px, y - py) / (far * 1.15); return mk01(t, .1 + Math.max(0, dd) * 1.1, .7 + dd * 1.1); };   // dalga bu noktaya ne zaman vardı
+    const outK = 1 - mkInOut(mk01(t, KDR_HOLD - .1, KDR_END));
+    // haritanın her yerine çöken kara sis tülleri (Kadir'in hemen yanı açık kalır)
+    for (const w of wisps) {
+      w.x += w.vx * dt; w.y += w.vy * dt; w.rot += w.vr * dt;
+      const x = w.x * Wv, y = w.y * Hv, near = mk01(Math.hypot(x - px, y - py), M * .1, M * .3), a = waveAt(x, y) * outK * near;
+      if (a <= .002) continue;
+      const sz = w.s * Math.max(Wv, Hv) * (1 + .08 * Math.sin(t * .8 + w.rot));
+      g.globalAlpha = w.al * a; g.save(); g.translate(x, y); g.rotate(w.rot); g.drawImage(w.im, -sz / 2, -sz / 2, sz, sz); g.restore();
+    }
+    g.globalAlpha = 1;
+    // ekranda dolaşan kara ruhlar: incelen dalgalı kuyruklar, soluk gri haleyle
+    const sPos = (q, tau) => {
+      const x = Wv * (.5 + .42 * Math.sin(q.w1 * tau + q.a1) + .06 * Math.sin(q.w2 * 2.3 * tau + q.a2));
+      const y = Hv * (.5 + .38 * Math.sin(q.w2 * tau + q.a2) + .07 * Math.sin(q.w3 * 2.7 * tau + q.a3));
+      const e = mkOut3(mk01(tau, q.b, q.b + 1.1)) * (1 - mkInOut(mk01(tau, KDR_HOLD - .4, KDR_END - .25)));
+      return [mkLerp(px, x, e), mkLerp(py, y, e)];
+    };
+    for (const q of sprs) {
+      if (t < q.b) continue;
+      const N = 34, raw = [];
+      for (let i = 0; i < N; i++) raw.push(sPos(q, Math.max(q.b, t - i * .024)));
+      // kuyruk dalgalanır: uca doğru artan, kuyruk boyunca akan kıvrım
+      const pts = raw.map(([x, y], i) => {
+        const a = raw[Math.max(0, i - 1)], b = raw[Math.min(N - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, u = i / (N - 1);
+        const off = Math.sin(u * 9 - t * 7 + q.a3) * u * 8 * S;
+        return [x - (b[1] - a[1]) / l * off, y + (b[0] - a[0]) / l * off, S * q.sc * (.9 + 9.5 * Math.pow(1 - u, 1.4))];
+      });
+      const sa = Math.min(1, (t - q.b) * 4) * on;
+      g.globalAlpha = sa * .22; g.fillStyle = '#9c9cb2'; kdrRibbon(g, pts, 2.6 * S);   // soluk hale: karanlıkta seçilsin
+      g.globalAlpha = sa * .95; g.fillStyle = '#030305'; kdrRibbon(g, pts, 0);
+    }
+    g.globalAlpha = 1;
     // kara sis: kenarlardan içeri süzülür, yavaşça döner; dönüşte geri çekilir
     for (const f of puffs) {
       f.a += f.va * dt; f.rot += f.vr * dt;
-      const ci = mkOut3(mk01(t, f.del, KDR_IN + .5 + f.del)) * (1 - mkInOut(mk01(t, KDR_HOLD - .05 + f.del * .4, KDR_END)));
+      const ci = mkOut3(mk01(t, f.del, KDR_IN + .6 + f.del)) * (1 - mkInOut(mk01(t, KDR_HOLD - .15 + f.del * .3, KDR_END)));
       if (ci <= .002) continue;
       const r = mkLerp(1.6, f.rin + Math.sin(t * .9 + f.ph) * .04, ci), sz = f.s * Math.max(Wv, Hv) * (1 + .1 * Math.sin(t * .7 + f.ph));
       g.globalAlpha = f.al * Math.min(1, ci * 1.4);
