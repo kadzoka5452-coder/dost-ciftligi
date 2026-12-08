@@ -72,9 +72,8 @@ function hsInviteDone() { return HS && HS.phase === 'invite' && HS.answered.size
 // davet bitti: katılanlarla başla. Ebe rastgele; arama süresi saklanan sayısına göre uzar
 function hsBegin() {
   if (!HS || HS.phase !== 'invite') return;
-  const ids = [me.id, ...HS.joined.filter(id => others[id] && others[id].map === HS.map)];
+  const ids = [me.id, ...HS.joined.filter(id => others[id])];
   if (ids.length < 2) { HS = null; hsHudOff(); return toast(hsL('🙈 Kimse katılmadı, saklambaç başlamadı', '🙈 Nobody joined, hide & seek did not start')); }
-  if (me.map !== HS.map) { HS = null; hsHudOff(); return toast(hsL('🙈 Haritadan ayrıldığın için saklambaç iptal oldu', '🙈 You left the map, hide & seek was cancelled')); }
   const names = {}; for (const id of ids) names[id] = id === me.id ? me.name : others[id].name;
   const p = { k: 'hsStart', gid: HS.gid, org: me.id, seeker: ids[Math.floor(Math.random() * ids.length)], names, map: HS.map, seekDur: Math.min(300000, 120000 + 60000 * (ids.length - 1)) };
   HS.names = names; hsSendAll(p); hsSetup(p);
@@ -100,11 +99,7 @@ function hsTick() {
     if (id === HS.seeker) return hsFinish(hsL('Ebe oyundan ayrıldı.', 'The seeker left the game.'));
     hsMark(id, HS.seekStart ? now - HS.seekStart : 0, 'left');
   }
-  // oyun alanı: saklanan haritadan çıkarsa düşer, ebe çıkarsa oyun biter
-  if (me.map !== HS.map) {
-    if (seeker) { hsSendAll({ k: 'hsQuit' }); return hsFinish(hsL('Ebe oyun alanından çıktı.', 'The seeker left the play area.')); }
-    if (!HS.found[me.id]) { hsMark(me.id, HS.seekStart ? now - HS.seekStart : 0, 'out'); hsSendAll({ k: 'hsOut', id: me.id }); toast(hsL('🙈 Oyun alanından çıktın, oyundan düştün', '🙈 You left the play area and are out')); }
-  }
+  // oyun alanı sınırı yok: herkes istediği haritaya gidebilir; ebe yalnızca kendi bulunduğu haritadakileri bulabilir
   if (HS.phase === 'count') {
     if (now < HS.countEnd) {
       if (seeker) { hsBlind(HS.countEnd - now); hsHud(hsL(`🙈 Ebesin · sayıyorsun: ${hsFmt(HS.countEnd - now)}`, `🙈 You are it · counting: ${hsFmt(HS.countEnd - now)}`)); }
@@ -119,7 +114,7 @@ function hsTick() {
   const left = hsLeft(), total = hsHiders().length;
   if (seeker) {
     for (const id of left) {
-      const o = others[id]; if (!o || o.map !== HS.map) continue;
+      const o = others[id]; if (!o || o.map !== me.map) continue;
       if (Math.hypot((o.rx ?? o.x) - me.x, (o.ry ?? o.y) - me.y) < HS_CATCH && hsMark(id, now - HS.seekStart, 'found')) {
         hsSendAll({ k: 'hsFound', id, t: HS.found[id].t }); hsSfx('ui_good'); vibrate(90);
         toast(hsL(`🙈 ${hsName(id)} bulundu!`, `🙈 Found ${hsName(id)}!`));
@@ -128,8 +123,8 @@ function hsTick() {
     if (!hsLeft().length || now >= HS.seekEnd) { hsSendAll({ k: 'hsEnd', found: HS.found }); return hsFinish(); }
     let hint = '';
     if (now - HS.seekStart >= HS_HINT) {
-      let d = Infinity; for (const id of hsLeft()) { const o = others[id]; if (o && o.map === HS.map) d = Math.min(d, Math.hypot((o.rx ?? o.x) - me.x, (o.ry ?? o.y) - me.y)); }
-      if (d < Infinity) hint = d < 4 ? hsL(' · 🔥 Çok sıcak!', ' · 🔥 Very hot!') : d < 8 ? hsL(' · ♨️ Sıcak', ' · ♨️ Warm') : d < 14 ? hsL(' · 🌤️ Ilık', ' · 🌤️ Lukewarm') : hsL(' · ❄️ Soğuk', ' · ❄️ Cold');
+      let d = Infinity; for (const id of hsLeft()) { const o = others[id]; if (o && o.map === me.map) d = Math.min(d, Math.hypot((o.rx ?? o.x) - me.x, (o.ry ?? o.y) - me.y)); }
+      hint = d < 4 ? hsL(' · 🔥 Çok sıcak!', ' · 🔥 Very hot!') : d < 8 ? hsL(' · ♨️ Sıcak', ' · ♨️ Warm') : d < 14 ? hsL(' · 🌤️ Ilık', ' · 🌤️ Lukewarm') : hsL(' · ❄️ Soğuk', ' · ❄️ Cold');
     }
     return hsHud(hsL(`🔎 Ebesin · ⏱ ${hsFmt(HS.seekEnd - now)} · bulunan ${total - hsLeft().length}/${total}`, `🔎 You are it · ⏱ ${hsFmt(HS.seekEnd - now)} · found ${total - hsLeft().length}/${total}`), hint);
   }
