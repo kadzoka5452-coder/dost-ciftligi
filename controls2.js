@@ -23,6 +23,7 @@ function runMul() {
   if (me.emote || me.faint) return 1;
   if (keys['shift']) return 1.4;
   if (me.walk && me.walk.run) return 1.35; // çift dokunuşla koşu
+  if (typeof holdRun === 'function' && holdRun()) return 1.35; // iki kez dokunup basılı tutunca koşarak takip eder
   return 1;
 }
 // koşarken toz bulutu

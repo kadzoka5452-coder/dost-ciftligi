@@ -13,10 +13,10 @@ const tutPC = () => typeof IS_PC !== 'undefined' && IS_PC;
 const tutOpen = id => { const e = $(id); return !!(e && !e.classList.contains('hidden')); };
 const TUT_STEPS = [
   { i: '🚶', t: 'Yürü', pc: () => `${K_('W')}${K_('A')}${K_('S')}${K_('D')} ya da yön tuşlarıyla yürü. Bir yere tıklarsan karakter oraya kendisi gider.`,
-    mob: () => 'Gitmek istediğin yere dokun: karakter oraya kendisi yürür. Yanındaki bir şeye dokunursan onu kullanır.',
+    mob: () => 'Gitmek istediğin yere dokun: karakter oraya kendisi yürür. Parmağını basılı tutarsan karakter parmağını takip eder. Yanındaki bir şeye dokunursan onu kullanır.',
     start: s => { s.x = me.x; s.y = me.y; s.d = 0; }, check: s => { s.d += Math.hypot(me.x - s.x, me.y - s.y); s.x = me.x; s.y = me.y; return s.d > 3; } },
   { i: '🏃', t: 'Koş', pc: () => `Yürürken ${K_('Shift')} tuşunu basılı tut: daha hızlı koşarsın.`,
-    mob: () => 'Bir yere hızlıca iki kez dokun: karakter oraya koşarak gider.',
+    mob: () => 'Bir yere hızlıca iki kez dokun: karakter oraya koşarak gider. İkinci dokunuşta parmağını basılı tutarsan koşarak takip eder.',
     start: s => { s.r = 0; }, check: s => { if (me.moving && runMul() > 1) s.r++; return s.r > 12; } },
   { i: '🧰', t: 'Eşya seç', pc: () => `Alttaki çubuktan eşya seç: ${K_('1')}–${K_('8')}, fare tekerleği ya da ${K_('Z')} / ${K_('X')}.`,
     mob: () => 'Alttaki çubukta bir kutuya dokunarak eşya seç.', glow: 'hotbar',
@@ -34,8 +34,8 @@ const TUT_STEPS = [
     check: () => tutOpen('pause') },
 ];
 const TUT_EN = [
-  { pc: () => `Walk with ${K_('W')}${K_('A')}${K_('S')}${K_('D')} or the arrow keys. Click somewhere and your character walks there.`, mob: () => 'Tap where you want to go: your character walks there. Tap something next to you to use it.' },
-  { pc: () => `Hold ${K_('Shift')} while walking to run faster.`, mob: () => 'Double-tap a spot: your character runs there.' },
+  { pc: () => `Walk with ${K_('W')}${K_('A')}${K_('S')}${K_('D')} or the arrow keys. Click somewhere and your character walks there.`, mob: () => 'Tap where you want to go: your character walks there. Hold your finger down and your character follows it. Tap something next to you to use it.' },
+  { pc: () => `Hold ${K_('Shift')} while walking to run faster.`, mob: () => 'Double-tap a spot: your character runs there. Keep holding on the second tap to run after your finger.' },
   { pc: () => `Pick an item from the bottom bar: ${K_('1')}–${K_('8')}, the mouse wheel or ${K_('Z')} / ${K_('X')}.`, mob: () => 'Tap a slot in the bottom bar to pick an item.' },
   { pc: () => `Press ${K_(typeof KEY_ACT === 'function' ? KEY_ACT() : 'E')} or ${K_('Space')} to use the tile in front of you, or click a tile next to you. When there is something to do, a hint appears above the target.`, mob: () => 'The big button at the bottom right uses what is in front of you; its action is written under it. Hold it to keep using a tool. Tapping a tile next to you works too.' },
   { pc: () => `Open your bag with ${K_('I')} or ${K_('Tab')}. Crafting, character and relationships are there too.`, mob: () => 'Tap the 🎒 slot at the end of the bar to open your bag. Crafting, character and relationships are there too.' },

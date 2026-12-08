@@ -59,6 +59,11 @@ function walkStep() {
 }
 // varış işareti (dünya koordinatında çizilir)
 function drawWalkMark(g, now) {
+  // basılı tutarken parmağın altında küçük, nabız gibi atan bir halka
+  if (joy.hold && joy.fx != null && joy.id !== null) {
+    const p = (Math.sin(now / 160) + 1) / 2;
+    g.strokeStyle = `rgba(255,255,255,${.55 + p * .3})`; g.lineWidth = 1; g.beginPath(); g.ellipse(joy.fx * T, joy.fy * T, 4 + p * 1.5, 2 + p * .75, 0, 0, 7); g.stroke();
+  }
   const mk2 = ctl.mark; if (!mk2) return; const t = (now - mk2.t) / 600; if (t > 1 || !me.walk) { if (t > 1) ctl.mark = null; return; }
   g.strokeStyle = `rgba(255,255,255,${1 - t})`; g.lineWidth = 1; g.beginPath(); g.ellipse(mk2.x * T + 8, mk2.y * T + 12, 3 + t * 6, 1.5 + t * 3, 0, 0, 7); g.stroke();
 }
@@ -72,10 +77,42 @@ function initControls() {
   cv.addEventListener('pointerleave', () => { ctl.hover = null; });
 }
 // joystick ile dokunma arasında ayrım (game.js'teki işleyiciler bunları çağırır)
-function joyDown(e) { joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; joy.drag = false; joy.t0 = performance.now(); joy.mouse = e.pointerType === 'mouse'; }
-// joystick kaldırıldı: telefonda yalnızca dokunarak yürünür (sürükleme karakteri yürütmez)
-function joyMove(e) { joy.mv = Math.max(joy.mv || 0, Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy)); return false; }
-function joyUp(e) { const mv = Math.max(joy.mv || 0, Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy)); joy.mv = 0; if (mv < (joy.mouse ? 8 : 30) && performance.now() - joy.t0 < 700) tapAt(joy.sx, joy.sy); joy.drag = false; }
+function joyDown(e) {
+  const now = performance.now();
+  joy.id = e.pointerId; joy.sx = e.clientX; joy.sy = e.clientY; joy.ox = e.clientX; joy.oy = e.clientY; joy.dx = joy.dy = 0; joy.drag = false; joy.t0 = now; joy.mouse = e.pointerType === 'mouse';
+  // basılı tutma: parmağın yeri ve aynı yere hızlıca ikinci kez basıldıysa koşu
+  joy.hx = e.clientX; joy.hy = e.clientY; joy.hold = false; joy.fx = joy.fy = null; joy.mv = 0;
+  let run = false; if (tapAt.lt && now - tapAt.lt < 400 && camX != null) { const t = screenTile(e.clientX, e.clientY); run = Math.abs(t.x - tapAt.tx) <= 1 && Math.abs(t.y - tapAt.ty) <= 1; }
+  joy.run = run;
+}
+// sanal joystick yok: kısa dokunuş oraya yürütür, basılı tutunca karakter parmağı takip eder (holdDir)
+function joyMove(e) { joy.hx = e.clientX; joy.hy = e.clientY; joy.mv = Math.max(joy.mv || 0, Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy)); return false; }
+function joyUp(e) {
+  const mv = Math.max(joy.mv || 0, Math.hypot(e.clientX - joy.sx, e.clientY - joy.sy)); joy.mv = 0;
+  // eskiden dokunuş sayılan her şey yine dokunuş: kısa basış oraya yürür / yanındakini kullanır; uzun basış ya da sürükleme bırakınca durur
+  if (mv < (joy.mouse ? 8 : 30) && performance.now() - joy.t0 < 700) tapAt(joy.sx, joy.sy);
+  joy.drag = false; joy.hold = false; joy.fx = joy.fy = null;
+}
+
+// ---------------- basılı tutunca parmağı takip et ----------------
+// Parmak ekranda kaldıkça karakter parmağın altındaki noktaya yürür; parmak kayarsa yeni yere döner.
+// Kamera karakteri izlediği için parmak bir kenarda durursa karakter o yöne yürümeye devam eder.
+const HOLD_MS = 220;
+const holdOk = () => running && !dlg && !anyModalOpen() && !chatOpen && !plc.on && !editMode && !fish && !fishGame && !aw && !me.faint && !me.sleep && !fade.dir;
+function holdDir() {
+  if (joy.id === null || joy.mouse || joy.hx == null || camX == null) return null;
+  if (!joy.hold) {
+    if (performance.now() - joy.t0 < HOLD_MS && (joy.mv || 0) < 30) return null;
+    if (!holdOk()) return null;
+    joy.hold = true; me.walk = null; ctl.mark = null;
+  }
+  if (!holdOk()) { joy.fx = joy.fy = null; return null; }
+  const dpr = cv.width / innerWidth, fx = (joy.hx * dpr / Z + camX) / T, fy = (joy.hy * dpr / Z + camY) / T;
+  const m = MAPS[me.map]; joy.fx = Math.max(0, Math.min(m.w, fx)); joy.fy = Math.max(0, Math.min(m.h, fy));
+  const dx = joy.fx - me.x, dy = joy.fy - me.y, d = Math.hypot(dx, dy);
+  return d < .35 ? null : [dx / d, dy / d];
+}
+const holdRun = () => joy.id !== null && joy.hold && joy.run;
 
 // ---------------- yatay ekran ----------------
 function lockLandscape() { try { if (SETTINGS.land && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } }

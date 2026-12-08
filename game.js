@@ -1023,6 +1023,7 @@ function update(dt) {
   let mx = (keys['d'] || keys['arrowright'] ? 1 : 0) - (keys['a'] || keys['arrowleft'] ? 1 : 0);
   let my = (keys['s'] || keys['arrowdown'] ? 1 : 0) - (keys['w'] || keys['arrowup'] ? 1 : 0);
   if (joy.id !== null && Math.hypot(joy.dx, joy.dy) > .25) { mx = joy.dx; my = joy.dy; }
+  else if (!mx && !my && typeof holdDir === 'function') { const h = holdDir(); if (h) { [mx, my] = h; } } // telefonda basılı tutunca parmağı takip et
   if (mx || my) me.walk = null; else if (me.walk) [mx, my] = walkStep();
   const L = Math.hypot(mx, my);
   me.moving = L > 0 && !dlg && !fade.dir && !anyModalOpen() && !chatOpen && !me.faint && !fishGame && !(me.emote && (me.emote.k === 'carried' || me.emote.k === 'arm' || me.emote.k === 'passout'));
