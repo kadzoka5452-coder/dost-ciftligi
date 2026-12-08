@@ -574,10 +574,12 @@ function loadInv() {
   try {
     const d = JSON.parse(localStorage.getItem(SAVE_I));
     if (d && Array.isArray(d.inv)) { inv = d.inv.map(s => s && IT[s.id] ? s : null); while (inv.length < INV_N) inv.push(null); gear = Object.assign({ head: null, chest: null, feet: null, ring1: null, ring2: null }, d.gear || {}); bagLv = d.bag || 0; return; }
+    // kayıtlı envanter yoksa (yeni çiftlik) zırh, yüzük ve çanta da sıfırdan başlar; eskiden önceki çiftliğin zırhı hafızada kalıp geri kaydediliyordu
+    gear = { head: null, chest: null, feet: null, ring1: null, ring2: null }; bagLv = 0;
     const old = JSON.parse(localStorage.getItem('dc_inv_v1'));
     if (old && old.inv && !Array.isArray(old.inv)) { inv = defaultInv(); inv[6] = null; for (const [id, n] of Object.entries(old.inv)) if (IT[id] && !IT[id].tool) invAdd(id, n); return; }
   } catch (e) { }
-  inv = defaultInv();
+  inv = defaultInv(); gear = { head: null, chest: null, feet: null, ring1: null, ring2: null }; bagLv = 0;
 }
 let invSaveT = 0;
 function saveInv() { clearTimeout(invSaveT); invSaveT = setTimeout(() => localStorage.setItem(SAVE_I, JSON.stringify({ inv, gear, bag: bagLv })), 300); }

@@ -508,7 +508,7 @@ function initUI() {
     ensureNpcState();
     role = 'host'; me.id = 'host'; startGame(); startHostPeer();
   });
-  $('newBtn').onclick = () => { if (!confirm('Kayıtlı çiftlik silinip yeni bir çiftlik başlasın mı?')) return; localStorage.removeItem(SAVE_W); localStorage.removeItem(SAVE_I); refreshMenu(); };
+  $('newBtn').onclick = () => { if (!confirm('Kayıtlı çiftlik silinip yeni bir çiftlik başlasın mı?')) return; clearTimeout(invSaveT); localStorage.removeItem(SAVE_W); localStorage.removeItem(SAVE_I); localStorage.removeItem('dc_inv_v1'); refreshMenu(); };
   $('joinBtn').onclick = () => needLook(() => {
     const code = $('codeIn').value.trim().toUpperCase();
     if (code.length < 4) { $('menuMsg').textContent = 'Arkadaşının oda kodunu yaz'; return; }
