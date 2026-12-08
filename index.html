@@ -13,7 +13,7 @@
 <title>Yeşiltepe</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="bundle.css?v=31aea48238">
+<link rel="stylesheet" href="bundle.css?v=a7da3a806d">
       <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
 #boot{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 40%,#2e2014 0%,#140d08 70%);color:#f8ead0;font-family:'Pixelify Sans',ui-monospace,monospace;transition:opacity .7s ease;user-select:none;-webkit-user-select:none}
@@ -267,7 +267,7 @@
 <div id="rotTip" class="hidden"><div class="rotIc">📱</div><b>Telefonu yan çevir</b><span>Yatay tutunca harita daha geniş görünür, kontroller daha rahat olur.</span><button id="rotOk" onclick="localStorage.setItem('dc_rot','1');orientCheck()">Böyle devam et</button></div>
 <div id="dayScreen" class="modal hidden"><div class="card center" id="dayText"></div></div>
 
-<script src="bundle.js?v=31aea48238"></script><script>(function(){var b=document.getElementById('boot');if(!b)return;var gone=0;function hide(){if(gone)return;gone=1;b.classList.add('out');setTimeout(function(){b.remove()},800)}function done(){b.classList.add('ready');setTimeout(hide,Math.max(250,1700-performance.now()))}if(document.readyState==='complete')done();else addEventListener('load',done);setTimeout(done,9000);b.addEventListener('pointerdown',function(){if(b.classList.contains('ready'))hide()})})();</script>
+<script src="bundle.js?v=a7da3a806d"></script><script>(function(){var b=document.getElementById('boot');if(!b)return;var gone=0;function hide(){if(gone)return;gone=1;b.classList.add('out');setTimeout(function(){b.remove()},800)}function done(){b.classList.add('ready');setTimeout(hide,Math.max(250,1700-performance.now()))}if(document.readyState==='complete')done();else addEventListener('load',done);setTimeout(done,9000);b.addEventListener('pointerdown',function(){if(b.classList.contains('ready'))hide()})})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 </body>
 </html>

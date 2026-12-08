@@ -335,7 +335,7 @@ addEventListener('load', () => {
 
 // ---- sahne ne zaman oynayabilir: hikâye sahnesi / karartma / başka bir giriş yokken ----
 function mhkCanPlay(waited) {
-  if (document.getElementById('mhk')) return false;
+  if (document.getElementById('mhk') || document.getElementById('kdr')) return false;
   if (typeof storyPlaying !== 'undefined' && storyPlaying) return false;
   if (typeof fade !== 'undefined' && fade && fade.dir) return false;
   // sırada bekleyen hikâye sahnesi varsa (yeni oyunun açılışı gibi) önce o oynasın; 20 sn'den fazla beklemeyiz
