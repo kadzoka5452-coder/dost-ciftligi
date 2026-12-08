@@ -200,7 +200,8 @@ addEventListener('load', () => {
     };
   }
   // donma: hayvanların, canavarların ve ormandaki yaban hayvanlarının kıpırtıları da durur
-  const frozenNow = now => KDR.fz ? KDR.fzNow : now;
+  // (Gölge Anı: yalnızca o maden katındaki canavarlar donar)
+  const frozenNow = now => KDR.fz ? KDR.fzNow : (KGB.mfz && KGB.mfz.until > performance.now() && typeof me !== 'undefined' && me.map === KGB.mfz.map) ? KGB.mfz.at : now;
   if (typeof drawAnimal2 === 'function') { const o = drawAnimal2; drawAnimal2 = function (g, a, X, Y, now) { return o(g, a, X, Y, frozenNow(now)); }; }
   if (typeof drawMon === 'function') { const o = drawMon; drawMon = function (g, mo, sp, X, Y, now) { return o(g, mo, sp, X, Y, frozenNow(now)); }; }
   if (typeof critters === 'function') { const o = critters; critters = function (m, g, dt, ents, now) { return o(m, g, KDR.fz ? 0 : dt, ents, frozenNow(now)); }; }
@@ -289,7 +290,9 @@ function kdrFog() {
   return (kdrFog.c = out);
 }
 
-function kdrPlay(p) {
+// lite: madendeki Gölge Anı (başlık kartı yok, kimse donmaz, karanlık daha hafif; canavarları KGB donduruyor)
+function kdrPlay(p, opt) {
+  const lite = !!(opt && opt.lite);
   if (document.getElementById('kdr')) return;
   const d = document.createElement('div'); d.id = 'kdr'; d.setAttribute('data-notl', ''); d.setAttribute('aria-hidden', 'true');
   d.style.cssText = 'position:fixed;inset:0;z-index:9490;pointer-events:none;contain:strict';
@@ -303,7 +306,7 @@ function kdrPlay(p) {
   const tEl = el('div', 'kdrT'), cap = el('div', 'kdrCap'), nameEl = el('div', 'kdrName'), rule = el('div', 'kdrRule'), gem = el('b');
   cap.append(el('i'), el('span', '', typeof EN === 'function' && EN() ? 'A SHADOW FROM THE DEPTHS' : 'DERİNLERDEN BİR GÖLGE'), el('i'));
   const letters = [...String(p.name || 'Kadir').trim().toLocaleUpperCase('tr')].slice(0, 16).map(ch => nameEl.appendChild(el('span', '', ch === ' ' ? ' ' : ch)));
-  rule.append(el('i'), gem, el('i')); tEl.append(cap, nameEl, rule); d.appendChild(tEl);
+  rule.append(el('i'), gem, el('i')); tEl.append(cap, nameEl, rule); if (!lite) d.appendChild(tEl);
   const capL = [...cap.querySelectorAll('i')], ruleL = [...rule.querySelectorAll('i')];
   let Wv = 0, Hv = 0, px = 0, py = 0, pk = 3, dpr = 1, S = 1, tW = 0;
   const layout = () => {
@@ -355,9 +358,9 @@ function kdrPlay(p) {
     const on = mkOut3(mk01(t, 0, KDR_IN)) * (1 - mkInOut(mk01(t, KDR_HOLD, KDR_END)));
     const dip = Math.exp(-Math.pow((t - .3) / .2, 2));   // ilk an: ekran bir an iyice kararır
     KDR.k = mkInOut(mk01(t, .12, .8)) * (1 - mkInOut(mk01(t, KDR_HOLD + .1, KDR_END - .1)));
-    kdrFreeze(t >= .3 && t < KDR_HOLD + .3);   // zaman: gölge yayılınca durur, renkler dönerken akmaya başlar
+    if (!lite) kdrFreeze(t >= .3 && t < KDR_HOLD + .3);   // zaman: gölge yayılınca durur, renkler dönerken akmaya başlar
     // dünya: renk solar, siyah beyaza döner
-    if (on > .002) setF(`${base} grayscale(${on.toFixed(3)}) brightness(${(1 - .3 * on - .14 * dip).toFixed(3)}) contrast(${(1 + .2 * on).toFixed(3)})`.trim());
+    if (on > .002) setF(`${base} grayscale(${on.toFixed(3)}) brightness(${(1 - (lite ? .1 : .3) * on - .14 * dip).toFixed(3)}) contrast(${(1 + .2 * on).toFixed(3)})`.trim());
     else if (mine !== null) setF(base);
     where();
     g.clearRect(0, 0, Wv, Hv);
@@ -365,9 +368,10 @@ function kdrPlay(p) {
     const far = Math.hypot(Math.max(px, Wv - px), Math.max(py, Hv - py));   // Kadir'den en uzak köşe
     // karartma: Kadir'in çevresi biraz açık kalır, gerisi koyulaşır
     const vg = g.createRadialGradient(px, py, M * .07, px, py, D * 1.15);
-    vg.addColorStop(0, `rgba(0,0,0,${(.1 * on + dk).toFixed(3)})`);
-    vg.addColorStop(.35, `rgba(2,2,4,${(.3 * on + dk).toFixed(3)})`);
-    vg.addColorStop(1, `rgba(0,0,2,${Math.min(1, .66 * on + dk).toFixed(3)})`);
+    const dv = lite ? .38 : 1;
+    vg.addColorStop(0, `rgba(0,0,0,${((.1 * on + dk) * dv).toFixed(3)})`);
+    vg.addColorStop(.35, `rgba(2,2,4,${((.3 * on + dk) * dv).toFixed(3)})`);
+    vg.addColorStop(1, `rgba(0,0,2,${Math.min(1, (.66 * on + dk) * dv).toFixed(3)})`);
     g.fillStyle = vg; g.fillRect(0, 0, Wv, Hv);
     // gölge dalgası: Kadir'den halka hâlinde bütün haritaya yayılır
     const tw = mk01(t, .1, 1.6);
@@ -415,7 +419,7 @@ function kdrPlay(p) {
       const ci = mkOut3(mk01(t, f.del, KDR_IN + .6 + f.del)) * (1 - mkInOut(mk01(t, KDR_HOLD - .15 + f.del * .3, KDR_END)));
       if (ci <= .002) continue;
       const r = mkLerp(1.6, f.rin + Math.sin(t * .9 + f.ph) * .04, ci), sz = f.s * Math.max(Wv, Hv) * (1 + .1 * Math.sin(t * .7 + f.ph));
-      g.globalAlpha = f.al * Math.min(1, ci * 1.4);
+      g.globalAlpha = f.al * Math.min(1, ci * 1.4) * (lite ? .45 : 1);
       g.save(); g.translate(cx + Math.cos(f.a) * Wv * .5 * r, cy + Math.sin(f.a) * Hv * .5 * r); g.rotate(f.rot); g.drawImage(f.im, -sz / 2, -sz / 2, sz, sz); g.restore();
     }
     // havada süzülen kül
@@ -427,7 +431,7 @@ function kdrPlay(p) {
     g.globalAlpha = 1;
     // başlık kartı: harfler dumanın içinden belirir, gölge dağılmadan önce yukarı süzülüp kaybolur
     const tOut = mkInOut(mk01(t, KDR_HOLD - .75, KDR_HOLD + .05));
-    if (t > .9 && tOut < 1) {
+    if (!lite && t > .9 && tOut < 1) {
       const half = tW / 2 + 8, lx = half * 2 < Wv ? Math.max(half, Math.min(Wv - half, px)) : Wv / 2;
       tEl.style.left = lx.toFixed(1) + 'px'; tEl.style.top = Math.max(8, Math.min(Hv - 136 * S, py + 20 * pk + 24 * S)).toFixed(1) + 'px';
       tEl.style.opacity = (1 - tOut).toFixed(3); tEl.style.transform = `translate(-50%, ${(-tOut * 12 * S).toFixed(1)}px)`;
@@ -719,6 +723,288 @@ addEventListener('load', () => {
     'Bir gün her şey kararır da zaman durursa korkma evlat. Gölge Bekçisi uyanmış demektir.': 'If one day everything goes dark and time stops, do not be afraid. It means the Shadow Warden has woken.',
     'Osman haklıymış: her gölge Halka\'dan değildir.': 'Osman was right: not every shadow belongs to the Ring.',
   });
+});
+
+// =====================================================================
+//  İki Bekçi: madende Kadir'in "Gölge Anı" ve Mehlika'nın "Işık Yolu"
+//  - Gölge Anı: o kattaki canavarlar 5,5 sn donar (günde bir kez)
+//  - Işık Yolu: merdiveni ışık sütunuyla gösterir, katı aydınlatır,
+//    kattaki herkesi iyileştirir (günde bir kez)
+//  - İkisi oyundayken hikâyenin finalinden sonra "İki Bekçi" sahnesi
+// =====================================================================
+const KGB = { hfz: {}, mfz: null, beam: null, used: null, hinted: false, btn: null };
+const KGB_FZ_MS = 5500, KGB_BEAM_MS = 16000, KGB_HEAL = 40;
+const gbIsMeh = n => typeof isMehlika === 'function' && isMehlika(n);
+const gbAll = () => (typeof me !== 'undefined' && me ? [me] : []).concat(Object.values(typeof others !== 'undefined' ? others : {}));
+const gbFind = name => gbAll().find(p => p && p.name === name);
+const gbBoth = () => { const a = gbAll(); return a.some(p => p && isKadir(p.name)) && a.some(p => p && gbIsMeh(p.name)); };
+const gbMine = id => { const f = /^mine_(\d+)$/.exec(id || ''); return f ? +f[1] : 0; };
+function gbPower() {
+  if (typeof me === 'undefined' || !me) return null;
+  if (isKadir(me.name)) return 'gbShadow';
+  if (gbIsMeh(me.name)) return 'gbLight';
+  return null;
+}
+// bugün kullanıldı mı (bu çiftlik ve bu ad için, tarayıcıda saklanır)
+const gbKey = () => 'dc_gb_' + ((typeof W !== 'undefined' && W && W.code) || 'x') + '_' + ((typeof me !== 'undefined' && me && me.name) || '');
+function gbUsedMap() { if (!KGB.used || KGB.used.key !== gbKey()) { let v = {}; try { v = JSON.parse(localStorage.getItem(gbKey()) || '{}'); } catch (e) { } KGB.used = { key: gbKey(), v }; } return KGB.used.v; }
+const gbUsedToday = k => gbUsedMap()[k] === (W && W.day);
+function gbMarkUsed(k) { const v = gbUsedMap(); v[k] = W && W.day; try { localStorage.setItem(gbKey(), JSON.stringify(v)); } catch (e) { } }
+
+// ---- sunucu: gücü doğrula, uygula, herkese duyur ----
+function gbAction(pid, a) {
+  const r = { give: {} };
+  const p = pid === 'host' ? me : others[pid]; if (!p) return r;
+  const n = gbMine(a.map), m = n ? (MAPS[a.map] || buildMineFloor(n)) : null;
+  if (!m) { r.msg = 'Bu güç yalnızca madende işe yarar.'; return r; }
+  const shadow = a.k === 'gbShadow';
+  if (shadow ? !isKadir(p.name) : !gbIsMeh(p.name)) return r;
+  W.gbUsed = W.gbUsed || {}; const key = p.name + '|' + a.k;
+  if (W.gbUsed[key] === W.day) { r.msg = 'Bu gücü bugün zaten kullandın. Yarın yeniden dolar.'; return r; }
+  W.gbUsed[key] = W.day; dirty = true;
+  const ev = { t: 'gb', k: shadow ? 's' : 'l', map: a.map, name: p.name };
+  if (shadow) KGB.hfz[a.map] = Date.now() + KGB_FZ_MS;
+  else { const L = gbRevealLadder(m, p); if (L) { ev.lx = L[0]; ev.ly = L[1]; } }
+  gbFx(ev); if (typeof broadcast === 'function') broadcast(ev);
+  r.ok = true; return r;
+}
+// ışık merdiveni gösterir: kattaki merdiven yoksa bir taşın altından çıkar (cevherlere dokunmaz)
+function gbRevealLadder(m, p) {
+  const objs = O(m.id), ent = Object.entries(objs);
+  let key = (ent.find(([, o]) => o.k === 'ladder') || [])[0];
+  if (!key && m.mine < MINE_MAX) {
+    const rocks = ent.filter(([, o]) => o.k === 'rock').map(([k]) => { const [x, y] = KXY(k); return [k, Math.hypot(x + .5 - p.x, y + .5 - p.y)]; });
+    if (rocks.length) { const far = rocks.filter(q => q[1] >= 4), pool = far.length ? far : rocks; key = pool[Math.floor(Math.random() * pool.length)][0]; }
+    else {
+      const cand = [];
+      for (let y = Math.floor(p.y) - 7; y <= p.y + 7; y++) for (let x = Math.floor(p.x) - 7; x <= p.x + 7; x++) {
+        if (x < 1 || y < 1 || x >= m.w - 1 || y >= m.h - 1 || objs[K(x, y)] || Math.hypot(x + .5 - p.x, y + .5 - p.y) < 2.5) continue;
+        if (typeof walkableFor === 'function' ? walkableFor(m, x, y) : !mapSolid(m, x, y)) cand.push(K(x, y));
+      }
+      if (cand.length) key = cand[Math.floor(Math.random() * cand.length)];
+    }
+    if (key) { objs[key] = { k: 'ladder' }; dirty = true; }
+  }
+  return key ? KXY(key) : null;
+}
+
+// ---- herkeste: gücün görüntüsü ----
+function gbFx(ev) {
+  try {
+    if (typeof me === 'undefined' || !me) return;
+    const p = gbFind(ev.name), nowp = performance.now();
+    if (ev.name === me.name) gbMarkUsed(ev.k === 's' ? 'gbShadow' : 'gbLight');
+    if (me.map !== ev.map) return;
+    if (ev.k === 's') {
+      KGB.mfz = { map: ev.map, at: nowp, until: nowp + KGB_FZ_MS };
+      if (p && !document.getElementById('kdr')) kdrPlay(p, { lite: true });
+      toast(`🌑 ${ev.name} zamanı durdurdu! Canavarlar donup kaldı.`);
+    } else {
+      if (p && typeof MHK !== 'undefined' && MHK.aura && !MHK.aura[p.name]) MHK.aura[p.name] = { hide: false, show: nowp, until: nowp + 3500 };
+      if (!me.faint) me.hp = Math.min(HPMAX, me.hp + KGB_HEAL);
+      KGB.beam = { map: ev.map, x: ev.lx, y: ev.ly, who: ev.name, at: nowp, until: nowp + KGB_BEAM_MS };
+      gbChime();
+      toast(ev.lx != null ? `✨ ${ev.name} yolu aydınlattı! Merdiven ışığın altında.` : `✨ ${ev.name} ışığıyla herkesi iyileştirdi!`);
+    }
+  } catch (e) { }
+}
+function gbChime() {
+  if (typeof SND === 'undefined' || !SND.ctx || SETTINGS.sfx <= 0) return;
+  try {
+    [784, 988, 1175, 1568, 1976].forEach((f, i) => tn({ f, dur: 1.4, g: .045 - i * .005, at: .01, when: i * .08 }));
+    nz({ dur: 1.6, type: 'highpass', f: 3000, f2: 6000, g: .02, at: .2, when: .05 });
+  } catch (e) { }
+}
+// ışık sütunu (merdivenin üstünde) ve ekran dışındaysa ona dönük altın ok
+function gbDrawBeam(B, nowp) {
+  if (B.x == null || typeof ctx === 'undefined') return;
+  const k = Math.min(1, (nowp - B.at) / 500) * Math.min(1, (B.until - nowp) / 2500), g = ctx;
+  const X = (B.x + .5) * T, Yb = (B.y + .85) * T, H = 100;
+  g.save();
+  g.setTransform(Z, 0, 0, Z, -camX * Z, -camY * Z); g.globalCompositeOperation = 'lighter';
+  const pu = .85 + .15 * Math.sin(nowp / 260);
+  const bg = g.createLinearGradient(0, Yb - H, 0, Yb); bg.addColorStop(0, 'rgba(255,236,170,0)'); bg.addColorStop(.45, `rgba(255,232,160,${(.2 * k * pu).toFixed(3)})`); bg.addColorStop(1, `rgba(255,246,210,${(.5 * k).toFixed(3)})`);
+  g.fillStyle = bg; g.beginPath(); g.moveTo(X - 6, Yb - H); g.lineTo(X + 6, Yb - H); g.lineTo(X + 12, Yb); g.lineTo(X - 12, Yb); g.fill();
+  const core = g.createLinearGradient(0, Yb - H, 0, Yb); core.addColorStop(0, 'rgba(255,255,240,0)'); core.addColorStop(1, `rgba(255,255,245,${(.5 * k).toFixed(3)})`);
+  g.fillStyle = core; g.fillRect(X - 1.5, Yb - H, 3, H);
+  const pool = g.createRadialGradient(X, Yb - 1, 0, X, Yb - 1, 20); pool.addColorStop(0, `rgba(255,240,200,${(.6 * k).toFixed(3)})`); pool.addColorStop(1, 'rgba(255,240,200,0)');
+  g.fillStyle = pool; g.save(); g.translate(X, Yb - 1); g.scale(1, .35); g.translate(-X, -(Yb - 1)); g.fillRect(X - 20, Yb - 21, 40, 40); g.restore();
+  for (let i = 0; i < 9; i++) { const u = ((nowp / 1500 + i / 9) % 1); g.fillStyle = `rgba(255,255,240,${((1 - u) * k).toFixed(3)})`; g.fillRect(Math.round(X - 6 + ((i * 37) % 12)), Math.round(Yb - 4 - u * (H - 10)), 1, 2); }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over';
+  const sx = (X - camX) * Z, sy = (Yb - 8 - camY) * Z, s = cv.width / Math.max(1, innerWidth), mg = 34 * s;
+  if (sx < mg || sy < mg || sx > cv.width - mg || sy > cv.height - mg) {
+    const cx = cv.width / 2, cy = cv.height / 2, a = Math.atan2(sy - cy, sx - cx);
+    const ax = Math.max(mg, Math.min(cv.width - mg, sx)), ay = Math.max(mg, Math.min(cv.height - mg, sy)), pu = .75 + .25 * Math.sin(nowp / 180);
+    g.translate(ax, ay); g.rotate(a); g.globalAlpha = k * pu;
+    g.shadowColor = 'rgba(255,220,120,.9)'; g.shadowBlur = 10 * s;
+    g.fillStyle = '#ffe9a0'; g.beginPath(); g.moveTo(19 * s, 0); g.lineTo(-10 * s, -12 * s); g.lineTo(-5 * s, 0); g.lineTo(-10 * s, 12 * s); g.closePath(); g.fill();
+  }
+  g.restore();
+}
+
+// ---- düğme ve F tuşu (yalnızca madende, gücü olan oyuncuya) ----
+function gbUse() {
+  const k = gbPower(); if (!k || typeof running === 'undefined' || !running || !gbMine(me.map)) return;
+  if (anyModalOpen() || (typeof storyPlaying !== 'undefined' && storyPlaying) || me.faint || document.getElementById('kdr')) return;
+  if (gbUsedToday(k)) { toast('Bu gücü bugün zaten kullandın. Yarın yeniden dolar.'); return; }
+  gbMarkUsed(k); act({ k });
+}
+function gbButton() {
+  const hud = document.getElementById('hud'); if (!hud) return null;
+  if (KGB.btn && KGB.btn.isConnected) return KGB.btn;
+  const b = document.createElement('button'); b.className = 'wood'; b.id = 'gbBtn';
+  b.style.cssText = 'position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 262px);width:66px;height:50px;padding:2px 0 0;display:none;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;pointer-events:auto;font-family:inherit';
+  b.innerHTML = '<span style="font-size:20px"></span><small style="font-size:10px;letter-spacing:.04em"></small>';
+  b.onclick = e => { e.preventDefault(); e.stopPropagation(); gbUse(); };
+  hud.appendChild(b); return (KGB.btn = b);
+}
+setInterval(() => {
+  try {
+    const k = typeof running !== 'undefined' && running ? gbPower() : null, inMine = k && gbMine(me.map);
+    const b = (k || KGB.btn) ? gbButton() : null; if (!b) return;
+    if (!inMine) { b.style.display = 'none'; return; }
+    const used = gbUsedToday(k), sh = k === 'gbShadow';
+    b.style.display = 'flex'; b.style.opacity = used ? '.45' : '1'; b.style.filter = used ? 'grayscale(1)' : '';
+    const ic = sh ? '🌑' : '✨', lb = used ? 'Yarın' : sh ? 'Gölge' : 'Işık';
+    if (b.children[0].textContent !== ic) b.children[0].textContent = ic;
+    if (b.children[1].textContent !== lb) b.children[1].textContent = lb;
+    b.title = sh ? 'Gölge Anı (F): bu kattaki canavarlar birkaç saniye donar' : 'Işık Yolu (F): merdiveni gösterir, herkesi iyileştirir';
+    if (!KGB.hinted && !used) { KGB.hinted = true; toast(sh ? '🌑 Gölge Bekçisi gücün madende hazır: F tuşu ya da sağdaki 🌑 düğmesi' : '✨ Işık gücün madende hazır: F tuşu ya da sağdaki ✨ düğmesi'); }
+  } catch (e) { }
+}, 400);
+addEventListener('keydown', e => {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.key || '').toLowerCase() !== 'f') return;
+  const tg = e.target; if (tg && (tg.tagName === 'INPUT' || tg.tagName === 'TEXTAREA' || tg.isContentEditable)) return;
+  if (!gbPower() || typeof me === 'undefined' || !gbMine(me.map)) return;
+  e.preventDefault(); gbUse();
+});
+
+// ---- final: iki bekçi mührün başında (oyuncuların kendi görünümleriyle) ----
+function gbSealArt() {
+  const kp = gbAll().find(p => p && isKadir(p.name)), mp = gbAll().find(p => p && gbIsMeh(p.name));
+  const kl = (kp && kp.look) || { g: 'm', skin: '#f3c391', hs: 'short', hair: '#2a2a2a', shirt: '#3a3a3a', pants: '#262626', dress: false, hat: null };
+  const ml = (mp && mp.look) || { g: 'f', skin: '#f6d2a8', hs: 'long', hair: '#f2e2a6', shirt: '#ffffff', pants: '#f4f0e6', dress: true, hat: null };
+  const id = JSON.stringify([kl, ml]); if (gbSealArt.c && gbSealArt.c.id === id) return gbSealArt.c;
+  const sil = kdrSil(charSpr(kl, 0, 0), KDR_LV, 0), src = charSpr(ml, 0, 0);
+  const ang = document.createElement('canvas'); ang.width = 32; ang.height = 48; const a = ang.getContext('2d');
+  a.drawImage(src, 0, 0); a.globalCompositeOperation = 'source-atop'; a.fillStyle = 'rgba(255,250,232,.32)'; a.fillRect(0, 0, 32, 48);
+  return (gbSealArt.c = { id, sil, eyes: kdrEyeOf.get(sil) || [], ang });
+}
+function gbSealScene(g, t, now) {
+  const W2 = 320, H = 180, A = gbSealArt(), FY = 142;
+  g.save(); g.imageSmoothingEnabled = false;
+  const sk = g.createLinearGradient(0, 0, 0, H); sk.addColorStop(0, '#0c0911'); sk.addColorStop(1, '#1d1524'); g.fillStyle = sk; g.fillRect(0, 0, W2, H);
+  for (let i = 0; i < 24; i++) { g.fillStyle = i % 3 ? '#1f1824' : '#271e2c'; g.fillRect((i * 53) % W2, (i * 31) % 120, 18 + (i * 7) % 10, 9 + (i * 3) % 6); }
+  g.fillStyle = '#251c29'; g.fillRect(0, FY, W2, H - FY); g.fillStyle = '#33283a'; g.fillRect(0, FY, W2, 2);
+  // kapanan mühür: mordan beyaz-altına döner, ışınlar saçar
+  const cl = mk01(t, 1.4, 2.6), fl = Math.exp(-Math.pow((t - 2.6) / .25, 2)), sx = 160, sy = 158;
+  const glow = g.createRadialGradient(sx, sy, 0, sx, sy, 90); glow.addColorStop(0, `rgba(${Math.round(mkLerp(170, 255, cl))},${Math.round(mkLerp(80, 236, cl))},${Math.round(mkLerp(255, 180, cl))},${(.4 + .3 * fl).toFixed(3)})`); glow.addColorStop(1, 'rgba(255,236,180,0)');
+  g.fillStyle = glow; g.fillRect(sx - 90, sy - 90, 180, 180);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283 + now / 3000, ln = 50 + 20 * Math.sin(now / 500 + i); g.strokeStyle = `rgba(255,236,170,${(.12 * cl).toFixed(3)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(an) * ln * 1.6, sy + Math.sin(an) * ln * .45); g.stroke(); }
+  g.globalCompositeOperation = 'source-over';
+  g.strokeStyle = cl > .5 ? '#fff1c4' : '#c986ff'; g.lineWidth = 1;
+  for (const [rx, ry] of [[40, 9], [28, 6]]) { g.beginPath(); g.ellipse(sx, sy, rx, ry, 0, 0, 7); g.stroke(); }
+  g.fillStyle = cl > .5 ? '#fff6dc' : '#e6c4ff'; for (let i = 0; i < 10; i++) { const an = i / 10 * 6.283 + now / 2200; g.fillRect(Math.round(sx + Math.cos(an) * 34), Math.round(sy + Math.sin(an) * 7.5), 2, 1); }
+  // Gölge Bekçisi (solda): dumanın içinden belirir
+  const ka = mk01(t, .2, 1.2), efl = .8 + .2 * Math.sin(now / 70) * Math.sin(now / 160);
+  g.strokeStyle = `rgba(110,110,125,${(.3 * ka).toFixed(3)})`; g.lineWidth = 1.2;
+  for (let i = 0; i < 5; i++) { const ox = 66 + i * 9; g.beginPath(); g.moveTo(ox, FY + 4); for (let k = 1; k <= 8; k++) g.lineTo(ox + Math.sin(k * .9 + now / 600 + i) * 5, FY + 4 - k * 11); g.stroke(); }
+  g.globalAlpha = ka; g.drawImage(A.sil, 52, FY - 92, 64, 96);
+  for (const [ex, ey] of A.eyes) { const x = 52 + (ex + .5) * 2, y = FY - 92 + (ey + .5) * 2, rg = g.createRadialGradient(x, y, 0, x, y, 8); rg.addColorStop(0, `rgba(255,40,30,${(.5 * efl).toFixed(3)})`); rg.addColorStop(1, 'rgba(255,40,30,0)'); g.fillStyle = rg; g.fillRect(x - 8, y - 8, 16, 16); }
+  // Işık (sağda): yukarıdan süzülür, kanatlı ve haleli
+  const ma = mkOut3(mk01(t, .5, 1.8)), cx = 236, top = Math.round(FY - 96 - (1 - ma) * 40);
+  g.globalAlpha = 1;
+  const bm = g.createLinearGradient(0, 0, 0, FY); bm.addColorStop(0, 'rgba(255,240,190,0)'); bm.addColorStop(1, `rgba(255,240,190,${(.18 * ma).toFixed(3)})`); g.fillStyle = bm; g.beginPath(); g.moveTo(cx - 10, 0); g.lineTo(cx + 10, 0); g.lineTo(cx + 34, FY); g.lineTo(cx - 34, FY); g.fill();
+  const lg = g.createRadialGradient(cx, top + 48, 0, cx, top + 48, 60); lg.addColorStop(0, `rgba(255,236,170,${(.4 * ma).toFixed(3)})`); lg.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = lg; g.fillRect(cx - 60, top - 12, 120, 120);
+  g.globalAlpha = ma;
+  if (typeof mhkPixWing === 'function') { const w = mhkPixWing(), fold = [1, .92, .84, .92][Math.floor(now / 170) % 4]; for (const s of [-1, 1]) { g.save(); g.translate(cx + s * 6, top + 46); g.scale(-s * fold, 1); g.drawImage(w, -64, -16, 64, 56); g.restore(); } }
+  g.drawImage(A.ang, cx - 32, top, 64, 96);
+  g.strokeStyle = '#ffe9a0'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(cx, top + 8 + Math.sin(now / 320), 12, 3.5, 0, 0, 7); g.stroke();
+  g.globalAlpha = 1;
+  // yükselen ışık zerreleri ve mühür kapanınca beyaz parlama
+  for (let i = 0; i < 18; i++) { const u = (now / 2600 + i / 18) % 1; g.fillStyle = `rgba(255,246,220,${((1 - u) * .7 * cl).toFixed(3)})`; g.fillRect(Math.round(110 + (i * 53) % 100), Math.round(sy - u * 120), 1, 2); }
+  if (fl > .01) { g.fillStyle = `rgba(255,250,235,${(.55 * fl).toFixed(3)})`; g.fillRect(0, 0, W2, H); }
+  g.restore();
+}
+addEventListener('load', () => {
+  if (typeof performAction === 'function') {
+    const op = performAction;
+    performAction = function (pid, a) { if (a && (a.k === 'gbShadow' || a.k === 'gbLight')) return gbAction(pid, a); return op(pid, a); };
+  }
+  if (typeof onGuestData === 'function') {
+    const og = onGuestData;
+    onGuestData = function (d) { if (d && d.t === 'gb') return gbFx(d); return og(d); };
+  }
+  // sunucu: Gölge Anı süren kattaki canavarlar ve mermileri hiç ilerlemez
+  if (typeof monsterUpdate === 'function') {
+    const om = monsterUpdate;
+    monsterUpdate = function (dt) {
+      const now = Date.now(), fz = Object.keys(KGB.hfz).filter(k => KGB.hfz[k] > now || (delete KGB.hfz[k], false));
+      if (!fz.length || typeof W === 'undefined' || !W || !W.mons) return om(dt);
+      const sm = {}, sp = {};
+      for (const k of fz) { if (W.mons[k]) { sm[k] = W.mons[k]; delete W.mons[k]; } if (W.proj && W.proj[k]) { sp[k] = W.proj[k]; delete W.proj[k]; } }
+      try { return om(dt); } finally { Object.assign(W.mons, sm); if (W.proj) Object.assign(W.proj, sp); }
+    };
+  }
+  // ışık: süre boyunca merdiven ve Mehlika karanlığı yarar; sütun ve ok dünyanın üstüne çizilir
+  if (typeof render === 'function') {
+    const orr = render;
+    render = function (dt) {
+      const B = KGB.beam, nowp = performance.now(), on = !!(B && B.until > nowp && typeof me !== 'undefined' && me.map === B.map);
+      const m = on && MAPS[me.map], add = [];
+      if (m && Array.isArray(m.lights)) {
+        const k = Math.min(1, (nowp - B.at) / 500) * Math.min(1, (B.until - nowp) / 2500);
+        if (B.x != null) add.push([(B.x + .5) * T, (B.y + .4) * T, 80 * k]);
+        const p = gbFind(B.who); if (p) add.push([(p === me ? p.x : (p.rx ?? p.x)) * T, (p === me ? p.y : (p.ry ?? p.y)) * T - 8, 120 * k]);
+        m.lights.push(...add);
+      }
+      try { orr(dt); } finally { if (add.length) m.lights.splice(m.lights.length - add.length, add.length); }
+      if (on) try { gbDrawBeam(B, nowp); } catch (e) { }
+    };
+  }
+  if (typeof SCENES !== 'undefined') {
+    const V = '🕯️ Dede Osman\'ın sesi';
+    SCENES.gbfin = [{ bg: 'gbseal', lines: [
+      ['', 'Mühür kapanırken mağaranın iki ucunda iki ışık yandı: biri kor gibi kızıl, biri altın sarısı.'],
+      ['', 'Gölgelerin arasından Gölge Bekçisi çıktı. Yukarıdan süzülen ışığın içinde kanatlı misafir belirdi.'],
+      [V, 'Demek ikiniz de geldiniz… Gölge ve Işık, yüz yıl sonra yine yan yana.'],
+      [V, 'Gölge zamanı durdurdu, Işık yolu gösterdi. Mühür artık uzun, çok uzun bir süre kapalı kalacak.'],
+      ['', 'İki bekçi mührün iki yanında durdu. Taş son bir kez parladı ve sustu.'],
+      ['🌑 İki Bekçi ✨', 'Yeşiltepe\'nin bekçileri artık sizsiniz.'],
+    ] }];
+  }
+  if (typeof drawScene === 'function') { const ods = drawScene; drawScene = function (g, sc, t, now) { if (sc && sc.bg === 'gbseal') return gbSealScene(g, t, now); return ods(g, sc, t, now); }; }
+  // sunucu: hikâye bitmişse ve ikisi de oyundaysa final sahnesi gelir
+  if (typeof storyTick === 'function') {
+    const ot = storyTick;
+    storyTick = function () {
+      ot();
+      try { const S = W && W.story; if (role === 'host' && S && S.ev.includes('fin') && !S.ev.includes('gbfin') && gbBoth()) { S.ev.push('gbfin'); dirty = true; } } catch (e) { }
+    };
+  }
+  if (typeof L10N_UI !== 'undefined') Object.assign(L10N_UI, {
+    'Gölge': 'Shadow', 'Işık': 'Light', 'Yarın': 'Tomorrow',
+    'Bu güç yalnızca madende işe yarar.': 'This power only works in the mine.',
+    'Bu gücü bugün zaten kullandın. Yarın yeniden dolar.': 'You already used this power today. It recharges tomorrow.',
+    'Gölge Anı (F): bu kattaki canavarlar birkaç saniye donar': 'Shadow Moment (F): monsters on this floor freeze for a few seconds',
+    'Işık Yolu (F): merdiveni gösterir, herkesi iyileştirir': 'Path of Light (F): reveals the ladder and heals everyone',
+    'Gölge Bekçisi gücün madende hazır: F tuşu ya da sağdaki 🌑 düğmesi': 'Your Shadow Warden power is ready in the mine: press F or the 🌑 button on the right',
+    'Işık gücün madende hazır: F tuşu ya da sağdaki ✨ düğmesi': 'Your Light power is ready in the mine: press F or the ✨ button on the right',
+    'Mühür kapanırken mağaranın iki ucunda iki ışık yandı: biri kor gibi kızıl, biri altın sarısı.': 'As the seal closed, two lights flared at either end of the cave: one red as embers, one golden.',
+    'Gölgelerin arasından Gölge Bekçisi çıktı. Yukarıdan süzülen ışığın içinde kanatlı misafir belirdi.': 'The Shadow Warden stepped out of the darkness. In the light pouring from above, the winged guest appeared.',
+    '🕯️ Dede Osman\'ın sesi': "🕯️ Grandpa Osman's voice",
+    'Demek ikiniz de geldiniz… Gölge ve Işık, yüz yıl sonra yine yan yana.': 'So you both came… Shadow and Light, side by side again after a hundred years.',
+    'Gölge zamanı durdurdu, Işık yolu gösterdi. Mühür artık uzun, çok uzun bir süre kapalı kalacak.': 'The Shadow stopped time, the Light showed the way. The seal will stay closed for a long, long time.',
+    'İki bekçi mührün iki yanında durdu. Taş son bir kez parladı ve sustu.': 'The two wardens stood on either side of the seal. The stone glowed one last time and fell silent.',
+    '🌑 İki Bekçi ✨': '🌑 Two Wardens ✨',
+    'Yeşiltepe\'nin bekçileri artık sizsiniz.': "You are Yeşiltepe's wardens now.",
+  });
+  if (typeof L10N_RX !== 'undefined') L10N_RX.push(
+    [/^(.+) zamanı durdurdu! Canavarlar donup kaldı\.$/, '$1 stopped time! The monsters are frozen.'],
+    [/^(.+) yolu aydınlattı! Merdiven ışığın altında\.$/, '$1 lit the way! The ladder is under the light.'],
+    [/^(.+) ışığıyla herkesi iyileştirdi!$/, '$1 healed everyone with their light!'],
+  );
 });
 
 function kdrCanPlay(waited) { return !document.getElementById('kdr') && (typeof mhkCanPlay !== 'function' || mhkCanPlay(waited)); }
