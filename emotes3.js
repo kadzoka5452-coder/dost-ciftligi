@@ -162,7 +162,6 @@ function drawEmote4(g, p, em, look, X, Y, now) {
     }
     case 'swoon': {
       const sway = Math.sin(now / 400) * .12; g.save(); g.translate(X, Y - 1); g.rotate(sway); g.drawImage(charSpr({ ...look, blush: true }, 0, 0), -8, -22, 16, 24); g.restore();
-      for (let i = 0; i < 3; i++) { const u = ((now / 1700) + i / 3) % 1; g.globalAlpha = 1 - u; emoteIcon(g, '💕', X - 6 + i * 6, Y - 26 - u * 14); } g.globalAlpha = 1;
       K2.tag(); return true;
     }
   }

@@ -260,7 +260,6 @@ function drawEmote2(g, p, em, look, X, Y, now) {
     case 'carry': {
       const fr = p.moving ? [0, 1, 0, 2][Math.floor(p.anim || 0) % 4] : 0;
       body(p.dir, fr, 0, p.moving && fr ? -1 : 0);
-      if (Math.floor(now / 700) % 3 === 0) emoteIcon(g, '💕', X + 9, Y - 36 + Math.sin(now / 200) * 2);
       tag(); say(); return true;
     }
     case 'carried': {

@@ -77,20 +77,20 @@ function drawEmote5(g, p, em, look, X, Y, now) {
     case 'handhold': {
       K2.body(0); hang(outSh);
       const sw = Math.sin(now / 500) * 1.2; K2.arm([inSh, S], [X + s * 6, Y - 6 + sw]);
-      if (em.lead) cpHearts(g, X + s * 7, Y - 24, now, 3, 2000);
+
       K2.tag(); return true;
     }
     case 'cheek': {
       const lean = t < 350 ? t / 350 : t < 1300 ? 1 : Math.max(0, 1 - (t - 1300) / 400);
       g.save(); g.translate(X, Y); g.rotate(s * lean * .16); g.translate(-X, -Y); K2.body(sideDir, 0, s * lean * 1.5); K2.arm([outSh, S], [outSh - s * 1, Y - 6]); g.restore();
       if (t > 450 && t < 1600) { const u = (t - 450) / 1150; g.globalAlpha = 1 - u; emoteIcon(g, '💋', X + s * (9 + u * 3), Y - 19 - u * 6); g.globalAlpha = 1; }
-      if (t > 600) cpHearts(g, X + s * 4, Y - 26, now, 2, 1500);
+
       K2.tag(); return true;
     }
     case 'cheeked': {
       const hop = t > 500 && t < 800 ? Math.sin((t - 500) / 300 * Math.PI) * 2.5 : 0;
       K2.body(0, 0, 0, -hop); hang(X - 4.3); hang(X + 4.3);
-      if (t > 500) { emoteIcon(g, t < 1300 ? '😳' : '💗', X, Y - 36 + Math.sin(now / 300)); cpHearts(g, X, Y - 26, now, 3, 1400); }
+      if (t > 500) { emoteIcon(g, t < 1300 ? '😳' : '☺️', X, Y - 36 + Math.sin(now / 300)); }
       if (t > 700 && t < 2400) bubble(g, 'Ayy! 🙈', X, Y - 44);
       K2.tag(); return true;
     }
@@ -109,7 +109,7 @@ function drawEmote5(g, p, em, look, X, Y, now) {
       const hx = X + s * (3 + 5 * q), hy = S - 2 * q; K2.arm([inSh, S], [hx, hy]);
       if (t < 1600) cpBouquet(g, hx + s * 1, hy - 3, 1);
       if (t > 300 && t < 1500) bubble(g, 'Senin için 🌷', X, Y - 34);
-      if (t > 1500) cpHearts(g, X, Y - 28, now, 2, 1500);
+
       K2.tag(); return true;
     }
     case 'flowerget': {
@@ -117,7 +117,7 @@ function drawEmote5(g, p, em, look, X, Y, now) {
       K2.body(0); const sniff = Math.sin(now / 500) * .8, bx = X + 1, by = Y - 15 + sniff;
       K2.arm([X - 4.3, S], [bx - 2, by + 3]); K2.arm([X + 4.3, S], [bx + 2, by + 3]); cpBouquet(g, bx, by, 1);
       for (let i = 0; i < 3; i++) { const u = ((now / 1600) + i / 3) % 1; g.globalAlpha = 1 - u; emoteIcon(g, i === 1 ? '✨' : '🌸', X - 7 + i * 7, Y - 28 - u * 12); } g.globalAlpha = 1;
-      if (t > 1700 && t < 3800) bubble(g, 'Çok güzel! 💕', X, Y - 44);
+      if (t > 1700 && t < 3800) bubble(g, 'Çok güzel!', X, Y - 44);
       K2.tag(); return true;
     }
     case 'pat': {
@@ -164,7 +164,7 @@ function drawEmote5(g, p, em, look, X, Y, now) {
     }
     case 'umbrellaU': {
       K2.body(0, 0, -s * .8); hang(X - 4.3); hang(X + 4.3);
-      if (t > 1500) cpHearts(g, X, Y - 26, now, 2, 2200);
+
       K2.tag(); return true;
     }
   }
