@@ -66,7 +66,10 @@ function kpTeleport(id) {
 function kpButtons() {
   const wm = $('worldMap'); if (!wm) return; let box = $('kpTp');
   if (!kpIsK()) { if (box) box.remove(); return; }
-  if (!box) { box = document.createElement('div'); box.id = 'kpTp'; box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:6px 0;padding:6px 8px;border-radius:9px;background:rgba(20,6,30,.55);border:1px solid rgba(190,120,255,.45)'; $('wmClose').parentNode.insertBefore(box, $('wmClose')); }
+  if (!box) { box = document.createElement('div'); box.id = 'kpTp'; box.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin:4px 0 6px;padding:6px 8px;border-radius:9px;background:rgba(20,6,30,.75);border:1px solid rgba(190,120,255,.6);flex:0 0 auto'; }
+  // haritanın üstünde, başlığın hemen altında dursun (altta kalınca küçük ekranlarda görünmüyordu)
+  const head = wm.querySelector('.wmHead') || wm.querySelector('h2'), frame = wm.querySelector('.wmFrame') || wm.querySelector('.wmWrap');
+  if (head && head.nextSibling !== box) head.after(box); else if (!head && frame && frame.previousSibling !== box) frame.before(box);
   const left = kpLeft(), list = Object.values(others).filter(o => o && o.map), game = kpGame(), cost = Math.round(HPMAX * KP_COST);
   box.innerHTML = `<b style="color:#e0c8ff">🌑 Işınlan</b><small style="opacity:.8">(-%25 can · 3 dk'da bir)</small>`;
   if (!list.length) { box.insertAdjacentHTML('beforeend', '<small style="opacity:.8">Oyunda başka oyuncu yok</small>'); return; }

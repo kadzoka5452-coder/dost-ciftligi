@@ -12,7 +12,7 @@
    sırada bekliyorsa önce o biter, sonra melek iner.
    ========================================================= */
 const MHK = { seen: new Set(), wasRunning: false, aura: {}, queue: [], raf: 0 };
-const isMehlika = n => !!n && String(n).toLocaleLowerCase('tr').replace(/\s+/g, '').includes('mehlika');
+const isMehlika = n => !!n && String(n).replace(/[İIı]/g, 'i').toLowerCase().replace(/\s+/g, '').includes('mehlika');
 const MHK_LAND = 2.45, MHK_END = 7.2;
 
 // ---- zaman eğrileri ----

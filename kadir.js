@@ -15,7 +15,7 @@
    aynı sıra kurallarını kullanır (mehlika.js'den sonra yüklenir).
    ========================================================= */
 const KDR = { seen: new Set(), wasRunning: false, queue: [], raf: 0, who: null, sil: 0, k: 0, eyes: [], eyesAt: 0, fz: false, fzNow: 0, fzUntil: 0, pin: new WeakMap() };
-const isKadir = n => !!n && String(n).toLocaleLowerCase('tr').replace(/\s+/g, '').includes('kadir');
+const isKadir = n => !!n && String(n).replace(/[İIı]/g, 'i').toLowerCase().replace(/\s+/g, '').includes('kadir');
 const KDR_IN = .7, KDR_HOLD = 5.2, KDR_END = 6, KDR_LV = 6;
 
 // ---- ses: ağır vuruş, sis uğultusu, kasvetli dron, kalp atışı; renkler dönerken hafif nefes ----
