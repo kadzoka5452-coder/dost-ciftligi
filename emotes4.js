@@ -28,6 +28,8 @@ const CP = {
   umbrella: { you: 'umbrellaU', near: 2.2 },
 };
 EMO_CAT.social.push(...Object.keys(CP));
+// menüde gösterilmeyenler
+for (const k of ['heartduo', 'propose']) { const i = EMO_CAT.social.indexOf(k); if (i >= 0) EMO_CAT.social.splice(i, 1); }
 if (typeof PFR_IX !== 'undefined') Object.assign(PFR_IX, { cpGo: 8, cpGo2: 6 });
 Object.assign(EMO_FACE, {
   handhold: ['happy', 'smile'], cheek: ['happy', 'o'], cheeked: ['round', 'smile'], heartduo: ['happy', 'grin'],
