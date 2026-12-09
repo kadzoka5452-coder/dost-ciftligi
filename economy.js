@@ -33,19 +33,12 @@ setInterval(() => { try { if (W && running && role === 'host' && !W.quota && W.d
 // ---------------- banka taksiti (kota) ----------------
 const QUOTA_DAYS = 3, qDays = Q => Q.n === 0 && !Q.fails ? 6 : QUOTA_DAYS; // ilk taksit 6 gün, sonrakiler 3 gün
 const quotaTarget = n => TL(250 + 120 * n + 8 * n * n); // 10. taksit ≈ 2.900 ₺, 20. ≈ 7.600 ₺ (3 günde)
-function quotaInit() { if (!W.quota) { W.quota = { n: 0, start: W.day, target: quotaTarget(0), earned: 0, fails: 0, cv: 2, streak: 0 }; dirty = true; const txt = '🏦 Banka: Dede Osman çiftliği ipotek ettirmiş. İlk taksit için 6 günün var, sonra her 3 günde bir taksit. Vade sabahı taksit kasandan kesilir; para yetmezse icra gelir!'; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } }
+function quotaInit() { }   // banka taksiti kaldırıldı
 function quotaEarn(v) { if (W && W.quota && v > 0) { W.quota.earned += Math.round(v); dirty = true; } }
 // host: yeni günde (gün sayacı arttıktan sonra) kontrol
-function quotaCheck() {
-  if (role !== 'host' || !W) return; quotaInit(); const Q = W.quota;
-  if (W.day < Q.start + qDays(Q)) { const left = Q.start + qDays(Q) - W.day; if (left === 1 && (W.money || 0) < Q.target) { const txt = `⚠️ Banka: Taksit için son gün! Kasanda ${fmtTL(W.money)} var, taksit ${fmtTL(Q.target)}. Yarın sabah ödeme kasandan alınacak; yetmezse icra gelir.`; showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); } return; }
-  let txt; const cash = W.money || 0;
-  W.qres = { day: W.day, res: cash >= Q.target ? 'ok' : 'fail', target: Q.target, earned: cash };
-  // taksit kasadaki paradan ödenir
-  if (cash >= Q.target) { W.money = cash - Q.target; W.qres.after = W.money; txt = `✅ Banka: ${fmtTL(Q.target)} taksit kasandan tahsil edildi. Kalan: ${fmtTL(W.money)}. Sonraki taksit: ${fmtTL(quotaTarget(Q.n + 1))}.`; W.quota = { n: Q.n + 1, start: W.day, target: quotaTarget(Q.n + 1), earned: 0, fails: Q.fails, cv: 2, streak: 0 }; }
-  else { const streak = (Q.streak || 0) + 1, seized = icraSeize(streak); W.qres.seized = seized; txt = `⚖️ İCRA! Kasadaki para taksiti karşılamadı (${fmtTL(cash)} / ${fmtTL(Q.target)}). Memurlar ${seized} haczetti.`; W.quota = { n: Q.n, start: W.day, target: quotaTarget(Q.n), earned: 0, fails: Q.fails + 1, cv: 2, streak }; W.story = W.story || { ch: 0, ev: [] }; W.story.ev.push('icra:' + W.day); }
-  showChat('npc', '🏦 Yeşiltepe Bankası', txt); broadcast({ t: 'chat', id: 'npc', name: '🏦 Yeşiltepe Bankası', text: txt }); dirty = true;
-}
+// banka taksiti (kira) sistemi kaldırıldı: eski kayıtlardaki taksit bilgisi silinir
+function quotaCheck() { if (role === 'host' && W && (W.quota || W.qres)) { delete W.quota; delete W.qres; dirty = true; } }
+setInterval(() => { try { if (W && running) quotaCheck(); } catch (e) { } }, 3000);
 // haciz: kasadaki paranın yarısı, sandıklardan birkaç eşya; hayvan yalnızca üst üste ikinci icrada
 function icraSeize(streak = 1) {
   const out = []; if (W.money > 0) { const take = Math.ceil(W.money / 2); W.money -= take; out.push(fmtTL(take)); }
@@ -77,6 +70,7 @@ festShop = function (f) { const r = _festShopE(f); return Array.isArray(r) ? r.m
 
 // gece ekranı: taksit kartı (satış defterinden önce)
 function quotaNightCard(box, d, next) {
+  return next();
   const Q = d.quota; if (!Q) return next();
   const R = d.qres && d.qres.day === d.day ? d.qres : null, left = Math.max(0, Q.start + qDays(Q) - d.day);
   const shown = R ? R.earned : (W.money || 0), target = R ? R.target : Q.target, pct = Math.min(100, Math.round(shown / target * 100));

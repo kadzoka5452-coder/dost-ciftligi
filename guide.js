@@ -6,7 +6,7 @@
    ========================================================= */
 const DAY_TIPS = {
   2: ['🌱', 'Tohumu çapaladığın toprağa ek, her sabah sula. Ürünü satış kutusuna at; parası ertesi sabah kasana gelir.'],
-  3: ['🏦', 'Banka taksiti vade sabahı kasandan kesilir. Taksit ekranını uyurken görürsün; parayı vade gününe kadar harcama!'],
+  3: ['💰', 'Kazandığın para kasanda birikir. Daha iyi aletler, tohumlar ve evin için harca.'],
   4: ['⚡', 'Enerjin bitince yavaşlarsın, gece 01:00\'de bayılırsın. Handa çay, tost ve çorba enerji verir.'],
   5: ['📋', 'Köy meydanındaki ilan panosunda köylülerin istekleri var. Teslim edince hem para hem dostluk kazanırsın.'],
   6: ['🎁', 'Köylülerle her gün konuş, sevdikleri hediyeleri ver. Kalpleri artınca sana özel sahneler açılır.'],
@@ -27,7 +27,7 @@ setInterval(() => {
   try {
     if (!W || !running || W.day > 2 || localStorage.getItem('dc_tip1')) return;
     localStorage.setItem('dc_tip1', '1');
-    setTimeout(() => showChat('npc', '📖 Rehber', 'Hoş geldin! Çapayla toprağı kaz, tohum ek ve sula. Ürünü evin önündeki satış kutusuna at. İlk taksit için 6 günün var; parayı biriktir. Her sabah ekranda bir ipucu göreceksin.'), 4000);
+    setTimeout(() => showChat('npc', '📖 Rehber', 'Hoş geldin! Çapayla toprağı kaz, tohum ek ve sula. Ürünü evin önündeki satış kutusuna at. Her sabah ekranda bir ipucu göreceksin.'), 4000);
   } catch (e) { }
 }, 1500);
 
