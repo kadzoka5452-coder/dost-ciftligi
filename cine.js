@@ -19,7 +19,7 @@ drawScene = function (g, sc, t, now) {
   if (cam === 'in') z = 1 + k * .007; else if (cam === 'out') z = 1.1 - k * .007; else if (cam === 'pan') { z = 1.06; ox = 8 - k * 1.1; }
   if (CINE.shake > now) { const s = (CINE.shake - now) / 500 * 3; ox += (Math.random() - .5) * s; oy += (Math.random() - .5) * s; }
   g.save(); g.translate(160, 90); g.scale(z, z); g.translate(-160 + ox, -90 + oy);
-  _dsCine(g, sc, t, now);
+  if (!(typeof sceneArt === 'function' && sceneArt(g, sc, t, now, _dsCine))) _dsCine(g, sc, t, now);
   // gölge: kadrajın önünden süzülen siluet
   if (CINE.shadow && now - CINE.shadow < 1600 && typeof shadowSpr === 'function') { const q = (now - CINE.shadow) / 1600; g.globalAlpha = Math.sin(q * Math.PI) * .9; g.drawImage(shadowSpr(), -40 + q * 400, 70, 40, 60); g.globalAlpha = 1; }
   g.restore();

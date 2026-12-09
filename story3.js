@@ -43,28 +43,3 @@ S3_MEHLIKA.splice(1, 0, { bg: 'well', lines: [
 for (const s of S3_KADIR) s.s3 = 'k';
 for (const s of S3_MEHLIKA) s.s3 = 'm';
 
-const _drawSceneS3 = drawScene;
-drawScene = function (g, sc, t, now) {
-  _drawSceneS3(g, sc, t, now);
-  if (!sc || !sc.s3) return;
-  const W2 = g.canvas.width, H = g.canvas.height, cx = 170, cy = H - 75, p = .5 + .5 * Math.sin(now / 400);
-  g.save();
-  if (sc.s3 === 'k') {
-    // kenarlardan sızan mor-siyah gölge, gölge figürü ve kırmızı gözler
-    const v = g.createRadialGradient(cx, cy, 30, cx, cy, W2 * .75);
-    v.addColorStop(0, 'rgba(20,0,30,0)'); v.addColorStop(1, `rgba(20,0,30,${.55 + .15 * p})`);
-    g.fillStyle = v; g.fillRect(0, 0, W2, H);
-    for (let i = 0; i < 14; i++) { const a = now / 900 + i * .45, r = 34 + 8 * Math.sin(now / 300 + i); g.fillStyle = 'rgba(30,0,40,.55)'; g.fillRect(Math.round(cx + Math.cos(a) * r), Math.round(cy - 20 + Math.sin(a) * r * .6), 3, 3); }
-    const sx = cx + 34, sy = cy - 52;
-    g.fillStyle = `rgba(8,0,14,${.6 + .2 * p})`; g.beginPath(); g.ellipse(sx, sy + 26, 13, 30, 0, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(sx, sy - 4, 9, 0, Math.PI * 2); g.fill();
-    g.fillStyle = `rgba(255,30,40,${.6 + .4 * p})`; g.fillRect(sx - 5, sy - 6, 3, 2); g.fillRect(sx + 2, sy - 6, 3, 2);
-  } else {
-    // altın ışık halesi, süzülen kıvılcımlar ve yukarıdan inen huzme
-    const v = g.createRadialGradient(cx - 10, cy - 20, 4, cx - 10, cy - 20, 70);
-    v.addColorStop(0, `rgba(255,230,140,${.45 + .2 * p})`); v.addColorStop(1, 'rgba(255,230,140,0)');
-    g.fillStyle = v; g.fillRect(0, 0, W2, H);
-    g.fillStyle = `rgba(255,245,200,${.10 + .06 * p})`; g.beginPath(); g.moveTo(cx - 22, 0); g.lineTo(cx + 2, 0); g.lineTo(cx + 22, H); g.lineTo(cx - 42, H); g.fill();
-    for (let i = 0; i < 18; i++) { const k = ((now / 2600 + i / 18) % 1), x = cx - 40 + (i * 37) % 70 + Math.sin(now / 500 + i) * 4, y = H - 20 - k * 120; g.fillStyle = `rgba(255,240,160,${1 - k})`; g.fillRect(Math.round(x), Math.round(y), 2, 2); }
-  }
-  g.restore();
-};
