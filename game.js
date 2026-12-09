@@ -631,6 +631,8 @@ function netPlayer(p) {
   if (q.fb != null && !Array.isArray(q.fb)) q.fb = null;
   if (q.tool != null && !(typeof q.tool === 'string' && Object.prototype.hasOwnProperty.call(IT, q.tool))) q.tool = null;
   if (!Number.isFinite(q.sw)) q.sw = 0;
+  if (q.hp != null && !Number.isFinite(q.hp)) delete q.hp;
+  if (q.bd != null && (typeof q.bd !== 'object' || Array.isArray(q.bd))) q.bd = null;
   return q;
 }
 function netNewPlayer(p) { const o = { name: 'Çiftçi', map: 'farm', x: 27.5, y: 10.6, dir: 0, ...p }; o.rx = o.x; o.ry = o.y; return o; }
@@ -698,7 +700,7 @@ function onGuestData(d) {
   else if (d.t === 'ix') onIx(d.m);
 }
 function cleanupNet() { try { peer && peer.destroy(); } catch (e) { } peer = null; conns = []; hostConn = null; others = {}; if (!running) role = 'none'; }
-const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: me.sw > 0 && me.atkTool ? me.atkTool : selId(), tlv: me.sw > 0 && me.atkTool ? me.atkLv : (inv[selIdx] && inv[selIdx].lv || 0), cb: me.combo || 0, gl: gearLook(), sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null });
+const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: me.sw > 0 && me.atkTool ? me.atkTool : selId(), tlv: me.sw > 0 && me.atkTool ? me.atkLv : (inv[selIdx] && inv[selIdx].lv || 0), cb: me.combo || 0, gl: gearLook(), sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null, hp: me.hp, bd: me.bd || null });
 function act(a) {
   a.map = me.map;
   if (a.k === 'ship' || a.k === 'buy' || a.k === 'build' || a.k === 'upgrade') sfx('coin'); else if (a.k === 'harvest' || a.k === 'forage') sfx('harvest');
@@ -1087,7 +1089,7 @@ function hostUpdate(dt) {
   if ((sendT -= dt) <= 0 && conns.length) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money, wx: W.weather, wt: W.tomorrow,
-      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl }),
+      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl, hp: p.hp, bd: p.bd }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60, a.mv ? 1 : 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
       mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),
