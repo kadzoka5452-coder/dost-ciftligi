@@ -47,7 +47,7 @@ function bondTick(dt) {
   if (BOND.shd >= BOND_ACT && BOND.cd <= 0 && !me.sleep && !anyModalOpen()) bondStrikeMon(meh);
   bondPub(0);
 }
-function bondPub(fl) { const s = Math.round(BOND.shd * 100) / 100; me.bd = (s || fl || BOND.rmp || BOND.k) ? { s, r: BOND.rmp ? 1 : 0, f: fl, k: BOND.k, x: BOND.last ? BOND.last.x : 0, y: BOND.last ? BOND.last.y : 0, n: BOND.last ? BOND.last.n : '' } : null; }
+function bondPub(fl) { const s = Math.round(Math.max(BOND.shd, typeof kpShadow === 'function' ? kpShadow() : 0) * 100) / 100; me.bd = (s || fl || BOND.rmp || BOND.k) ? { s, r: BOND.rmp ? 1 : 0, f: fl, k: BOND.k, x: BOND.last ? BOND.last.x : 0, y: BOND.last ? BOND.last.y : 0, n: BOND.last ? BOND.last.n : '' } : null; }
 // en yakın yaratık: Mehlika'ya yakın olanlar öncelikli
 function bondStrikeMon(meh) {
   const list = (W.mons && W.mons[me.map]) || []; let best = null, bs = 1e9;
