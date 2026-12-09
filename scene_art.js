@@ -51,7 +51,7 @@ function sceneArt(g, sc, t, now, base) {
 const SA_BG = {
   // ---------- gece ofis: büyük cam, şehir silueti, masa ----------
   city(o) {
-    const { g, now, R, lin, glow, ch, who, me2, wraith, aura } = o;
+    const { g, sc, t, now, R, lin, glow, ch, who, me2, wraith, aura } = o, home = !!sc.home, gl = !!sc.gl;
     R('#16141f', 0, 0, 320, 180);
     g.fillStyle = lin(14, 118, [[0, '#060a20'], [.65, '#1e1a44'], [1, '#4a2c4c']]); g.fillRect(22, 14, 276, 104);
     for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(255,255,255,${.2 + .5 * Math.abs(Math.sin(now / 900 + i * 1.7))})`; g.fillRect(22 + Math.floor(saRnd(i) * 276), 14 + Math.floor(saRnd(i + 50) * 46), 1, 1); }
@@ -61,7 +61,8 @@ const SA_BG = {
     R('#0a0c20', 148, 40, 18, 78); R('#0a0c20', 155, 26, 4, 14); if (Math.floor(now / 700) % 2) { R('#ff3a3a', 156, 24, 2, 2); glow(157, 25, 6, '255,60,60', .5); }
     g.fillStyle = 'rgba(255,255,255,.04)'; g.beginPath(); g.moveTo(60, 14); g.lineTo(90, 14); g.lineTo(40, 118); g.lineTo(10, 118); g.fill(); g.beginPath(); g.moveTo(200, 14); g.lineTo(212, 14); g.lineTo(162, 118); g.lineTo(150, 118); g.fill();
     // yansıma: Kadir'in camdaki gölgesi
-    if (who === 'k') { const pul = .5 + .5 * Math.sin(now / 900); wraith(222, 46, 1.35, .55 + .2 * pul, Math.max(0, Math.sin(now / 1300)) ); }
+    if (home) { g.fillStyle = lin(14, 118, [[0, 'rgba(140,190,240,.85)'], [1, 'rgba(255,200,150,.8)']]); g.fillRect(22, 14, 276, 104); glow(80, 100, 60, '255,230,170', .6); }
+    if (who === 'k' && !home) { const pul = .5 + .5 * Math.sin(now / 900); wraith(222, 46, 1.35, .55 + .2 * pul, Math.max(0, Math.sin(now / 1300)) ); }
     R('#2b2838', 18, 10, 284, 4); R('#2b2838', 18, 118, 284, 4); R('#2b2838', 18, 10, 4, 112); R('#2b2838', 298, 10, 4, 112); R('#0d0c14', 112, 14, 3, 104); R('#0d0c14', 206, 14, 3, 104); R('#0d0c14', 22, 66, 276, 2);
     R('#1e1b2a', 0, 122, 320, 18); R('#2a2636', 0, 138, 320, 3);
     g.fillStyle = lin(141, 180, [[0, '#262132'], [1, '#17141f']]); g.fillRect(0, 141, 320, 39); for (let i = 0; i < 9; i++) R('rgba(0,0,0,.18)', 0, 146 + i * 4, 320, 1);
@@ -70,14 +71,73 @@ const SA_BG = {
     // oyuncu masada
     const px = 154, py = 84; aura(px, py);
     ch(me2, px, py, 0, 0);
-    if (who === 'm') { const ft = (now / 1000) % 9, fly = ft > 4.5; const bx = fly ? 178 + (ft - 4.5) * 34 : 176, by = fly ? 118 - (ft - 4.5) * 26 + Math.sin(ft * 12) * 2 : 118; glow(bx, by, 18, '255,220,130', .45); R('#8a5a34', bx - 3, by - 2, 6, 4); R('#6a4224', bx - 4, by - 1, 2, 2); R('#e8d8c0', bx - 1, by + 1, 3, 1); R('#8a5a34', bx + 2, by - 4, 3, 3); R('#1a1010', bx + 3, by - 3, 1, 1); R('#e8a840', bx + 5, by - 3, 1, 1); if (fly) { R('#6a4224', bx - 2, by - 4 - (Math.floor(now / 80) % 2) * 2, 4, 2); } }
+    if (who === 'm' && !home) { const ft = (now / 1000) % 9, fly = ft > 4.5; const bx = fly ? 178 + (ft - 4.5) * 34 : 176, by = fly ? 118 - (ft - 4.5) * 26 + Math.sin(ft * 12) * 2 : 118; glow(bx, by, 18, '255,220,130', .45); R('#8a5a34', bx - 3, by - 2, 6, 4); R('#6a4224', bx - 4, by - 1, 2, 2); R('#e8d8c0', bx - 1, by + 1, 3, 1); R('#8a5a34', bx + 2, by - 4, 3, 3); R('#1a1010', bx + 3, by - 3, 1, 1); R('#e8a840', bx + 5, by - 3, 1, 1); if (fly) { R('#6a4224', bx - 2, by - 4 - (Math.floor(now / 80) % 2) * 2, 4, 2); } }
     // monitör ışığı yüze vuruyor
     glow(168, 110, 46, '90,200,240', .16);
-    R('#1a1922', 102, 98, 44, 28); R('#0f2a3a', 104, 100, 40, 23); for (let i = 0; i < 6; i++) R(i % 3 ? '#5ac8f0' : '#9fe0a0', 107, 103 + i * 3, 8 + Math.floor(saRnd(i + Math.floor(now / 1500)) * 26), 1); R('#1a1922', 120, 126, 8, 3);
+    R('#1a1922', 102, 98, 44, 28); R('#0f2a3a', 104, 100, 40, 23);
+    if (gl || home) {   // ekranda Yeşiltepe açık: küçük köy, çiftlik evi, iki karakter
+      R('#8ccaf0', 104, 100, 40, 9); R('#6fb85a', 104, 109, 40, 14); R('#c8a878', 120, 113, 6, 10); R('#b04a3a', 108, 105, 10, 4); R('#c89a6a', 109, 109, 8, 5); R('#5a3a2a', 112, 111, 2, 3); R('#3a6ad8', 128, 113, 2, 3); R('#e85a9a', 132, 113, 2, 3); R('#f2e2b8', 110, 101, 24, 3); R('#5a3a1a', 112, 102, 20, 1);
+    } else for (let i = 0; i < 6; i++) R(i % 3 ? '#5ac8f0' : '#9fe0a0', 107, 103 + i * 3, 8 + Math.floor(saRnd(i + Math.floor(now / 1500)) * 26), 1);
+    R('#1a1922', 120, 126, 8, 3);
     R('#5b3d2a', 84, 128, 172, 5); R('#7a5638', 84, 128, 172, 1); g.fillStyle = lin(133, 166, [[0, '#3e2a1e'], [1, '#2a1c14']]); g.fillRect(90, 133, 160, 33); R('#24180f', 90, 133, 160, 2); R('#4a3222', 168, 140, 14, 2);
     R('#e8e4d8', 196, 121, 8, 7); R('#c8c4b8', 204, 123, 2, 3); for (let i = 0; i < 3; i++) { const p = ((now / 1400 + i / 3) % 1); g.fillStyle = `rgba(230,230,240,${(1 - p) * .35})`; g.fillRect(Math.round(198 + i * 2 + Math.sin(now / 300 + i) * 1.5), Math.round(119 - p * 12), 1, 2); }
     R('#e8e0c8', 210, 124, 18, 4); R('#d8d0b8', 212, 122, 16, 2);
     R('#2a2a30', 236, 126, 12, 2); R('#3a3a42', 241, 106, 2, 20); R('#3a3a42', 241, 106, 10, 2); R('#c84a2a', 246, 104, 10, 6); glow(251, 120, 30, '255,200,120', .28);
+    // ekran bozulması: zaman geçtikçe artan renk kayması, piksel parçaları ekrandan taşar
+    if (gl) {
+      const q = Math.min(1, Math.max(0, (t - 2) / 10)), n = Math.floor(3 + q * 14);
+      for (let i = 0; i < n; i++) { const y = Math.floor(saRnd(i + Math.floor(now / 90)) * 180), h = 1 + Math.floor(saRnd(i * 3 + Math.floor(now / 70)) * 4 * (q + .3)), dx = (saRnd(i * 7 + Math.floor(now / 60)) - .5) * 30 * q; try { g.drawImage(g.canvas, 0, y, 320, h, dx, y, 320, h); } catch (e) { } R(i % 2 ? `rgba(255,40,80,${.12 * q})` : `rgba(40,220,255,${.12 * q})`, 0, y, 320, h); }
+      for (let i = 0; i < 30 * q; i++) { const p = ((now / 1500 + i / 30) % 1), a = saRnd(i) * Math.PI * 2, r = p * 90; R(['#6fb85a', '#8ccaf0', '#c8a878', '#ffd27a'][i % 4], 124 + Math.cos(a) * r, 111 + Math.sin(a) * r * .7, 2, 2); }
+      glow(124, 111, 40 + 60 * q, '120,220,255', .25 * q);
+    }
+  },
+  // ---------- oyunun içine düşüş: piksel girdabı ----------
+  portal(o) {
+    const { g, now, R, glow, sil, me2, who } = o, cx = 160, cy = 90;
+    const gold = who === 'm';
+    R(gold ? '#140c04' : '#06040e', 0, 0, 320, 180);
+    for (let r = 10; r > 0; r--) { g.fillStyle = gold ? `rgba(${120 + r * 12},${80 + r * 8},20,${.08})` : `rgba(${30 + r * 6},${10 + r * 2},${60 + r * 10},${.1})`; g.beginPath(); g.ellipse(cx, cy, r * 18, r * 11, now / 3000 + r * .2, 0, 7); g.fill(); }
+    const tiles = [['#6fb85a', '#5a9e48'], ['#c8a878', '#b09060'], ['#8a6a44', '#a07c50'], ['#4b94dd', '#3f84d1'], ['#b04a3a', '#8a3a2a'], ['#e8e0d0', '#c8c0b0']];
+    for (let i = 0; i < 46; i++) {
+      const p = ((now / 4000 + saRnd(i)) % 1), a = saRnd(i + 7) * Math.PI * 2 + now / 1200 * (1 - p), r = (1 - p) * 190 + 6, s = Math.max(1, Math.round((1 - p) * 12));
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .62, c = tiles[i % tiles.length];
+      g.globalAlpha = Math.min(1, (1 - p) * 1.6); R(c[0], x - s / 2, y - s / 2, s, s); R(c[1], x - s / 2, y + s / 4, s, Math.max(1, s / 4)); if (i % 6 === 0) { R('#2f6430', x - s / 2, y - s, s / 3, s / 2); } g.globalAlpha = 1;
+    }
+    for (let i = 0; i < 4; i++) { const p = ((now / 3000 + i / 4) % 1), a = i * 1.6 + now / 900, r = (1 - p) * 120; R('#6a4a2a', cx + Math.cos(a) * r - 6, cy + Math.sin(a) * r * .6, 12, 2); R('#6a4a2a', cx + Math.cos(a) * r - 5, cy + Math.sin(a) * r * .6 - 3, 2, 8); R('#6a4a2a', cx + Math.cos(a) * r + 3, cy + Math.sin(a) * r * .6 - 3, 2, 8); }
+    glow(cx, cy, 50, gold ? '255,220,140' : '160,60,255', .5 + .2 * Math.sin(now / 300));
+    // düşen karakter: dönerek küçülür
+    const rot = Math.sin(now / 500) * .5, sc2 = 1.2 + .15 * Math.sin(now / 700);
+    g.save(); g.translate(cx, cy - 10 + Math.sin(now / 400) * 4); g.rotate(rot); g.drawImage(charSpr(me2, 0, 0), -16 * sc2, -24 * sc2, 32 * sc2, 48 * sc2);
+    if (!gold) { g.globalAlpha = .35; g.drawImage(saSil(charSpr(me2, 0, 0), '#120020'), -16 * sc2 + 6, -24 * sc2 + 4, 32 * sc2, 48 * sc2); g.globalAlpha = 1; }
+    g.restore();
+    // kenarlarda piksel dağılması
+    for (let i = 0; i < 60; i++) { const y = Math.floor(saRnd(i * 5 + Math.floor(now / 120)) * 180), x = saRnd(i) < .5 ? Math.floor(saRnd(i + 2) * 30) : 290 + Math.floor(saRnd(i + 3) * 30); R(gold ? 'rgba(255,230,160,.5)' : 'rgba(170,90,255,.45)', x, y, 2, 2); }
+  },
+  // ---------- final: 40. kat, mührün ardındaki çıkış kapısı ----------
+  exitgate(o) {
+    const { g, now, R, lin, glow, ch, npc, me2, who } = o;
+    R('#0c0812', 0, 0, 320, 180);
+    for (let i = 0; i < 26; i++) R('#1c1424', (i * 41) % 320, (i * 23) % 100, 18 + (i % 3) * 6, 9);
+    g.fillStyle = lin(118, 180, [[0, '#231a2c'], [1, '#120c18']]); g.fillRect(0, 118, 320, 62);
+    for (let i = 0; i < 30; i++) R('#2e2238', saRnd(i) * 320, 122 + saRnd(i + 9) * 56, 4, 2);
+    // kırık mühür halkaları yerde
+    g.strokeStyle = 'rgba(160,80,220,.35)'; g.lineWidth = 1.5; for (const r of [70, 50]) { g.beginPath(); g.ellipse(160, 146, r, r * .26, 0, .3, Math.PI * 2 - .3); g.stroke(); }
+    // taş kapı ve içinden sızan ekran ışığı
+    const pul = .5 + .5 * Math.sin(now / 400);
+    glow(160, 92, 120, '120,200,255', .35 + .1 * pul);
+    R('#4a4052', 122, 40, 76, 100); R('#5a5064', 126, 36, 68, 6); R('#3a3242', 192, 40, 6, 100); g.fillStyle = '#4a4052'; g.beginPath(); g.arc(160, 44, 38, Math.PI, 0); g.fill();
+    g.fillStyle = lin(30, 140, [[0, '#dff4ff'], [.5, '#7fd0ff'], [1, '#3a7ad8']]); g.beginPath(); g.moveTo(136, 140); g.lineTo(136, 58); g.arc(160, 58, 24, Math.PI, 0); g.lineTo(184, 140); g.fill();
+    // kapının içinde: gerçek dünyadaki oda (masa ve ekran)
+    R('rgba(40,30,50,.55)', 140, 112, 40, 4); R('rgba(30,30,40,.6)', 150, 98, 20, 13); R('rgba(220,250,255,.9)', 152, 100, 16, 9);
+    for (let i = 0; i < 18; i++) { const p = ((now / 2000 + i / 18) % 1); R('rgba(230,250,255,.8)', 140 + saRnd(i) * 40, 140 - p * 100, 1, 2); }
+    // kapı eşiğinde cinlerin geri itilmesi
+    for (let i = 0; i < 5; i++) { const x = 40 + i * 14 + Math.sin(now / 600 + i) * 4, y = 128 - i % 2 * 6; g.fillStyle = `rgba(60,10,80,${.5 - i * .05})`; g.beginPath(); g.ellipse(x, y, 9, 14, 0, 0, 7); g.fill(); R('#ff3a3a', x - 3, y - 6, 2, 2); R('#ff3a3a', x + 1, y - 6, 2, 2); }
+    // Kadir ve Mehlika (oyundaki görünümleriyle) kapıya yürür
+    const all = [me, ...Object.values(others || {})], K = all.find(p => p && typeof isKadir === 'function' && isKadir(p.name)), M = all.find(p => p && typeof isMehlika === 'function' && isMehlika(p.name));
+    const kl = (K && K.look) || (who === 'k' ? me2 : npc('can')), ml = (M && M.look) || (who === 'm' ? me2 : npc('elif'));
+    const walk = Math.floor(now / 200) % 2;
+    glow(214, 128, 26, '40,0,60', .5); ch(kl, 198, 96, 1, walk);
+    glow(238, 122, 28, '255,225,140', .45); ch(ml, 226, 96, 1, walk ? 0 : 1);
   },
   // ---------- yatak odası, gece 03:12, telefon kulakta ----------
   phone(o) {
@@ -216,3 +276,4 @@ function SA_FARM(o, nt) {
   ch(me2, px, py, sc.who ? 2 : 0, 0); if (sc.who) ch(npc(sc.who), px + 42, py, 1, 0);
   if (who === 'k' && !nt) { g.fillStyle = 'rgba(8,4,14,.35)'; g.beginPath(); g.ellipse(px + 4, py + 47, 18, 3, 0, 0, 7); g.fill(); }
 }
+try { DARK_BG.add('portal'); DARK_BG.add('exitgate'); FOG_BG.add('exitgate'); } catch (e) { }
