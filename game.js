@@ -109,8 +109,8 @@ for (const [k, f] of Object.entries(FURN)) IT[k] = { n: f.n, e: '🪑', furn: 1,
 for (const [k, d] of Object.entries(DISHES)) IT[k] = { n: d.n, e: '🍽️', food: d.food, sell: d.sell, dish: 1, d: `Ev yemeği. +${d.food} enerji, +${Math.round(d.food / 2)} can.` };
 Object.assign(IT, {
   sword: { n: 'Kılıç', e: '🗡️', tool: 1, price: 250, sell: 60, d: 'Madendeki canavarlara karşı. Seçip tuşa basınca savurursun.' },
-  jel: { n: 'Balçık Jeli', e: '🟢', sell: 15, d: 'Balçıklardan düşer.' }, kanat: { n: 'Yarasa Kanadı', e: '🦇', sell: 30, d: 'Yarasalardan düşer.' },
-  kabuk: { n: 'Yengeç Kabuğu', e: '🦀', sell: 60, d: 'Taş yengeçlerinden düşer.' }, gold: { n: 'Altın', e: '🟡', sell: 70, d: 'Madenin derinlerinde bulunur.' },
+  jel: { n: 'Ektoplazma', e: '🫧', sell: 15, d: 'Gölge kırıntılarından kalan soğuk, yapışkan öz.' }, kanat: { n: 'Yırtık Kefen', e: '🕸️', sell: 30, d: 'Çığlıkçıların savrulan kefeninden bir parça.' },
+  kabuk: { n: 'Gözyaşı Taşı', e: '💧', sell: 60, d: 'Ağlayan ruhların donmuş gözyaşı.' }, gold: { n: 'Altın', e: '🟡', sell: 70, d: 'Madenin derinlerinde bulunur.' },
   elmas: { n: 'Elmas', e: '💎', sell: 750, d: 'Çok nadir! Madenin en derinlerinde.' },
 });
 for (const [k, o] of Object.entries(ORES2)) IT[k] = { n: o.n, e: o.gem ? '💎' : '🪨', sell: o.sell, d: `Madenin ${o.min}. katından itibaren bulunur.` };
@@ -118,7 +118,7 @@ for (const [k, f] of Object.entries(FISH2)) IT[k] = { n: f.n, e: '🐟', sell: f
 for (const [k, w] of Object.entries(WEAPONS)) IT[k] = { n: w.n, e: w.type === 'bow' ? '🏹' : w.type === 'dagger' ? '🔪' : '🗡️', tool: 1, weapon: 1, price: w.price, d: `${w.type === 'bow' ? 'Yay (ok harcar)' : w.type === 'dagger' ? 'Hançer (çok hızlı)' : 'Kılıç (3\'lü kombo)'} · hasar ${w.dmg}` };
 for (const [k, a] of Object.entries(ARMOR)) IT[k] = { n: a.n, e: a.slot === 'ring' ? '💍' : '🛡️', armor: 1, price: a.price, sell: Math.round((a.price || 800) / 4), d: a.d || `${({ head: 'Kask', chest: 'Göğüslük', feet: 'Ayakkabı' })[a.slot]} · savunma ${a.def}${a.spd ? ` · hız +${Math.round(a.spd * 100)}%` : ''}` };
 IT.ok = { n: 'Ok', e: '➶', price: 4, d: 'Yay ile atılır. 10 tane: 2 odun + 1 taş.' };
-IT.kemik = { n: 'Kemik', e: '🦴', sell: 40, d: 'İskeletlerden düşer.' }; IT.kor = { n: 'Kor', e: '🔥', sell: 70, d: 'Ateş ruhlarından düşer.' };
+IT.kemik = { n: 'Lanetli Kemik', e: '🦴', sell: 40, d: 'Kefenlilerin kefeninden düşer.' }; IT.kor = { n: 'Ruh Közü', e: '🔮', sell: 70, d: 'Kara cinlerin içinde yanan mor ateş.' };
 function pickOre(n) {
   const L = [['copper', n < 20 ? 10 : 4], ['coal', 8], ['iron', n >= 6 ? 8 : 0], ['silver', n >= 8 ? 6 : 0], ['gold', n >= 18 ? 5 : 0], ['gem', n >= 12 ? 3 : 0], ['ruby', n >= 16 ? 2 : 0], ['emerald', n >= 22 ? 2 : 0], ['obsidian', n >= 30 ? 2.5 : 0], ['elmas', n >= 28 ? .7 : 0]];
   let tot = L.reduce((a, x) => a + x[1], 0), r = Math.random() * tot; for (const [id, w] of L) if ((r -= w) < 0) return id; return 'copper';
@@ -633,6 +633,7 @@ function netPlayer(p) {
   if (!Number.isFinite(q.sw)) q.sw = 0;
   if (q.hp != null && !Number.isFinite(q.hp)) delete q.hp;
   if (q.bd != null && (typeof q.bd !== 'object' || Array.isArray(q.bd))) q.bd = null;
+  q.iv = q.iv ? 1 : 0;
   return q;
 }
 function netNewPlayer(p) { const o = { name: 'Çiftçi', map: 'farm', x: 27.5, y: 10.6, dir: 0, ...p }; o.rx = o.x; o.ry = o.y; return o; }
@@ -700,7 +701,7 @@ function onGuestData(d) {
   else if (d.t === 'ix') onIx(d.m);
 }
 function cleanupNet() { try { peer && peer.destroy(); } catch (e) { } peer = null; conns = []; hostConn = null; others = {}; if (!running) role = 'none'; }
-const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: me.sw > 0 && me.atkTool ? me.atkTool : selId(), tlv: me.sw > 0 && me.atkTool ? me.atkLv : (inv[selIdx] && inv[selIdx].lv || 0), cb: me.combo || 0, gl: gearLook(), sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null, hp: me.hp, bd: me.bd || null });
+const pubMe = () => ({ id: me.id, name: me.name, look: me.look, map: me.map, x: me.x, y: me.y, dir: me.dir, moving: me.moving, sleep: me.sleep, tool: me.sw > 0 && me.atkTool ? me.atkTool : selId(), tlv: me.sw > 0 && me.atkTool ? me.atkLv : (inv[selIdx] && inv[selIdx].lv || 0), cb: me.combo || 0, gl: gearLook(), sw: me.sw || 0, emote: me.emote || null, faint: !!me.faint, fb: fish ? [fish.x, fish.y, fish.st] : null, hp: me.hp, bd: me.bd || null, iv: me.ivU && Date.now() < me.ivU ? 1 : 0 });
 function act(a) {
   a.map = me.map;
   if (a.k === 'ship' || a.k === 'buy' || a.k === 'build' || a.k === 'upgrade') sfx('coin'); else if (a.k === 'harvest' || a.k === 'forage') sfx('harvest');
@@ -775,7 +776,7 @@ function monsterUpdate(dt) {
   for (const [mapId, pl] of Object.entries(W.proj)) { if (W.mons[mapId] || !pl.length) continue; const m = MAPS[mapId] || (mapId.startsWith('mine_') ? buildMineFloor(+mapId.split('_')[1]) : null); for (let i = pl.length - 1; i >= 0; i--) { const pr = pl[i]; pr.x += pr.vx * dt; pr.y += pr.vy * dt; pr.life -= dt; if (pr.life <= 0 || !m || mapSolid(m, Math.floor(pr.x), Math.floor(pr.y))) pl.splice(i, 1); } }
   const players = [me, ...Object.values(others)];
   for (const [mapId, list] of Object.entries(W.mons)) {
-    const here = players.filter(p => p.map === mapId && !p.faint);
+    const here = players.filter(p => p.map === mapId && !p.faint && !(p === me ? me.ivU && Date.now() < me.ivU : p.iv)); // görünmez oyuncuyu canavarlar göremez
     const m = MAPS[mapId] || buildMineFloor(+mapId.split('_')[1]);
     const pl = W.proj[mapId] || (W.proj[mapId] = []);
     for (let i = pl.length - 1; i >= 0; i--) {
@@ -1089,7 +1090,7 @@ function hostUpdate(dt) {
   if ((sendT -= dt) <= 0 && conns.length) {
     sendT = .08;
     broadcast({ t: 'ps', time: W.time, money: W.money, wx: W.weather, wt: W.tomorrow,
-      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl, hp: p.hp, bd: p.bd }),
+      ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl, hp: p.hp, bd: p.bd, iv: p.iv ? 1 : 0 }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60, a.mv ? 1 : 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
       mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),

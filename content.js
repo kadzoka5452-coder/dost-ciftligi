@@ -50,8 +50,8 @@ const ARMOR = {
   r_glow: { slot: 'ring', n: 'Işık Yüzüğü', glow: 1, col: '#f4d03f', d: 'Mağarada etrafını aydınlatır' },
 };
 Object.assign(MONS, {
-  skel: { n: 'İskelet', hp: 50, dmg: 12, sp: 1.1, loot: 'kemik', range: 1 },
-  spirit: { n: 'Ateş Ruhu', hp: 60, dmg: 15, sp: 1.4, loot: 'kor', fly: 1, range: 1 },
+  skel: { n: 'Kefenli', hp: 50, dmg: 12, sp: 1.1, loot: 'kemik', range: 1 },
+  spirit: { n: 'Kara Cin', hp: 60, dmg: 15, sp: 1.4, loot: 'kor', fly: 1, range: 1 },
 });
 // ganimet tabloları (derinliğe göre)
 const CHEST_LOOT = [

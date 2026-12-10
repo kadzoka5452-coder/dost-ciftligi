@@ -19,9 +19,9 @@ const DISHES = {
   tatli:    { n: 'Balkabağı Tatlısı', food: 90, sell: 620, need: { pumpkin: 1, milk: 1 }, c: ['#e67e22', '#f6eedc'] },
 };
 const MONS = {
-  slime: { n: 'Balçık', hp: 20, dmg: 6, sp: 1.2, loot: 'jel' },
-  bat: { n: 'Yarasa', hp: 16, dmg: 7, sp: 2.2, loot: 'kanat', fly: 1 },
-  crab: { n: 'Taş Yengeci', hp: 45, dmg: 11, sp: .8, loot: 'kabuk' },
+  slime: { n: 'Gölge Kırıntısı', hp: 20, dmg: 6, sp: 1.2, loot: 'jel' },
+  bat: { n: 'Çığlıkçı', hp: 16, dmg: 7, sp: 2.2, loot: 'kanat', fly: 1 },
+  crab: { n: 'Ağlayan Ruh', hp: 45, dmg: 11, sp: .8, loot: 'kabuk' },
 };
 const SWORD_DMG = [8, 15, 26, 42];
 function buildDecor() {

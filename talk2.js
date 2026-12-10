@@ -135,7 +135,7 @@ const STYLE = {
   bahattin: {
     hi: ['Evlat. Gel.', 'Hey! Kılıcın bileli mi?', '{ad}. Hâlâ ayaktasın, güzel.', 'Hoş geldin evlat. Maden bugün huysuz.'],
     re: ['Yine mi sen evlat?', 'Söyle. Kısa.', 'Ne var?'],
-    how: ['Tek gözle de iyi görüyorum evlat. İyiyim.', 'Yara izi kaşınıyor. Yağmur gelir.', 'Bugün iki yarasa kestim. Keyfim yerinde.', 'Yaşlandım. Ama kılıç kolum hâlâ genç.'],
+    how: ['Tek gözle de iyi görüyorum evlat. İyiyim.', 'Yara izi kaşınıyor. Yağmur gelir.', 'Bugün iki çığlıkçı dağıttım. Keyfim yerinde.', 'Yaşlandım. Ama kılıç kolum hâlâ genç.'],
     cl: ['Sende savaşçı ruhu var evlat. Osman da öyleydi.', 'Arkamı sana dönerim. Bu büyük laftır.'],
     bye: ['Git evlat. Kılıcını bırakma.', 'Aşağıda dikkat. Görüşürüz.', 'Sağ kal evlat.'],
     gos: ['Savaşçı laf taşımaz ama ', 'Gözümle gördüm: ', 'Bil ki '], tic: ['Evlat, ', 'Dinle. '], rq: 'Evlat, bir iş var: ',

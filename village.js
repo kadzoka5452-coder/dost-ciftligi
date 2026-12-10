@@ -145,7 +145,7 @@ const DEPTH = {
     sec: ['Çocuğumuz olmadı ama hanın her müşterisi benim çocuğum gibi.', 'Kemal\'in dedesini çocukken tanıdım. Hep siyah giyerdi ve gözleri soğuktu.', 'Osman ölmeden bir hafta önce hana geldi, sadece çorba içti. Giderken "Gül, kapını tuzla" dedi. Ben de güldüm. Şimdi her gece tuzluyorum.'] },
   bahattin: { trait: 'Yaralı eski savaşçı; korkuyu tanır ve ona rağmen ileri gider.',
     wk: { 6: ['Pazar günü bile kılıcımı bilerim. Ama öğlen meydana inip çay içerim, söz.'] },
-    st: { 2: ['Madenin derinlerinde yengeçlerin bile korktuğu bir şey var. Ben gözümü ona kaybettim.'], 5: ['Mühür madenin dibinde. 40. katta. Dev yengeç onu bekçi gibi koruyor; ya da tutsak gibi.'] },
+    st: { 2: ['Madenin derinlerinde ruhların bile korktuğu bir şey var. Ben gözümü ona kaybettim.'], 5: ['Mühür madenin dibinde. 40. katta. Mühür Bekçisi onu koruyor; ya da tutsak gibi.'] },
     night: ['Gece maden girişinde nöbet tutuyorum. Bir şey çıkmaya çalışırsa ilk beni geçecek.'],
     sec: ['Gençken sınırda askerdim. Savaşın kötülüğünü gördüm. Burada da aynısını görüyorum; sadece daha sessiz.', 'Osman\'la birlikte bir gece 40. kata kadar indik. O mührü gördü, ben gözümü kaybettim. Bunu kimseye anlatmadık.', 'Kılıcımın kabzasındaki taş Osman\'ın verdiği muska taşı. "Bir gün torunum gelirse ona ver" dedi. Al. Artık senin savaşın.'] },
 };

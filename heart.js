@@ -36,7 +36,7 @@ const HE = {
   gul: { 4: ['inn2', [['', 'Gül tencerenin başında, buhar yüzüne vuruyor.'], ['Aşçı Gül', 'Tadına bak bakalım... Tuzu tamam mı?'], ['Aşçı Gül', 'Annem bana bu çorbayı öğretti, şimdi ben sana öğretiyorum.']], ['corba', 2]],
     8: ['night', [['Aşçı Gül', 'Kemal\'le gençken bu handa tanıştık. O garsondu, ben bulaşıkçı.'], ['Aşçı Gül', 'Şimdi bak bize! Hayat güzel sürprizlerle dolu, evlat.']]] },
   bahattin: { 4: ['mine', [['', 'Bahattin kılıcını biliyor.'], ['Savaşçı Bahattin', 'Gözümü kaybettiğim gün... Osman beni sırtında madenden çıkardı.'], ['Savaşçı Bahattin', 'O olmasaydı bugün burada olmazdım. Sana borçluyum evlat, ona borçluydum.']]],
-    8: ['mine', [['Savaşçı Bahattin', 'Al, bu benim eski miğferim. Artık senin.'], ['Savaşçı Bahattin', '40. kattaki dev yengeç... Onu yenersen, gözümün hesabını sen sormuş olursun.']], ['a_h2', 1]] },
+    8: ['mine', [['Savaşçı Bahattin', 'Al, bu benim eski miğferim. Artık senin.'], ['Savaşçı Bahattin', '40. kattaki Mühür Bekçisi... Onu yenersen, gözümün hesabını sen sormuş olursun.']], ['a_h2', 1]] },
   kaan: { 4: ['inn2', [['', 'Kaan sahnede yeni bir şarkı deniyor.'], ['Gitarist Kaan', 'Şehirde hep başkalarının şarkılarını çalardım.'], ['Gitarist Kaan', 'Burada ilk kez kendi şarkımı yazıyorum. Dinlemek ister misin?']]],
     8: ['lake', [['', 'Kaan göl kenarında sana gitar çalıyor.'], ['Gitarist Kaan', 'Bu şarkının henüz adı yok...'], ['Gitarist Kaan', '...ama senden ilham aldım.']]],
     10: ['night', [['Gitarist Kaan', 'Şarkının adını buldum: "Yeşiltepe\'de Bir Akşam".'], ['Gitarist Kaan', 'Sana ithaf ediyorum. Her notası senin için. ❤️']], ['kahve', 5]] },

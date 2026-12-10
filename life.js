@@ -503,7 +503,7 @@ NPCS.bahattin = {
   wishes: [['kanat', 4], ['kabuk', 3], ['kemik', 3], ['coal', 6]], gifts: ['iksir', 2],
   lines: {
     low: ['Hey evlat! Madene girmeden önce kılıcını bileyle. Aşağıda şakası yok.', 'Bu göz mü? 30. katta dev bir taş yengeci aldı. Ama ben de onun kıskacını aldım, hah!', 'Canavar avlamak istiyorsan bana gel. İyi ödüllerim var.', 'Ganimetini bana sat, adil fiyat veririm.'],
-    mid: ['İskeletler uzaktan ok atar. Yaklaş, hızlı vur, kaç. Kural bu.', 'Ateş ruhları üç ateş topu birden fırlatır. Yana kaç, düz koşma!', 'Gençken bütün madeni tek başıma inerdim. Şimdi dizlerim izin vermiyor.', 'Hancı Kemal\'in birası iyidir ama savaştan önce içme, sağını solunu karıştırırsın.'],
+    mid: ['Kefenliler uzaktan ruh fırlatır. Yaklaş, hızlı vur, kaç. Kural bu.', 'Kara cinler üç mor ateş birden savurur. Yana kaç, düz koşma!', 'Gençken bütün madeni tek başıma inerdim. Şimdi dizlerim izin vermiyor.', 'Hancı Kemal\'in birası iyidir ama savaştan önce içme, sağını solunu karıştırırsın.'],
     high: ['Sen artık gerçek bir savaşçısın, evlat. Gururluyum.', 'Bir gün sana kendi kılıcımı vereceğim. Belki.', 'Seninle omuz omuza madene inmek isterdim. Eski günlerdeki gibi.'],
     work: ['Nöbetteyim. Hiçbir canavar buradan yukarı çıkamaz.', 'Gözüm tek ama keskin, hiçbir şey kaçmaz.'],
     home: ['Nöbet uzun sürer... Biraz kestireyim.', 'Zzz... kılıcımı kimse almasın...'],
@@ -512,7 +512,7 @@ NPCS.bahattin = {
   react: { love: 'Vay be! Bu tam bir savaşçı hediyesi. Sağ ol evlat!', like: 'Hm, işe yarar. Teşekkürler.', neutral: 'Eh, sağ ol.', hate: 'Bu yapış yapış şeyi mi getirdin bana? Hıh!' },
 };
 FAMILIES.push({ n: 'Yalnız Kurt', ids: ['bahattin'] });
-const BAHATTIN_SAY = ['"Bugün kaç canavar avlayacaksın bakalım?"', '"Gözümün hesabını o yengeçlerden soracağım!"', '"Ganimet getirdiysen göster, evlat."', '"Zırhsız madene inen geri çıkmaz, unutma."', '"İksirsiz yola çıkma, sonra bana ağlama."'];
+const BAHATTIN_SAY = ['"Bugün kaç canavar avlayacaksın bakalım?"', '"Gözümün hesabını o bekçiden soracağım!"', '"Ganimet getirdiysen göster, evlat."', '"Zırhsız madene inen geri çıkmaz, unutma."', '"İksirsiz yola çıkma, sonra bana ağlama."'];
 function genHunt() {
   const d = W.deepest || 0, pool = [['slime', 0], ['bat', 5], ['crab', 15], ['skel', 20], ['spirit', 28]].filter(x => d >= x[1]).map(x => x[0]);
   const offers = [];
@@ -570,7 +570,7 @@ function renderHunter() {
   const B = $('hunterBody'); B.innerHTML = '';
   const row = (icon, title, info, btns) => { const r = document.createElement('div'); r.className = 'shopRow'; r.innerHTML = `<div class="e">${icon}</div><div class="info"><b></b><span></span></div>`; r.querySelector('.info b').textContent = title; r.querySelector('.info span').innerHTML = info; for (const b of btns) r.appendChild(b); B.appendChild(r); };
   const btn = (t, fn, dis) => { const b = document.createElement('button'); b.textContent = t; b.disabled = !!dis; b.onclick = () => { fn(); setTimeout(renderHunter, 400); }; return b; };
-  const mIcon = k => `<span class="mIc">${({ slime: '🟢', bat: '🦇', crab: '🦀', skel: '💀', spirit: '🔥' })[k] || '👾'}</span>`;
+  const mIcon = k => `<span class="mIc">${({ slime: '🌫️', bat: '😱', crab: '😢', skel: '👤', spirit: '👹' })[k] || '👾'}</span>`;
   if (huntTab === 'q') {
     const H = W.hunt;
     if (!H) { B.innerHTML = '<p class="hint">Bugünün görevleri hazırlanıyor…</p>'; return; }

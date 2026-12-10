@@ -564,7 +564,7 @@ function diffWorld(m, objs) {
   const pm = diffMap === m.id ? prevMons[m.id] : null;
   if (pm) for (const mo of ml) { const o = pm[mo.id]; if (o && mo.hit && mo.hit !== o.hit && mo.lh) { dmgNumber(mo.rx ?? mo.x, (mo.ry ?? mo.y) - 1.1, mo.lh, mo.lc, null); if (mo.lc) shake(1.5); } }
   if (pm) for (const [id, mo] of Object.entries(pm)) if (!ids[id]) {
-    const col = mo.k === 'slime' ? ['#6fd06a', '#5aa8f0', '#b05cff'][Math.min(2, mo.tier || 0)] : mo.k === 'bat' ? '#5a4a6a' : mo.k === 'skel' ? '#e8e2d0' : mo.k === 'spirit' ? '#ff8a2a' : '#8a8f94';
+    const col = mo.k === 'slime' ? '#3a2c50' : mo.k === 'bat' ? '#d8dce8' : mo.k === 'crab' ? '#cfe4f4' : mo.k === 'skel' ? '#7a6a8a' : mo.k === 'spirit' ? '#b06aff' : '#ffcf5a';
     for (let i = 0; i < 16; i++) particles.push({ x: (mo.rx ?? mo.x) * T, y: (mo.ry ?? mo.y) * T - 4, vx: (Math.random() - .5) * 100, vy: -30 - Math.random() * 70, l: .5 + Math.random() * .3, c: i % 3 ? col : '#ffffff', s: 2 });
     sfx('mdie', 1, mo.x, mo.y);
   }
@@ -711,7 +711,7 @@ function render(dt) {
       const wind = mo.st === 'wind'; if (wind) { X += Math.round(Math.sin(now / 25) * 1); if (mo.k === 'slime') Y += 2; }
       g.fillStyle = '#0004'; g.beginPath(); g.ellipse(X, Math.round(my * T) + 3, sp.width * .35, 2, 0, 0, 7); g.fill();
       if (mo.hit && Date.now() - mo.hit < 150) g.globalAlpha = .4;
-      if (mo.k === 'spirit') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(X, Y - 8, 0, X, Y - 8, 18); gr.addColorStop(0, 'rgba(255,140,40,.45)'); gr.addColorStop(1, 'rgba(255,140,40,0)'); g.fillStyle = gr; g.fillRect(X - 18, Y - 26, 36, 36); g.restore(); }
+      if (mo.k === 'spirit') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(X, Y - 8, 0, X, Y - 8, 18); gr.addColorStop(0, 'rgba(150,70,255,.4)'); gr.addColorStop(1, 'rgba(150,70,255,0)'); g.fillStyle = gr; g.fillRect(X - 18, Y - 26, 36, 36); g.restore(); }
       if (typeof drawMon === 'function') drawMon(g, mo, sp, X, Y, now); else g.drawImage(sp, X - (sp.width >> 1), Y - sp.height + 4); g.globalAlpha = 1;
       if (wind) { if (Math.floor(now / 70) % 2) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .5; g.drawImage(sp, X - (sp.width >> 1), Y - sp.height + 4); g.restore(); } g.font = `9px ${PFONT}`; g.textAlign = 'center'; g.lineWidth = 2; g.strokeStyle = '#000'; g.strokeText('!', X, Y - sp.height - 3); g.fillStyle = '#ff4a3a'; g.fillText('!', X, Y - sp.height - 3); }
       if (mo.hp < mo.max) { g.fillStyle = OUTC; g.fillRect(X - 7, Y - sp.height - 1, 14, 3); g.fillStyle = '#e74c3c'; g.fillRect(X - 6, Y - sp.height, Math.max(0, 12 * mo.hp / mo.max), 1); }
@@ -723,6 +723,7 @@ function render(dt) {
     ents.push({ y: qy + .6, f: () => {
       const X = qx * T, Y = qy * T; g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y + 9, 3, 1.2, 0, 0, 7); g.fill();
       if (q.k === 'tornado') { drawTornado(g, X, Y, now); return; }
+      if (q.own === 'm' && typeof drawSoulOrb === 'function') { drawSoulOrb(g, q, X, Y, now); return; }
       if (q.k === 'fire') { g.save(); g.globalCompositeOperation = 'lighter'; const gr = g.createRadialGradient(X, Y, 0, X, Y, 10); gr.addColorStop(0, 'rgba(255,150,40,.6)'); gr.addColorStop(1, 'rgba(255,150,40,0)'); g.fillStyle = gr; g.fillRect(X - 10, Y - 10, 20, 20); g.restore(); g.drawImage(SPR.fireball, X - 5, Y - 5); if (Math.random() < .5) particles.push({ x: X, y: Y, vx: (Math.random() - .5) * 20, vy: -10, l: .3, c: '#ffb347', s: 1 }); }
       else if (q.k === 'rock') { g.fillStyle = OUTC; g.beginPath(); g.arc(X, Y, 3.6, 0, 7); g.fill(); g.fillStyle = '#8f979a'; g.beginPath(); g.arc(X, Y, 2.6, 0, 7); g.fill(); g.fillStyle = '#b8bec0'; g.fillRect(X - 1.5, Y - 1.5, 1.5, 1); }
       else { g.save(); g.translate(X, Y); g.rotate(Math.atan2(q.vy, q.vx)); g.drawImage(SPR.arrow, -6, -2.5); g.restore(); }
@@ -824,7 +825,7 @@ function render(dt) {
     lg.globalCompositeOperation = 'destination-out';
     const lights = [...m.lights];
     for (const [key, o] of Object.entries(objs)) if (o.k === 'p_torch' || o.k === 'f_lamp' || (FURN[o.k] && FURN[o.k].light) || gardenLight(o.k)) { const [x, y] = KXY(key); lights.push([x * T + 8, y * T, 50]); }
-    for (const p of plist) if (!p.sleep) lights.push([(p === me ? p.x : p.rx) * T, (p === me ? p.y : p.ry) * T - 8, (m.cave ? 44 : 22) * (p === me && gearStats().glow ? 1.8 : 1)]);
+    for (const p of plist) if (!p.sleep && !(p !== me && p.iv)) lights.push([(p === me ? p.x : p.rx) * T, (p === me ? p.y : p.ry) * T - 8, (m.cave ? 44 : 22) * (p === me && gearStats().glow ? 1.8 : 1)]);
     for (const q of (W.proj && W.proj[m.id]) || []) if (q.k === 'fire') lights.push([q.x * T, q.y * T, 26]);
     for (const [wx, wy, r] of lights) {
       const sx = (wx - cx) * Z, sy = (wy - cy) * Z, rr = r * Z * (1 + Math.sin(now / 300 + wx) * .03);

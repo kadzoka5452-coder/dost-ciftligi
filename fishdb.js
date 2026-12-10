@@ -62,8 +62,8 @@ function fishGuideHTML() {
 }
 
 // ---------------- Maden boss'u ----------------
-MONS.kingcrab = { n: 'Dev Taş Yengeci', hp: 1400, dmg: 26, sp: .9, loot: 'obsidian', boss: 1 };
-function bossItems() { IT.kral_kiskac = { n: 'Kral Kıskacı', e: '🦀', sell: 5000, d: 'Bahattin\'in gözünü alan dev yengecin kıskacı. Efsanevi bir ganimet!' }; }
+MONS.kingcrab = { n: 'Mühür Bekçisi', hp: 1400, dmg: 26, sp: .9, loot: 'obsidian', boss: 1 };
+function bossItems() { IT.kral_kiskac = { n: 'Mühür Parçası', e: '🔱', sell: 5000, d: 'Bahattin\'in gözünü alan Mühür Bekçisi\'nin kırık mührü. Efsanevi bir ganimet!' }; }
 function bossIcon() {
   SPR.kingcrab = SPR.crab.map(f => { const sc = 2.6, c = cnv(Math.ceil(f.width * sc), Math.ceil(f.height * sc) + 8), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(f, 0, 8, f.width * sc, f.height * sc); const cx = c.width / 2; g.fillStyle = '#f4d03f'; g.fillRect(cx - 7, 4, 14, 4); for (const dx of [-7, -1, 5]) g.fillRect(cx + dx, 0, 2, 4); g.fillStyle = '#c0392b'; g.fillRect(cx - 1, 5, 2, 2); return c; });
   ICON.kral_kiskac = mk(16, 16, g => { sP(g, [3, 13, 6, 4, 10, 2, 13, 5, 9, 8, 12, 12], '#c0502a'); sP(g, [6, 4, 10, 2, 9, 6], '#e0703a'); sR(g, 5, 1, 6, 2, '#f4d03f'); sR(g, 5, 0, 1, 1, '#f4d03f'); sR(g, 8, 0, 1, 1, '#f4d03f'); sR(g, 10, 0, 1, 1, '#f4d03f'); }); }
@@ -87,18 +87,18 @@ function bossKilled(m, mo) {
   W.bossDead = (W.bossDead || 0) + 1;
   for (const [id, n] of [['kral_kiskac', 1], ['elmas', 3], ['obsidian', 3], ['iksir', 5]]) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + (Math.random() - .5), y: mo.y + (Math.random() - .5), item: id, n });
   W.money += TL(5000);
-  const txt = '🦀 Dev Taş Yengeci yenildi! Bahattin\'in intikamı alındı. +5000 ₺'; showChat('npc', '⚔️ Bahattin', txt); broadcast({ t: 'chat', id: 'npc', name: '⚔️ Bahattin', text: txt });
+  const txt = '🔱 Mühür Bekçisi dağıldı! Bahattin\'in intikamı alındı. +5000 ₺'; showChat('npc', '⚔️ Bahattin', txt); broadcast({ t: 'chat', id: 'npc', name: '⚔️ Bahattin', text: txt });
   if (W.story) W.story.ev.push('boss:' + W.day);
 }
 const _dynScene3 = dynScene;
 dynScene = function (sid) {
   if (!sid.startsWith('boss:')) return _dynScene3(sid);
-  SCENES[sid] = [{ bg: 'mine', who: 'bahattin', lines: [N('', 'Dev yengeç son bir kez kıskaçlarını şaklattı ve taş gibi yere yığıldı.'), N('Savaşçı Bahattin', 'Onu... yendin mi? Gerçekten mi?'), N('Savaşçı Bahattin', 'Otuz yıldır bu anı bekliyordum. Osman görseydi seninle gurur duyardı.'), N('Savaşçı Bahattin', 'Kıskacını sakla evlat. O artık senin zafer nişanın.')] }];
+  SCENES[sid] = [{ bg: 'mine', who: 'bahattin', lines: [N('', 'Mühür Bekçisi son bir çığlık attı; kefeni kül gibi savruldu, zincirleri yere döküldü.'), N('Savaşçı Bahattin', 'Onu... yendin mi? Gerçekten mi?'), N('Savaşçı Bahattin', 'Otuz yıldır bu anı bekliyordum. Osman görseydi seninle gurur duyardı.'), N('Savaşçı Bahattin', 'Kırık mührünü sakla evlat. O artık senin zafer nişanın.')] }];
   return true;
 };
 function drawBossBar() {
   let b = $('bossBar'); const l = W && W.mons && W.mons[me.map], mo = l && l.find(q => q.k === 'kingcrab');
   if (!mo) { if (b) b.classList.add('hidden'); return; }
-  if (!b) { b = document.createElement('div'); b.id = 'bossBar'; b.innerHTML = '<b>🦀 Dev Taş Yengeci</b><div><i></i></div>'; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('div'); b.id = 'bossBar'; b.innerHTML = '<b>🔱 Mühür Bekçisi</b><div><i></i></div>'; document.body.appendChild(b); }
   b.classList.remove('hidden'); b.querySelector('i').style.width = Math.max(0, mo.hp / mo.max * 100) + '%';
 }

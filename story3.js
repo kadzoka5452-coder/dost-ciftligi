@@ -34,11 +34,11 @@ const s3Hero = p => !!p && !!s3Who(p.name);
 
 // ---- final: bekçi yenilince kapı açılır, Kadir ile Mehlika oyundan çıkar ----
 const S3_ESC_HERO = who => [
-  { bg: 'exitgate', s3: who, lines: [L3('', 'Dev yengeç yıkıldığında madenin dibi sarsıldı. Mührün halkaları birer birer söndü.', 'shake thunder'), L3('', 'Taşın ortasında bir kapı aralandı. Ardından tanıdık bir ışık sızıyordu: bir bilgisayar ekranının mavi ışığı.', 'beat'), L3('Kukuletalı Ses', '"Hayır! O kapı bizim için açılacaktı!"', 'red shake'), L3('', who === 'k' ? 'Gölgen kapının önüne geçip cinleri geri itti. Bu kez öfkeden değil, korumak için.' : 'Işığın kapının eşiğini sardı; cinler o ışığı geçemedi.', 'flash'), L3('', who === 'k' ? 'Mehlika elini uzattı. Birlikte eşikten geçtiniz.' : 'Kadir elini uzattı. Birlikte eşikten geçtiniz.', 'whisper')] },
+  { bg: 'exitgate', s3: who, lines: [L3('', 'Mühür Bekçisi dağıldığında madenin dibi sarsıldı. Mührün halkaları birer birer söndü.', 'shake thunder'), L3('', 'Taşın ortasında bir kapı aralandı. Ardından tanıdık bir ışık sızıyordu: bir bilgisayar ekranının mavi ışığı.', 'beat'), L3('Kukuletalı Ses', '"Hayır! O kapı bizim için açılacaktı!"', 'red shake'), L3('', who === 'k' ? 'Gölgen kapının önüne geçip cinleri geri itti. Bu kez öfkeden değil, korumak için.' : 'Işığın kapının eşiğini sardı; cinler o ışığı geçemedi.', 'flash'), L3('', who === 'k' ? 'Mehlika elini uzattı. Birlikte eşikten geçtiniz.' : 'Kadir elini uzattı. Birlikte eşikten geçtiniz.', 'whisper')] },
   { bg: 'city', s3: who, home: 1, lines: [L3('', 'Gözlerini açtığında sabah olmuştu. Kendi odandaydın; ellerin yine sendi.'), L3('', 'Telefonunda bir mesaj: "Rüyamda seni gördüm... Madenin dibinde. Sen de mi?"', 'beat'), L3('', 'Ekranda Yeşiltepe hâlâ açıktı. Köyün meydanında Muhtar Hasan el sallıyordu. Altında tek bir satır: "Kurtuldunuz. Köy sizi yine de bekleyecek."'), L3('🏆', 'Tebrikler! Kadir ile Mehlika\'yı kurtardınız. Oyun bitti ama Yeşiltepe devam ediyor; çiftliğin, köyün ve madenin hâlâ seni bekliyor.')] },
 ];
 const S3_ESC_OTHER = [
-  { bg: 'exitgate', lines: [L3('', 'Dev yengeç yıkıldığında madenin dibi sarsıldı. Mührün ardında bir kapı aralandı.', 'shake thunder'), L3('', 'Kapıdan dışarıdan gelen iki yolcunun dünyası görünüyordu. Kadir ile Mehlika eşikte durup sana el salladı.', 'beat'), L3('🏆', 'Tebrikler! Mahsur kalanları kurtardın. Yeşiltepe devam ediyor.')] },
+  { bg: 'exitgate', lines: [L3('', 'Mühür Bekçisi dağıldığında madenin dibi sarsıldı. Mührün ardında bir kapı aralandı.', 'shake thunder'), L3('', 'Kapıdan dışarıdan gelen iki yolcunun dünyası görünüyordu. Kadir ile Mehlika eşikte durup sana el salladı.', 'beat'), L3('🏆', 'Tebrikler! Mahsur kalanları kurtardın. Yeşiltepe devam ediyor.')] },
 ];
 SCENES.escape = S3_ESC_OTHER;
 // açılış ve final oynarken oyuncunun adına göre doğru sahne seçilir (tekrar izle düğmesi de aynısını gösterir)
@@ -62,7 +62,7 @@ function s3Goal() {
   const hero = s3Hero(me);
   let h;
   if (esc) h = `<b>🏆 ${hero ? 'Kurtuldunuz!' : 'Mahsur kalanlar kurtarıldı!'}</b><div>40. kattaki kapı açık. Yeşiltepe devam ediyor.</div>`;
-  else if (deep >= MINE_MAX && !boss) h = `<b>🎯 Çıkış kapısı: 40. kat</b><div>Kapıyı koruyan bekçiyi, Dev Taş Yengeci'ni yen!</div>`;
+  else if (deep >= MINE_MAX && !boss) h = `<b>🎯 Çıkış kapısı: 40. kat</b><div>Kapıyı koruyan Mühür Bekçisi'ni yen!</div>`;
   else h = `<b>🎯 ${hero ? 'Oyundan çık' : 'Mahsur kalanları kurtar'}: zindanın sonuna in</b><div class="s3Bar"><i style="width:${Math.min(100, deep / MINE_MAX * 100)}%"></i></div><div>En derin: ${deep}/${MINE_MAX}. kat</div>`;
   let el = b.querySelector('#s3Goal');
   if (!el || b.firstChild !== el) { el = el || document.createElement('div'); el.id = 's3Goal'; b.prepend(el); }
