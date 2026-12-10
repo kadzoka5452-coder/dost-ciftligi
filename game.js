@@ -691,7 +691,7 @@ function onGuestData(d) {
     for (const [id, x, y, dir, h, inn, mood, mv] of d.an || []) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; a.mv = mv; } }
     if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
-    for (const [id, map, x, y, dir, mv, wk] of d.np || []) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map || Math.hypot(x - s.x, y - s.y) > 3) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk }); }
+    for (const [id, map, x, y, dir, mv, wk, vs] of d.np || []) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map || Math.hypot(x - s.x, y - s.y) > 3) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk, vs: vs && typeof vs === 'object' ? vs : null }); }
   }
   else if (d.t === 'res') { applyRes(d); refreshChest(); }
   else if (d.t === 'day') onNewDay(d);
@@ -1092,7 +1092,7 @@ function hostUpdate(dt) {
     broadcast({ t: 'ps', time: W.time, money: W.money, wx: W.weather, wt: W.tomorrow,
       ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl, hp: p.hp, bd: p.bd, iv: p.iv ? 1 : 0 }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60, a.mv ? 1 : 0]),
-      np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0]),
+      np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0, s.vs || 0]),
       mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),
       pr: Object.entries(W.proj || {}).flatMap(([map, l]) => l.map(q => [map, q.id, q.k, q.x, q.y, q.vx, q.vy])) });
   }

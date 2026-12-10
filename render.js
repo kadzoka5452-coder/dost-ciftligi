@@ -739,8 +739,10 @@ function render(dt) {
     ents.push({ y: ny, f: () => {
       const X = SNAP(nx * T), Y = SNAP(ny * T) + 3, frame = s.moving ? [0, 1, 0, 2][Math.floor(s.anim || 0) % 4] : 0;
       const fa = s.fx ? Math.min(1, (Date.now() - s.fx) / 450) : 1; g.globalAlpha = fa;
+      if (s.vs && s.vs.ko && typeof npcKoDraw === 'function') { npcKoDraw(g, d, s, X, Y, now); g.globalAlpha = 1; return; }
       g.fillStyle = '#0003'; g.beginPath(); g.ellipse(X, Y, 5, 2, 0, 0, 7); g.fill();
       g.drawImage(charSpr(d.look, s.dir, frame), X - 8, Y - 23 + (s.moving && frame ? -1 : 0), 16, 24);
+      if (s.vs && typeof npcVsDraw === 'function') npcVsDraw(g, d, s, X, Y, now, frame);
       if (s.work) { g.save(); g.translate(X + 3, Y - 10); g.rotate(-1.3 + ((now / 350) % 1) * 2); g.drawImage(ICON.hammer, -3, -13, 16, 16); g.restore(); }
       if (tagA[id]) { const a = fa * tagA[id]; lateTags.push(() => { g.globalAlpha = a; nameTag(g, d.n, X, Y, '#ffe9a8'); g.globalAlpha = 1; }); }
       if (s.say && s.say.until > Date.now()) bubble(g, s.say.text, X, Y - 36);
