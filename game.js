@@ -689,7 +689,7 @@ function onGuestData(d) {
     }
     for (const id in others) if (!seen[id]) delete others[id];
     for (const [id, x, y, dir, h, inn, mood, mv] of d.an || []) { const a = W.animals.find(q => q.id === id); if (a) { if (!!a.in !== !!inn) { a.rx = x; a.ry = y; } a.x = x; a.y = y; a.dir = dir; a.h = h; a.in = !!inn; a.mood = mood; a.mv = mv; } }
-    if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
+    if (d.mo) { const old = {}; for (const l of Object.values(W.mons || {})) for (const o of l) old[o.id] = o; W.mons = {}; for (const [map, id, k, tier, x, y, hp, max, hit, wd, lh, lc, el] of d.mo) { const p = old[id]; (W.mons[map] || (W.mons[map] = [])).push({ id, k, tier, x, y, hp, max, hit, st: wd ? 'wind' : '', lh, lc, el: el ? 1 : 0, rx: p ? p.rx : x, ry: p ? p.ry : y }); } }
     if (d.pr) { W.proj = {}; for (const [map, id, k, x, y, vx, vy] of d.pr) (W.proj[map] || (W.proj[map] = [])).push({ id, k, x, y, vx, vy, _t: performance.now() }); }
     for (const [id, map, x, y, dir, mv, wk, vs] of d.np || []) { const s = W.npcs[id]; if (!s) continue; if (s.map !== map || Math.hypot(x - s.x, y - s.y) > 3) { s.rx = x; s.ry = y; s.fx = Date.now(); } Object.assign(s, { map, x, y, dir, moving: mv, work: wk, vs: vs && typeof vs === 'object' ? vs : null }); }
   }
@@ -746,10 +746,10 @@ function genMineFloor(n) {
     if (n % 5 !== 0) {}
   } else {
     if (Math.random() < .3) { const [cx2, cy2] = take(); objs[K(cx2, cy2)] = { k: 'mchest', loot: rollChestLoot(n, false), gold: TL(n * 10) }; }
-    const cnt = Math.min(10, 3 + Math.floor(n / 5)), tier = n >= 20 ? 2 : n >= 10 ? 1 : 0, sc = 1 + n * .08, dsc = 1 + n * .04;
+    const cnt = Math.min(20, 6 + Math.floor(n / 2.5)), tier = n >= 20 ? 2 : n >= 10 ? 1 : 0, sc = 1 + n * .12, dsc = 1 + n * .06;
     for (let i = 0; i < cnt && open.length; i++) {
       const [x, y] = take(), r = Math.random(), k = n >= 28 && r < .18 ? 'spirit' : n >= 20 && r < .38 ? 'skel' : n >= 15 && r < .55 ? 'crab' : n >= 5 && r < .75 ? 'bat' : 'slime', M = MONS[k];
-      mons.push({ id: W.nid++, k, tier, x: x + .5, y: y + .5, hp: Math.round(M.hp * sc), max: Math.round(M.hp * sc), dmg: Math.round(M.dmg * dsc), cd: 0, wait: 0 });
+      const el = n >= 3 && Math.random() < .07 ? 1 : 0, hm = el ? 3 : 1; mons.push({ id: W.nid++, k, tier, el, x: x + .5, y: y + .5, hp: Math.round(M.hp * sc * hm), max: Math.round(M.hp * sc * hm), dmg: Math.round(M.dmg * dsc * (el ? 1.5 : 1)), cd: 0, wait: 0 });
     }
   }
   dirty = true;
@@ -758,14 +758,15 @@ function hurtPlayer(pl, dmg, x, y) { if (pl === me) hurtMe(dmg, x, y); else { co
 function hitMonster(m, list, j, dmg, crit, kx, ky) {
   const mo = list[j]; if (mo.st === 'rec' && mo.k === 'crab') dmg = Math.round(dmg * 1.5);
   mo.hp -= dmg; mo.hit = Date.now(); mo.lh = dmg; mo.lc = crit ? 1 : 0;
+  for (const o of list) if (o !== mo && Math.hypot(o.x - mo.x, o.y - mo.y) < 6) o.al = mo.hit + 6000;
   const kl = Math.hypot(kx, ky) || 1, nx = mo.x + kx / kl * .5, ny = mo.y + ky / kl * .5;
   if (MONS[mo.k].fly || walkableFor(m, Math.floor(nx), Math.floor(ny))) { mo.x = nx; mo.y = ny; }
   if (mo.st === 'wind' && Math.random() < .5) { mo.st = 'rec'; mo.t = .4; }
   if (mo.hp <= 0) {
     list.splice(j, 1); huntKill(mo.k); if (MONS[mo.k].boss) bossKilled(m, mo); const n = m.mine || 1;
     W.drops.push({ id: W.nid++, map: m.id, x: mo.x, y: mo.y, item: MONS[mo.k].loot, n: 1 });
-    if (Math.random() < .25) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: 1 });
-    if (Math.random() < .04) { const [[id, c]] = rollChestLoot(n, false); W.drops.push({ id: W.nid++, map: m.id, x: mo.x - .3, y: mo.y, item: id, n: c }); }
+    if (Math.random() < (mo.el ? 1 : .35)) W.drops.push({ id: W.nid++, map: m.id, x: mo.x + .3, y: mo.y, item: n >= 20 ? 'gold' : n >= 10 ? 'iron' : 'copper', n: mo.el ? 3 : 1 });
+    if (Math.random() < (mo.el ? 1 : .06)) { const [[id, c]] = rollChestLoot(n, false); W.drops.push({ id: W.nid++, map: m.id, x: mo.x - .3, y: mo.y, item: id, n: c }); }
     if (Math.random() < .02) mineLadder(m, Math.floor(mo.x), Math.floor(mo.y), true);
   }
   dirty = true;
@@ -789,7 +790,7 @@ function monsterUpdate(dt) {
     if (!here.length) continue;
     for (const mo of list) {
       const M = MONS[mo.k]; if (M.boss) { bossThink(mo, m, list, pl, here, dt); continue; } mo.cd = Math.max(0, (mo.cd || 0) - dt); mo.tc = Math.max(0, (mo.tc || 0) - dt); mo.st = mo.st || 'idle';
-      let tgt = null, bd = 9; for (const pp of here) { const d = Math.hypot(pp.x - mo.x, pp.y - mo.y); if (d < bd) { bd = d; tgt = pp; } }
+      let tgt = null, bd = mo.al > Date.now() ? 16 : 9; for (const pp of here) { const d = Math.hypot(pp.x - mo.x, pp.y - mo.y); if (d < bd) { bd = d; tgt = pp; } }
       const move = (vx, vy) => { const nx = mo.x + vx * dt, ny = mo.y + vy * dt; if (M.fly || walkableFor(m, Math.floor(nx), Math.floor(mo.y))) mo.x = nx; else mo.vx = 0; if (M.fly || walkableFor(m, Math.floor(mo.x), Math.floor(ny))) mo.y = ny; else mo.vy = 0; };
       const toT = (spd) => { const dx = tgt.x - mo.x, dy = tgt.y - .2 - mo.y, d = Math.hypot(dx, dy) || 1; return [dx / d * spd, dy / d * spd]; };
       if (mo.st === 'wind') { mo.t -= dt; if (mo.t <= 0) {
@@ -1093,7 +1094,7 @@ function hostUpdate(dt) {
       ps: players.map(p => p === me ? pubMe() : { id: p.id, name: p.name, look: p.look, map: p.map, x: p.x, y: p.y, dir: p.dir, moving: p.moving, sleep: p.sleep, tool: p.tool, tlv: p.tlv, sw: p.sw, emote: p.emote, faint: p.faint, fb: p.fb, cb: p.cb, gl: p.gl, hp: p.hp, bd: p.bd, iv: p.iv ? 1 : 0 }),
       an: W.animals.map(a => [a.id, a.x, a.y, a.dir, a.h || 0, a.in ? 1 : 0, a.mood ?? 60, a.mv ? 1 : 0]),
       np: Object.entries(W.npcs).map(([id, s]) => [id, s.map, s.x, s.y, s.dir, s.moving, s.work || 0, s.vs || 0]),
-      mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0])),
+      mo: Object.entries(W.mons || {}).flatMap(([map, l]) => l.map(o => [map, o.id, o.k, o.tier, o.x, o.y, o.hp, o.max, o.hit || 0, o.st === 'wind' ? 1 : 0, o.lh || 0, o.lc || 0, o.el || 0])),
       pr: Object.entries(W.proj || {}).flatMap(([map, l]) => l.map(q => [map, q.id, q.k, q.x, q.y, q.vx, q.vy])) });
   }
   if (dirty && (wT -= dt) <= 0) flushWorld();
